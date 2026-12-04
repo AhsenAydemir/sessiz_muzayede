@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// SESSİZ MÜZAYEDE — Firestore Security Rules
+// Aşama 1: iskelet. Her aşama kendi match bloğunu ekler.
+// Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Yardımcı fonksiyonlar ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function docPath(collection, id) {
+      return /databases/$(database)/documents/$(collection)/$(id);
+    }
+
+    function myUser() {
+      return get(docPath('users', uid())).data;
+    }
+
+    function hasProfile() {
+      return signedIn() && exists(docPath('users', uid()));
+    }
+
+    function isAdmin() {
+      return hasProfile() && myUser().role == 'admin';
+    }
+
+    function isStaff() {
+      return hasProfile() && myUser().role in ['admin', 'moderator'];
+    }
+
+    // Engellenmemiş, profili olan kullanıcı: yazma işlemlerinin ön şartı
+    function isActiveUser() {
+      return hasProfile() && myUser().isBanned != true;
+    }
+
+    // ---------- users ----------
+    // Aşama 1: sadece kendi belgesini okur (rol okumak için). Aşama 2'de genişler.
+    match /users/{userId} {
+      allow read: if signedIn() && uid() == userId;
+      allow write: if false;
+    }
+
+    // ---------- Geri kalan her şey kapalı ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
