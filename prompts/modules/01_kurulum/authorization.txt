@@ -1,0 +1,30 @@
+################################################################################
+# AŞAMA 1 — KURULUM | authorization.txt
+################################################################################
+
+ROL ERİŞİMİ (arayüz — router redirect)
+  Giriş yapmamış: sadece /login, /register, /forgot-password (+ /splash).
+  user: /, diğer kullanıcı yolları. /admin ve /moderator → / yönlenir.
+  moderator: + /moderator
+  admin: + /moderator, /admin
+
+FIRESTORE SECURITY RULES (firestore.rules, Aşama 1 tam içerik)
+  rules_version = '2'; service cloud.firestore; match /databases/{database}/documents
+  Yardımcı fonksiyonlar (sonraki tüm aşamalar bunları kullanır):
+    signedIn()      request.auth != null
+    uid()           request.auth.uid
+    docPath(c, id)  /databases/$(database)/documents/$(c)/$(id)
+    myUser()        get(docPath('users', uid())).data
+    hasProfile()    signedIn() && exists(docPath('users', uid()))
+    isAdmin()       hasProfile() && myUser().role == 'admin'
+    isStaff()       hasProfile() && myUser().role in ['admin','moderator']
+    isActiveUser()  hasProfile() && myUser().isBanned != true
+  match /users/{userId}: allow read: if signedIn() && uid() == userId;
+                         allow write: if false;
+  match /{document=**}: allow read, write: if false;
+
+TEST
+  Firebase Console > Firestore > Rules > "Rules Playground":
+    get /users/ABC, Authenticated, uid ABC → Allowed
+    get /users/ABC, Authenticated, uid XYZ → Denied
+    get /listings/x, Authenticated → Denied

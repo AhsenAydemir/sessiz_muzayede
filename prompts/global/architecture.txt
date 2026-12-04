@@ -1,0 +1,185 @@
+################################################################################
+# SESSİZ MÜZAYEDE — GLOBAL ARCHITECTURE PROMPT
+# Klasör yapısı, katmanlar, yönlendirme, provider/service/model listesi,
+# ekran listesi ve aşama planı. Yeni dosya bu yapının dışına eklenmez.
+################################################################################
+
+## 1. KATMANLAR
+
+  screens  (UI, sadece gösterim + kullanıcı etkileşimi)
+     ↓ context.watch / context.read
+  providers (ChangeNotifier: durum, yükleniyor/hata bayrakları, iş akışı)
+     ↓ metot çağrısı
+  services (Firebase erişimi: FirebaseAuth, FirebaseFirestore, transaction)
+     ↓
+  Firebase (Auth + Firestore + Security Rules)
+
+  models: tüm katmanların kullandığı veri sınıfları (fromMap/toMap).
+  core:   tema, yönlendirme, sabitler, enum'lar, yardımcılar.
+  widgets: birden fazla ekranda kullanılan ortak widget'lar.
+
+## 2. KLASÖR YAPISI (proje sonunda)
+
+lib/
+  main.dart                         Firebase init, intl init, MultiProvider
+  app.dart                          MaterialApp.router, tema, yerelleştirme
+  firebase_options.dart             flutterfire configure üretir (gitignore)
+  core/
+    constants/
+      app_constants.dart            welcomeCredits=3, maxBidMessage=500 vb.
+      app_enums.dart                UserRole, ListingStatus, BidStatus, BidType,
+                                    AgreementStatus, TxType, DisputeStatus,
+                                    ReportStatus, ReportTargetType,
+                                    NotificationType
+      firestore_collections.dart    koleksiyon adı sabitleri
+    router/
+      route_paths.dart              tüm yol sabitleri
+      app_router.dart               createRouter(SessionProvider)
+    theme/
+      app_theme.dart                AppTheme.light/dark, AppSpacing
+    utils/
+      app_exception.dart            AppException(message)
+      firebase_error_mapper.dart    FirebaseException → Türkçe mesaj
+      validators.dart               email, password, required, positiveInt
+      date_format.dart              formatDate, formatRelative
+  models/
+    app_user.dart  wallet.dart  credit_transaction.dart  category.dart
+    skill.dart  user_skill.dart  service_offer.dart  listing.dart  bid.dart
+    counter_offer.dart  agreement.dart  delivery.dart  review.dart
+    conversation.dart  message.dart  app_notification.dart  dispute.dart
+    report.dart  admin_log.dart  favorite.dart
+  services/
+    auth_service.dart          kayıt, giriş, çıkış, şifre sıfırlama
+    user_service.dart          users okuma/güncelleme, rol, ban
+    wallet_service.dart        cüzdan stream, hareket listesi, kredi transaction'ları
+    catalog_service.dart       categories, skills, user_skills
+    service_offer_service.dart services (sunulan hizmetler)
+    listing_service.dart       listings, favorites
+    bid_service.dart           bids, counter_offers
+    agreement_service.dart     agreements, deliveries (kredi transaction'ları
+                               wallet_service yardımcılarını kullanır)
+    review_service.dart        reviews
+    chat_service.dart          conversations, messages
+    notification_service.dart  notifications
+    moderation_service.dart    reports, disputes, admin_logs
+  providers/
+    session_provider.dart      auth durumu, aktif AppUser, rol, ban
+    wallet_provider.dart       canlı cüzdan
+    catalog_provider.dart      kategori+beceri önbelleği
+    listing_provider.dart      ilan akışı, filtre, oluşturma/düzenleme
+    bid_provider.dart          teklif işlemleri
+    agreement_provider.dart    anlaşma işlemleri
+    chat_provider.dart         sohbet listesi
+    notification_provider.dart canlı bildirimler, okunmamış sayısı
+    admin_provider.dart        admin/moderatör işlemleri
+  screens/  (bkz. bölüm 5)
+  widgets/
+    loading_view.dart  empty_state.dart  error_view.dart  app_logo.dart
+    status_chip.dart  credit_badge.dart  user_avatar.dart  rating_stars.dart
+    listing_card.dart  bid_tile.dart  agreement_card.dart  primary_button.dart
+    confirm_dialog.dart  notification_bell.dart
+
+Proje kökü:
+  firestore.rules             TEK güvenlik kuralı dosyası (her aşamada büyür)
+  firestore.indexes.json      bileşik indeksler (database.txt bölüm 4)
+  prompts/                    PDD dosyaları
+  tools/surumleri_yaz.ps1     pubspec.lock sürümlerini base.txt'ye yazar
+  README.md
+
+## 3. PROVIDER KURULUMU (main.dart)
+
+MultiProvider sırası:
+  1. Provider<XService> — tüm servisler (durumsuz, tek örnek).
+  2. ChangeNotifierProvider<SessionProvider>.
+  3. Oturuma bağlı provider'lar ChangeNotifierProxyProvider<SessionProvider, X>
+     ile kurulur; update() içinde uid değişince X.bindUser(uid) çağrılır
+     (uid null → dinlemeyi bırakır, verileri temizler).
+Router SessionProvider'ı refreshListenable olarak dinler.
+
+## 4. YÖNLENDİRME (go_router)
+
+Yol sabitleri (RoutePaths):
+  /splash                       SplashScreen
+  /login                        LoginScreen
+  /register                     RegisterScreen
+  /forgot-password              ForgotPasswordScreen
+  /banned                       BannedScreen
+  /                             HomeShell (StatefulShellRoute, 4 sekme)
+    /                           ExploreScreen (ilan akışı)        [sekme 0]
+    /agreements                 AgreementsScreen                  [sekme 1]
+    /chats                      ChatListScreen                    [sekme 2]
+    /profile                    MyProfileScreen                   [sekme 3]
+  /listings/new                 ListingFormScreen (oluştur)
+  /listings/:id                 ListingDetailScreen
+  /listings/:id/edit            ListingFormScreen (düzenle)
+  /listings/:id/bids            ListingBidsScreen (ilan sahibine gelen teklifler)
+  /my-listings                  MyListingsScreen
+  /my-bids                      MyBidsScreen
+  /favorites                    FavoritesScreen
+  /agreements/:id               AgreementDetailScreen
+  /agreements/:id/delivery      DeliveryScreen
+  /agreements/:id/review        ReviewScreen
+  /agreements/:id/dispute       DisputeFormScreen
+  /chats/:id                    ChatScreen
+  /notifications                NotificationsScreen
+  /wallet                       WalletScreen
+  /wallet/transactions          TransactionHistoryScreen
+  /profile/edit                 EditProfileScreen
+  /profile/skills               MySkillsScreen
+  /profile/services             MyServicesScreen
+  /profile/services/new         ServiceFormScreen
+  /profile/services/:id/edit    ServiceFormScreen
+  /users/:uid                   PublicProfileScreen (hizmetler + "Krediyle talep et")
+  /requests/incoming            IncomingRequestsScreen (doğrudan talepler)
+  /report                       ReportFormScreen (?type=&id=)
+  /moderator                    ModeratorHomeScreen (şikâyetler + uyuşmazlıklar)
+  /moderator/disputes/:id       DisputeDetailScreen
+  /admin                        AdminHomeScreen (özet + menü)
+  /admin/users                  AdminUsersScreen (rol, ban)
+  /admin/catalog                AdminCatalogScreen (kategori + beceri)
+  /admin/logs                   AdminLogsScreen
+
+Redirect kuralları (sırayla):
+  1. session.isInitialized false → /splash (zaten oradaysa null).
+  2. Oturum yok → auth yollarından biri değilse /login.
+  3. Oturum var ve isBanned → /banned.
+  4. Oturum var ve auth yolu ya da /splash → /.
+  5. /admin* ve rol admin değil → /.
+  6. /moderator* ve rol moderator/admin değil → /.
+  7. Diğer → null.
+Bilinmeyen yol → NotFoundScreen (errorBuilder).
+
+## 5. EKRAN LİSTESİ (34 ekran) — aşama numarasıyla
+
+  [1]  SplashScreen, NotFoundScreen, HomeScreen(geçici), AdminHomeScreen(geçici),
+       ModeratorHomeScreen(geçici), LoginScreen(geçici)
+  [2]  LoginScreen, RegisterScreen, ForgotPasswordScreen, BannedScreen,
+       HomeShell, MyProfileScreen, EditProfileScreen
+  [3]  MySkillsScreen, MyServicesScreen, ServiceFormScreen, PublicProfileScreen,
+       AdminCatalogScreen
+  [4]  ExploreScreen, ListingDetailScreen, ListingFormScreen, MyListingsScreen,
+       FavoritesScreen
+  [5]  ListingBidsScreen, MyBidsScreen, (BidSheet, CounterOfferSheet: bottom sheet),
+       IncomingRequestsScreen
+  [6]  AgreementsScreen, AgreementDetailScreen
+  [7]  ChatListScreen, ChatScreen, NotificationsScreen
+  [8]  WalletScreen, TransactionHistoryScreen
+  [9]  DeliveryScreen, ReviewScreen
+  [10] DisputeFormScreen, ReportFormScreen, ModeratorHomeScreen, DisputeDetailScreen,
+       AdminHomeScreen, AdminUsersScreen, AdminLogsScreen
+  [11] cila: tüm ekranlarda boş/yükleniyor/hata durumu, testler
+
+## 6. AŞAMA VE PROMPT KLASÖRLERİ
+
+  prompts/modules/01_kurulum                 Kurulum, Firebase, tema, router, PDD
+  prompts/modules/02_kimlik_profil           Kayıt, giriş, şifre sıfırlama, profil, cüzdan+hoş geldin
+  prompts/modules/03_katalog_hizmet          Kategori, beceri, sunulan hizmetler
+  prompts/modules/04_ilanlar                 İlanlar, favoriler
+  prompts/modules/05_teklifler               Teklif, karşı teklif, doğrudan talep
+  prompts/modules/06_anlasma_kredi           Anlaşma + bloke/iade
+  prompts/modules/07_mesaj_bildirim          Mesajlaşma, uygulama içi bildirim
+  prompts/modules/08_cuzdan                  Cüzdan ve kredi hareketleri ekranları
+  prompts/modules/09_teslimat_degerlendirme  Teslimat, çift onay, aktarım, değerlendirme
+  prompts/modules/10_uyusmazlik_yonetim      Uyuşmazlık, şikâyet, moderatör, admin
+  prompts/modules/11_test_cila               Test, hata düzeltme, cilalama
+Her klasörde: base.txt, rule.txt, logic.txt, screens.txt, authorization.txt.

@@ -1,0 +1,142 @@
+################################################################################
+# SESSİZ MÜZAYEDE — GLOBAL RULE PROMPT
+# Tüm aşamalarda geçerli kodlama kuralları ve iş kuralları.
+# Bir modülün rule.txt dosyası bu kurallarla çelişemez; sadece ekleme yapar.
+################################################################################
+
+## A. KODLAMA KURALLARI
+
+A1. Dart 3, null safety, Material 3 (useMaterial3 varsayılan). Deprecated API
+    kullanılmaz: withOpacity yerine withValues(alpha: x); WillPopScope yerine
+    PopScope; MaterialStateProperty yerine WidgetStateProperty.
+A2. Dosya adları snake_case, sınıflar PascalCase, değişken/metot camelCase.
+    Her ekran ayrı dosyadadır ve adı *_screen.dart ile biter.
+A3. Mümkün olan her yerde const constructor ve const widget kullanılır.
+A4. Bir build metodu 80 satırı geçerse parçalar ayrı private widget
+    sınıflarına (_SectionHeader gibi) ayrılır. Fonksiyon döndüren widget
+    (Widget _buildX()) yerine widget sınıfı tercih edilir.
+A5. Ekranlar Firebase'e DOĞRUDAN erişmez. Akış:
+      Screen → Provider (ChangeNotifier) → Service → Firebase
+    Basit tek seferlik okumalar için ekran Service'i provider üzerinden
+    (context.read<XService>()) çağırabilir; Firebase sınıfları
+    (FirebaseFirestore, FirebaseAuth) yalnızca lib/services/ içinde import edilir.
+A6. Modeller lib/models/ altındadır; her model:
+      - final alanlar, const olmayan normal constructor,
+      - factory X.fromMap(String id, Map<String, dynamic> map),
+      - Map<String, dynamic> toMap() (id'yi içermez),
+      - gerekirse copyWith.
+    Timestamp ↔ DateTime dönüşümü modelde yapılır:
+      (map['createdAt'] as Timestamp?)?.toDate()
+    Sayılar Firestore'dan num gelebilir: (map['x'] as num?)?.toInt() ?? 0.
+A7. Koleksiyon adları ve durum değerleri ASLA string olarak elle yazılmaz;
+    lib/core/constants/ altındaki FirestoreCollections sınıfı ve enum'lar
+    kullanılır (enum.value).
+A8. Sunucu zamanı: oluşturma/güncelleme zamanları FieldValue.serverTimestamp()
+    ile yazılır. Security Rules'ta bu alanlar request.time ile karşılaştırılır.
+A9. Kredi hareketi içeren her yazma işlemi (bloke, iade, aktarım, hoş geldin)
+    TEK bir Firestore transaction'ı (runTransaction) içinde yapılır.
+    Transaction içinde önce TÜM okumalar, sonra TÜM yazmalar yapılır.
+A10. Hata yönetimi: Service katmanı FirebaseException'ı yakalayıp anlaşılır
+    Türkçe mesajlı AppException fırlatır. Provider bunu yakalar, errorMessage
+    alanına koyar, notifyListeners() çağırır. Ekran SnackBar gösterir.
+    Bir async işlemden sonra context kullanılmadan önce `if (!mounted) return;`
+    (State içinde) veya `if (!context.mounted) return;` kontrolü yapılır.
+A11. Stream dinleyen provider'lar StreamSubscription'ı dispose()'da iptal eder.
+    Ekranlarda canlı veri için StreamBuilder kullanılabilir; stream ekranın
+    State'inde initState'te bir kez oluşturulur (build içinde oluşturulmaz).
+A12. Yorumlar Türkçe ve kısadır; her public sınıfın üstünde 1 satırlık
+    açıklama vardır.
+A13. Arayüz metinleri Türkçe. Tarihler intl DateFormat('d MMM y HH:mm', 'tr_TR').
+    Kredi gösterimi: "5 kredi" (1 kredi = 1 saat, gerekirse "(5 saat)").
+A14. `print` kullanılmaz; gerekirse debugPrint.
+A15. Navigasyon yalnızca go_router ile: context.go / context.push / context.pop.
+    Navigator.push kullanılmaz (dialog ve bottom sheet hariç).
+
+## B. ROL VE GÜVENLİK KURALLARI
+
+B1. Kullanıcı rolü users/{uid}.role alanındadır: "user" | "moderator" | "admin".
+B2. Kayıtta rol HER ZAMAN "user" yazılır. Rol alanını sadece admin değiştirir.
+B3. Engellenen kullanıcı (users/{uid}.isBanned == true) giriş yapabilir ama
+    uygulama onu "Hesabınız askıya alındı" ekranına yönlendirir; rules
+    tarafında isBanned kullanıcı hiçbir yazma işlemi yapamaz.
+B4. Arayüzde bir butonu gizlemek güvenlik DEĞİLDİR. Her yetki kuralı ayrıca
+    firestore.rules içinde uygulanır.
+B5. credit_transactions ve admin_logs belgeleri hiçbir rol tarafından
+    GÜNCELLENEMEZ ve SİLİNEMEZ (rules: allow update, delete: if false).
+B6. Hiçbir belge istemciden silinmez; iptal/geri çekme durum alanıyla yapılır.
+    İstisna: notifications (alıcı silebilir), favorites (sahibi silebilir).
+
+## C. KREDİ KURALLARI
+
+C1. 1 kredi = 1 saat. Kredi tutarları POZİTİF TAM SAYIDIR (int, > 0).
+C2. Cüzdan: wallets/{uid} = { balance, blocked, lastTxId, updatedAt }
+      balance: harcanabilir kredi, blocked: anlaşmalarda tutulan kredi.
+    balance >= 0 ve blocked >= 0 HER ZAMAN.
+C3. Cüzdan YALNIZCA aynı transaction içinde oluşturulan bir
+    credit_transactions belgesiyle birlikte değişebilir. Cüzdana yazılan
+    lastTxId, o transaction'da yeni oluşturulan kredi hareketinin id'sidir.
+C4. Kredi hareketi türleri ve cüzdan etkileri:
+      welcome : alıcı.balance += 3          (kayıtta, bir kez)
+      block   : ödeyen.balance -= X, ödeyen.blocked += X   (anlaşma kabulü)
+      refund  : ödeyen.blocked -= X, ödeyen.balance += X   (iptal / admin iade)
+      transfer: ödeyen.blocked -= X, hizmetveren.balance += X (çift onay / admin)
+    X = agreements.credits.
+C5. Kredi hareketi belge id'leri DETERMİNİSTİKTİR (çift işlemi engeller):
+      welcome : "{uid}_welcome"
+      block   : "{agreementId}_block"
+      refund  : "{agreementId}_refund"
+      transfer: "{agreementId}_transfer"
+    Bir anlaşma için refund ve transfer'den yalnızca biri olabilir.
+C6. "Anlaşma kabulünde fark bloke" kararı şöyle uygulanır: ilan yayınlanırken
+    kredi bloke EDİLMEZ; anlaşma oluştuğunda anlaşılan tutarın tamamı
+    (ilan sahibinin ödeyeceği miktar) bloke edilir.
+C7. Teklif verirken/kabul ederken ödeyenin balance'ı tutara yetmiyorsa işlem
+    istemcide engellenir ("Yetersiz kredi"); rules da balance < 0'ı reddeder.
+C8. Kendi ilanına teklif verilemez, kendi hizmetini talep edemezsin.
+
+## D. DURUM MAKİNELERİ (izin verilen geçişler dışında geçiş YOK)
+
+D1. İlan (listings.status):
+      open → in_agreement   (ilan sahibi bir teklifi kabul edince)
+      open → cancelled      (ilan sahibi iptal eder)
+      open → expired        (expiresAt geçtiyse ilan sahibi veya sistem açılışta)
+      in_agreement → completed  (bağlı anlaşma completed olunca)
+      in_agreement → open       (bağlı anlaşma teslimattan önce iptal olunca)
+      in_agreement → cancelled  (admin uyuşmazlıkta iade kararı verince)
+D2. Teklif (bids.status):
+      pending → accepted    (ödeyen taraf kabul eder; anlaşma oluşur)
+      pending → rejected    (ödeyen taraf reddeder)
+      pending → countered   (ilan sahibi karşı teklif yapar; sadece listing tipi)
+      pending → withdrawn   (teklifi oluşturan geri çeker)
+      countered → pending   (teklif sahibi karşı teklifi kabul edip tutarı günceller)
+      countered → withdrawn (teklif sahibi vazgeçer)
+      countered → rejected  (ilan sahibi vazgeçer)
+    Bir teklif kabul edilince aynı ilanın diğer pending/countered teklifleri
+    rejected yapılır.
+D3. Anlaşma (agreements.status):
+      active → delivered    (hizmet veren teslimat bildirir; providerApproved=true)
+      active → cancelled    (taraflardan biri, teslimattan önce; kredi iade)
+      active → disputed     (taraflardan biri uyuşmazlık açar)
+      delivered → completed (hizmet alan onaylar; requesterApproved=true; aktarım)
+      delivered → active    (hizmet alan revizyon ister; providerApproved=false)
+      delivered → disputed  (taraflardan biri uyuşmazlık açar)
+      disputed → completed  (admin aktarım kararı)
+      disputed → cancelled  (admin iade kararı)
+D4. Uyuşmazlık (disputes.status): open → in_review (moderatör) →
+      resolved_refund | resolved_transfer (admin).
+D5. Şikâyet (reports.status): open → resolved | dismissed (moderatör/admin).
+
+## E. ARAYÜZ KURALLARI
+
+E1. Renk: ColorScheme.fromSeed(seedColor: Color(0xFF2F4858)). Açık ve koyu
+    tema; themeMode: ThemeMode.system.
+E2. Boşluk ölçüleri AppSpacing sabitlerinden: xs 4, sm 8, md 16, lg 24, xl 32.
+E3. Kart köşe yarıçapı 16, input ve buton yarıçapı 12. Kartlar elevation 0,
+    outlineVariant renkli 1px kenarlık.
+E4. Durum rozetleri (StatusChip) renkleri: open/pending/active → primary,
+    in_agreement/countered/delivered → tertiary, completed/accepted → yeşil
+    (Colors.green.shade700), cancelled/rejected/withdrawn/expired → outline,
+    disputed → error.
+E5. Ana kullanıcı gezinmesi alt NavigationBar ile 4 sekmedir:
+    Keşfet, Anlaşmalar, Mesajlar, Profil. AppBar'da bildirim zili (okunmamış
+    sayısı rozetli) ve cüzdan bakiyesi chip'i vardır.

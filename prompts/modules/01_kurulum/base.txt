@@ -1,0 +1,61 @@
+################################################################################
+# AŞAMA 1 — KURULUM | base.txt
+# Önce prompts/global/{base,rule,architecture,database}.txt okunmuş olmalı.
+################################################################################
+
+AMAÇ
+Çalışan, boş ama mimarisi kurulmuş bir Flutter + Firebase iskeleti üret:
+Firebase başlatılır, tema, rol bazlı router, oturum provider'ı, ortak widget'lar,
+geçici ekranlar ve Aşama 1 Security Rules hazırdır. Uygulama emülatörde açılır,
+Splash → (oturum yoksa) Login ekranına yönlenir, çökmez.
+
+ÖN KOŞUL (geliştirici yapar)
+1. flutter create --org com.sessizmuzayede --project-name sessiz_muzayede --platforms android sessiz_muzayede
+2. flutter pub add flutter_localizations --sdk=flutter
+   flutter pub add firebase_core firebase_auth cloud_firestore provider go_router intl
+3. dart pub global activate flutterfire_cli
+   flutterfire configure --project=<proje-id> --platforms=android
+4. Firebase Console: Authentication > Email/Password etkin; Firestore > eur3,
+   production mode; Rules sekmesine firestore.rules yapıştır > Publish.
+5. android/app/build.gradle.kts: defaultConfig içinde minSdk = 23 değilse
+   `minSdk = maxOf(flutter.minSdkVersion, 23)` yap.
+6. android/app/src/main/AndroidManifest.xml: android:label="Sessiz Müzayede".
+7. .gitignore sonuna: lib/firebase_options.dart, android/app/google-services.json,
+   .firebaserc ekle.
+8. tools/surumleri_yaz.ps1 çalıştırılarak sürümler base.txt'ye yazılır.
+
+ÜRETİLECEK DOSYALAR (tam liste)
+  lib/main.dart
+  lib/app.dart
+  lib/core/constants/firestore_collections.dart
+  lib/core/constants/app_constants.dart
+  lib/core/constants/app_enums.dart
+  lib/core/router/route_paths.dart
+  lib/core/router/app_router.dart
+  lib/core/theme/app_theme.dart
+  lib/services/auth_service.dart
+  lib/services/user_service.dart
+  lib/providers/session_provider.dart
+  lib/screens/splash_screen.dart
+  lib/screens/not_found_screen.dart
+  lib/screens/auth/login_screen.dart          (geçici)
+  lib/screens/home/home_screen.dart           (geçici)
+  lib/screens/moderator/moderator_home_screen.dart (geçici)
+  lib/screens/admin/admin_home_screen.dart    (geçici)
+  lib/widgets/loading_view.dart
+  lib/widgets/empty_state.dart
+  lib/widgets/error_view.dart
+  lib/widgets/app_logo.dart
+  lib/models/.gitkeep
+  firestore.rules
+  tools/surumleri_yaz.ps1
+  prompts/ (global + modules/01_kurulum + log.txt)
+  README.md
+test/widget_test.dart flutter create'in sayaç testidir; SİLİNİR (Aşama 11'de
+gerçek testler yazılır).
+
+BİTİŞ KONTROLÜ
+  flutter analyze → "No issues found!"
+  flutter run → Splash kısa görünür, sonra Login (geçici) ekranı.
+  Firebase Console'dan elle bir kullanıcı + users/{uid} {role:"admin"} oluşturulup
+  giriş yapılırsa (Aşama 2 sonrası) Home'da "Rol: Yönetici" ve iki panel butonu.

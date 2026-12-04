@@ -1,0 +1,24 @@
+################################################################################
+# AŞAMA 1 — KURULUM | rule.txt
+################################################################################
+
+R1. Router TEK bir kez oluşturulur: SessizMuzayedeApp StatefulWidget'tır,
+    initState'te createRouter(context.read<SessionProvider>()) çağrılır,
+    dispose'da router.dispose().
+R2. FirebaseAuth'un kendi AuthProvider sınıfıyla isim çakışmasın diye oturum
+    provider'ının adı SessionProvider'dır. "AuthProvider" adı kullanılmaz.
+R3. SessionProvider, rol okunamazsa (izin hatası, ağ hatası) çökmez; rolü
+    UserRole.user kabul eder ve debugPrint ile yazar.
+R4. Enum'ların Firestore değeri `value` alanıdır. UserRole için value == name
+    ("user","moderator","admin"). Diğerlerinde snake_case değerler
+    (in_agreement, in_review, resolved_refund...). Her enum'da Türkçe `label`
+    ve bilinmeyen değerde varsayılana düşen static fromValue(String?) vardır.
+R5. Tema: ColorScheme.fromSeed(seedColor: Color(0xFF2F4858)). ThemeData
+    constructor'ına doğrudan cardTheme: CardThemeData(...),
+    inputDecorationTheme: InputDecorationThemeData(...),
+    filledButtonTheme, outlinedButtonTheme, snackBarTheme verilir (copyWith değil).
+R6. Uygulama dili sabit Türkçe: locale Locale('tr','TR'), supportedLocales
+    [Locale('tr','TR')], Global*Localizations.delegate'leri. main'de
+    initializeDateFormatting('tr_TR') beklenir.
+R7. Geçici ekranlar EmptyState veya bilgi kartı ile "Aşama N'de eklenecek"
+    der; asla boş Container döndürmez.

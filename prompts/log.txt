@@ -1,0 +1,33 @@
+################################################################################
+# SESSİZ MÜZAYEDE — PROMPT LOG
+# Biçim: [YYYY-MM-DD HH:MM] AŞAMA | DOSYA(LAR) | NE İSTENDİ / NE DEĞİŞTİ
+# Her yeni prompt veya prompt değişikliği en alta eklenir; eski kayıt silinmez.
+################################################################################
+
+[2026-12-04 21:00] GLOBAL | prompts/global/base.txt
+  Proje amacı (zaman bankası + sessiz teklif), roller (user/moderator/admin),
+  teknoloji yığını (Flutter, Firebase Spark, Auth, Firestore, provider,
+  go_router), paket ekleme komutları, Android ayarları, kalite şartları, PDD süreci.
+
+[2026-12-04 21:00] GLOBAL | prompts/global/rule.txt
+  Kodlama kuralları (A1–A15), rol/güvenlik (B1–B6), kredi kuralları (C1–C8:
+  1 kredi = 1 saat, 3 hoş geldin kredisi, deterministik tx id, transaction
+  zorunluluğu), durum makineleri (ilan, teklif, anlaşma, uyuşmazlık, şikâyet),
+  arayüz kuralları.
+
+[2026-12-04 21:00] GLOBAL | prompts/global/architecture.txt
+  Katmanlar (screens → providers → services → Firebase), klasör yapısı,
+  provider kurulumu, tüm go_router yolları ve redirect sırası, 34 ekranın aşama
+  dağılımı, modül klasörleri.
+
+[2026-12-04 21:00] GLOBAL | prompts/global/database.txt
+  20 koleksiyon (alan, tip, id kuralı, erişim özeti), 5 atomik transaction
+  (kayıt, kabul+bloke, iptal+iade, tamamlama+aktarım, admin kararı), sorgular,
+  bileşik indeksler.
+
+[2026-12-04 21:20] AŞAMA 1 | prompts/modules/01_kurulum/{base,rule,logic,screens,authorization}.txt
+  Flutter projesi oluşturma, paketler, flutterfire configure, tema (seed
+  0xFF2F4858), enum'lar ve sabitler, SessionProvider, rol bazlı GoRouter,
+  ortak widget'lar (LoadingView, EmptyState, ErrorView, AppLogo), geçici
+  ekranlar, Aşama 1 Security Rules (yardımcı fonksiyonlar + users kendi okuma
+  + varsayılan red), sürüm yazma betiği.

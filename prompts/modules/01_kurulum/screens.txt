@@ -1,0 +1,61 @@
+################################################################################
+# AŞAMA 1 — KURULUM | screens.txt
+################################################################################
+
+AppTheme (lib/core/theme/app_theme.dart)
+  AppSpacing: xs 4, sm 8, md 16, lg 24, xl 32 (static const double).
+  AppTheme.light()/dark() → _build(Brightness):
+    scheme = ColorScheme.fromSeed(seedColor: 0xFF2F4858, brightness)
+    scaffoldBackgroundColor: scheme.surface
+    cardTheme: CardThemeData(elevation 0, margin zero, color surfaceContainerLow,
+      RoundedRectangleBorder radius 16, side outlineVariant)
+    inputDecorationTheme: filled, fillColor surfaceContainerHighest alpha 0.5,
+      contentPadding h16 v14, border radius 12 BorderSide.none,
+      focusedBorder primary 1.5, errorBorder error
+    filledButtonTheme: minimumSize Size.fromHeight(52), radius 12,
+      textStyle 16 w600
+    outlinedButtonTheme: minimumSize Size.fromHeight(52), radius 12
+    snackBarTheme: behavior floating
+
+ORTAK WIDGET'LAR
+  LoadingView({String? message}): Center > Column(min) > CircularProgressIndicator
+    + varsa 16 boşluk + message (bodyMedium).
+  EmptyState({required IconData icon, required String title, String? message,
+    Widget? action}): Center > Padding(xl) > Column(min): Icon 56 outline rengi,
+    md boşluk, title titleMedium ortalı, message bodyMedium onSurfaceVariant,
+    action varsa lg boşluk + action.
+  ErrorView({required String message, VoidCallback? onRetry}): EmptyState
+    (Icons.error_outline, 'Bir sorun oluştu', message, onRetry varsa
+    OutlinedButton.icon(refresh, 'Tekrar dene')).
+  AppLogo({double size = 72}): Column(min): size×size Container,
+    primaryContainer renk, köşe size/3.5, içinde Icons.gavel_rounded
+    (size*0.5, onPrimaryContainer); 12 boşluk; 'Sessiz Müzayede'
+    headlineSmall w700 letterSpacing -0.5.
+
+EKRANLAR
+  SplashScreen: const Scaffold > Center > Column(min): AppLogo(size: 96),
+    32 boşluk, 24×24 CircularProgressIndicator(strokeWidth 2.5).
+  NotFoundScreen: AppBar boş; EmptyState(Icons.explore_off_outlined,
+    'Sayfa bulunamadı', 'Aradığın sayfa yok ya da taşınmış.',
+    FilledButton 'Ana sayfaya dön' → context.go('/')).
+  LoginScreen (geçici): SafeArea > Center > Padding(lg) > Column(min):
+    AppLogo, md, 'Zamanını kredi yap, becerini takas et.' (bodyLarge
+    onSurfaceVariant ortalı), xl, Card içinde Row: Icons.construction (tertiary),
+    md, Expanded Text "Giriş ve kayıt formu Aşama 2'de eklenecek.".
+  HomeScreen (geçici): AppBar title 'Sessiz Müzayede', action IconButton
+    logout (tooltip 'Çıkış yap') → session.signOut().
+    Body ListView(padding md): Card > ListTile(person_outline, email, 'Rol: <label>');
+    isStaff ise OutlinedButton.icon(shield_outlined, 'Moderatör paneli') →
+    context.push('/moderator'); isAdmin ise sm boşluk +
+    OutlinedButton.icon(admin_panel_settings_outlined, 'Admin paneli') →
+    context.push('/admin').
+  ModeratorHomeScreen (geçici): AppBar 'Moderatör paneli'; EmptyState
+    (shield_outlined, 'Şikâyet ve uyuşmazlıklar', "Bu panel Aşama 10'da eklenecek.").
+  AdminHomeScreen (geçici): AppBar 'Admin paneli'; EmptyState
+    (admin_panel_settings_outlined, 'Yönetim', 'Kullanıcı, katalog ve log
+    yönetimi sonraki aşamalarda.').
+
+SessizMuzayedeApp: MaterialApp.router(title appName,
+  debugShowCheckedModeBanner false, theme light, darkTheme dark,
+  themeMode system, routerConfig, locale tr_TR, supportedLocales [tr_TR],
+  localizationsDelegates [GlobalMaterial, GlobalWidgets, GlobalCupertino]).

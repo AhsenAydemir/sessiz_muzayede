@@ -1,0 +1,76 @@
+################################################################################
+# AŞAMA 1 — KURULUM | logic.txt
+################################################################################
+
+1. FirestoreCollections (lib/core/constants/firestore_collections.dart)
+   Private constructor FirestoreCollections._(). database.txt'teki 20
+   koleksiyon için static const String: users, wallets, creditTransactions
+   ('credit_transactions'), categories, skills, userSkills ('user_skills'),
+   services, listings, bids, counterOffers ('counter_offers'), agreements,
+   deliveries, reviews, conversations, messages (alt koleksiyon), notifications,
+   disputes, reports, adminLogs ('admin_logs'), favorites.
+
+2. AppConstants: appName='Sessiz Müzayede', welcomeCredits=3, minCredits=1,
+   maxCredits=40, maxListingDays=30, maxBidMessageLength=500.
+
+3. app_enums.dart (enhanced enum, const constructor):
+   UserRole(label): user 'Kullanıcı', moderator 'Moderatör', admin 'Yönetici';
+     String get value => name; fromValue → orElse user.
+   ListingStatus(value,label): open 'Açık', inAgreement 'in_agreement' 'Anlaşmada',
+     completed 'Tamamlandı', cancelled 'İptal', expired 'Süresi doldu'.
+   BidType(value): listing, direct.
+   BidStatus(value,label): pending 'Bekliyor', accepted 'Kabul edildi',
+     rejected 'Reddedildi', countered 'Karşı teklif', withdrawn 'Geri çekildi'.
+   AgreementStatus(value,label): active 'Devam ediyor', delivered 'Teslim edildi',
+     completed 'Tamamlandı', cancelled 'İptal', disputed 'Uyuşmazlık'.
+   TxType(value,label): welcome 'Hoş geldin', block 'Bloke', refund 'İade',
+     transfer 'Aktarım'.
+   DisputeStatus(value,label): open 'Açık', inReview 'in_review' 'İnceleniyor',
+     resolvedRefund 'resolved_refund' 'İade edildi', resolvedTransfer
+     'resolved_transfer' 'Aktarıldı'.
+   ReportStatus(value,label): open 'Açık', resolved 'Çözüldü', dismissed 'Reddedildi'.
+   Her fromValue: X.values.firstWhere((e) => e.value == value, orElse: () => ilk değer).
+
+4. RoutePaths: splash '/splash', login '/login', register '/register',
+   forgotPassword '/forgot-password', home '/', moderator '/moderator',
+   admin '/admin'; static const Set<String> authRoutes = {login, register,
+   forgotPassword}.
+
+5. AuthService({FirebaseAuth? auth}) — _auth = auth ?? FirebaseAuth.instance.
+   Stream<User?> authStateChanges(); User? get currentUser; Future<void> signOut().
+
+6. UserService({FirebaseFirestore? firestore}).
+   Future<UserRole> fetchRole(String uid): users/{uid} get → data()?['role']
+   → UserRole.fromValue.
+
+7. SessionProvider extends ChangeNotifier
+   Constructor(required AuthService authService, required UserService userService)
+   içinde authStateChanges().listen(_onAuthChanged) → StreamSubscription saklanır.
+   Alanlar: _initialized=false, User? _firebaseUser, UserRole _role=user.
+   Getter'lar: isInitialized, isLoggedIn, uid, email, role, isAdmin,
+   isStaff (admin || moderator).
+   _onAuthChanged(User? user) async: _firebaseUser=user; _role=user;
+   user != null ise try { _role = await fetchRole(uid) } catch → debugPrint;
+   _initialized=true; notifyListeners().
+   signOut() → authService.signOut(). dispose'da subscription cancel.
+
+8. createRouter(SessionProvider session) → GoRouter
+   initialLocation: splash, refreshListenable: session.
+   redirect (state.matchedLocation ile):
+     !isInitialized → splash değilse splash'e.
+     isAuthRoute = authRoutes.contains(location).
+     !isLoggedIn → isAuthRoute ise null, değilse login.
+     isAuthRoute || splash → home.
+     startsWith('/admin') && !isAdmin → home.
+     startsWith('/moderator') && !isStaff → home.
+     null.
+   routes: splash→SplashScreen, login→LoginScreen, home→HomeScreen,
+   moderator→ModeratorHomeScreen, admin→AdminHomeScreen.
+   errorBuilder → NotFoundScreen.
+
+9. main(): WidgetsFlutterBinding.ensureInitialized();
+   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+   await initializeDateFormatting('tr_TR');
+   runApp(MultiProvider(providers: [Provider<AuthService>, Provider<UserService>,
+   ChangeNotifierProvider<SessionProvider>(create: context.read ile servisler)],
+   child: const SessizMuzayedeApp())).

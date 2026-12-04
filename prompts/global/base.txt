@@ -1,0 +1,149 @@
+################################################################################
+# SESSİZ MÜZAYEDE — GLOBAL BASE PROMPT
+# Bu dosya, projenin tamamı için yapay zekâya verilen TEMEL bağlamdır.
+# Her modül promptundan ÖNCE bu dosya, ardından rule.txt, architecture.txt,
+# database.txt okunmalıdır. Bu dört dosya birlikte "global bağlam"dır.
+################################################################################
+
+## 1. PROJENİN AMACI
+
+"Sessiz Müzayede", kullanıcıların zamanlarını ve becerilerini KREDİ üzerinden
+takas ettiği bir Flutter mobil uygulamasıdır (zaman bankası mantığı).
+
+- 1 kredi = 1 saatlik hizmet. Para YOKTUR, sadece kredi (puan) vardır.
+- Her yeni kullanıcı kayıtta 3 "hoş geldin" kredisi alır.
+- Bir kullanıcı bir ihtiyacını İLAN olarak yayınlar (ör. "Python ödevime 2 saat
+  yardım"). İlanda en fazla kaç kredi ödeyeceğini (maxCredits) yazar.
+- Hizmet verebilecek diğer kullanıcılar ilana TEKLİF verir. Teklifler SESSİZDİR
+  (kapalı zarf): bir teklif veren, diğer teklif verenlerin tekliflerini ve
+  teklif tutarlarını GÖREMEZ. Teklifleri yalnızca ilan sahibi görür.
+- İlan sahibi bir teklifi kabul eder, reddeder veya KARŞI TEKLİF yapar.
+  Karşı teklif alan teklif sahibi, teklifini karşı teklif tutarına güncelleyerek
+  tekrar gönderebilir veya teklifini geri çekebilir.
+- Kabul edilen teklif ANLAŞMA olur. Anlaşma oluştuğu anda ilan sahibinin
+  cüzdanından anlaşma tutarı kadar kredi BLOKE edilir.
+- Hizmet veren işi bitirince TESLİMAT bildirir; hizmet alan teslimatı onaylar.
+  İki taraf da onaylayınca bloke kredi hizmet verene AKTARILIR.
+- Anlaşma teslimattan önce iptal edilirse bloke kredi hizmet alana İADE edilir.
+- Taraflar anlaşamazsa UYUŞMAZLIK açılır; kredi bloke kalır, Moderatör inceler,
+  Admin karar verir (iade veya aktarım).
+- Doğrudan hizmet alma (Örnek 3): Kullanıcılar profillerinde SUNDUKLARI
+  HİZMETLERİ listeler. Başka bir kullanıcı bu profildeki bir hizmette
+  "Krediyle talep et" butonuna basarak doğrudan bir anlaşma teklifi (direct bid)
+  oluşturur. Hizmet veren kabul ederse anlaşma oluşur ve talep edenin kredisi
+  bloke edilir.
+- Taraflar birbirleriyle uygulama içinde mesajlaşır, uygulama içi bildirim alır,
+  anlaşma sonunda birbirlerini 1-5 yıldızla değerlendirir.
+
+## 2. ROLLER
+
+1. user (Kullanıcı): ilan açar, teklif verir, hizmet sunar, anlaşma yapar,
+   mesajlaşır, değerlendirir, şikâyet/uyuşmazlık açar.
+2. moderator (Moderatör): kullanıcı yetkilerine ek olarak şikâyetleri inceler,
+   ilanları gizler/gösterir, uyuşmazlıkları inceler ve not düşer. KREDİ
+   HAREKETİ YAPAMAZ, rol değiştiremez.
+3. admin (Yönetici): moderatör yetkilerine ek olarak kategori/beceri yönetir,
+   kullanıcı rolü değiştirir, kullanıcı engeller, uyuşmazlığa karar verir
+   (iade/aktarım), admin_logs kayıtlarını görür.
+
+İlk admin, Firebase Console'dan users/{uid}.role alanı elle "admin" yapılarak
+oluşturulur. Uygulama içinden kimse kendi rolünü değiştiremez.
+
+## 3. TEKNOLOJİ YIĞINI (DEĞİŞTİRİLEMEZ)
+
+- Flutter (stable kanal), Dart 3, null safety, Material 3.
+- Hedef platform: SADECE Android. Test cihazı: Android Studio emülatörü,
+  Pixel 8, Android API 34 veya üstü. Geliştirme ortamı Windows.
+- Backend: Firebase, ÜCRETSİZ Spark planı.
+  - Firebase Authentication (E-posta/Şifre sağlayıcısı).
+  - Cloud Firestore (Native mode). Konum: eur3 (europe-west).
+  - Firestore Security Rules tüm yetkilendirmeyi yapar.
+  - Cloud Functions YOK. Firebase Storage YOK. FCM YOK.
+  - Profil fotoğrafı yoktur; avatar, adın baş harflerinden üretilen renkli
+    CircleAvatar'dır.
+- Durum yönetimi: provider (ChangeNotifier + ChangeNotifierProvider/
+  ChangeNotifierProxyProvider). Bloc/Riverpod/GetX KULLANILMAZ.
+- Yönlendirme: go_router, rol bazlı redirect.
+- Tarih biçimlendirme: intl, Türkçe yerel ayar (tr_TR).
+- Yerelleştirme: flutter_localizations (Türkçe tarih seçici vb. için).
+
+## 4. PAKETLER
+
+Paketler ELLE pubspec.yaml'a yazılmaz; proje kökünde şu komutlarla eklenir:
+
+  flutter pub add flutter_localizations --sdk=flutter
+  flutter pub add firebase_core firebase_auth cloud_firestore provider go_router intl
+
+(Sıra önemli: flutter_localizations önce eklenir ki intl onunla uyumlu
+sürümde çözülsün.)
+
+Firebase bağlantısı FlutterFire CLI ile yapılır:
+
+  dart pub global activate flutterfire_cli
+  flutterfire configure --project=<firebase-proje-id> --platforms=android
+
+Bu komut lib/firebase_options.dart ve android/app/google-services.json
+dosyalarını üretir. Bu iki dosya public repoya GÖNDERİLMEZ (.gitignore).
+
+Gerçekte kullanılan sürümler (pubspec.lock'tan, tools/surumleri_yaz.ps1 ile
+otomatik yazılır; bu bloğu elle düzenleme):
+
+# >>> SURUMLER_BASLANGIC
+(henüz yazılmadı — Aşama 1 kurulumundan sonra tools/surumleri_yaz.ps1 çalıştır)
+# <<< SURUMLER_BITIS
+
+Yapay zekâ bu projeyi yeniden üretirken yukarıdaki sürümleri kullanmalıdır.
+Sürümler yazılmamışsa güncel stable sürümleri flutter pub add ile alır.
+
+## 5. ANDROID AYARLARI
+
+- android/app/build.gradle.kts içinde minSdk = 23 (cloud_firestore şartı).
+  Flutter varsayılanı 23'ten büyükse varsayılan bırakılır.
+- applicationId: com.sessizmuzayede.app
+- Uygulama adı (android:label): Sessiz Müzayede
+- İnternet izni Flutter şablonunda debug için vardır; release için
+  android/app/src/main/AndroidManifest.xml içine
+  <uses-permission android:name="android.permission.INTERNET"/> eklenir.
+
+## 6. PROJE OLUŞTURMA ADIMLARI (Windows, PowerShell)
+
+  flutter create --org com.sessizmuzayede --project-name sessiz_muzayede --platforms android sessiz_muzayede
+  cd sessiz_muzayede
+  (paketleri ekle — bölüm 4)
+  (flutterfire configure — bölüm 4)
+  Firebase Console → Authentication → Sign-in method → Email/Password: Etkin
+  Firebase Console → Firestore Database → Create database → eur3 → production mode
+  Firebase Console → Firestore → Rules → proje kökündeki firestore.rules
+  içeriğini yapıştır → Publish
+  flutter run   (Pixel 8 emülatörü açıkken)
+
+## 7. KALİTE ŞARTLARI
+
+- Uygulama HİÇBİR koşulda çökmemelidir: her Firebase çağrısı try/catch ile
+  sarılır, hata kullanıcıya Türkçe SnackBar veya ErrorView ile gösterilir.
+- Her liste ekranında üç durum vardır: yükleniyor (LoadingView), boş
+  (EmptyState), hata (ErrorView + "Tekrar dene").
+- Formlarda doğrulama (validator) zorunludur; butonlar işlem sürerken
+  devre dışı kalır ve içinde küçük CircularProgressIndicator gösterilir.
+- `flutter analyze` sıfır hata ve sıfır uyarı vermelidir.
+- Tüm arayüz metinleri TÜRKÇE'dir. Kod (değişken, sınıf, dosya adları)
+  İNGİLİZCE'dir. Kod yorumları kısa ve TÜRKÇE'dir.
+
+## 8. KAPSAM SAYILARI (HOCA ŞARTI)
+
+- En az 15 Firestore koleksiyonu → 20 koleksiyon (database.txt).
+- En az 15 ekran → 30+ ekran (architecture.txt, ekran listesi).
+- Birden fazla rol → user, moderator, admin.
+- Authentication + authorization (Security Rules).
+
+## 9. GELİŞTİRME SÜRECİ (PDD — Prompt Driven Development)
+
+Proje 11 aşamada geliştirilir. Her aşamanın promptları
+prompts/modules/<NN_ad>/ altında 5 dosyadır:
+  base.txt          → aşamanın amacı, kapsamı, eklenen dosyalar
+  rule.txt          → aşamaya özgü iş kuralları ve doğrulamalar
+  logic.txt         → servis, provider ve model mantığı (metot metot)
+  screens.txt       → ekranlar, widget ağacı, metinler, durumlar
+  authorization.txt → aşamanın Firestore Security Rules'ı ve rol erişimi
+Her prompt prompts/log.txt dosyasına tarih ve saatle kaydedilir.
+Aşamalar sırayla uygulanır; her aşama sonunda uygulama çalışır durumdadır.

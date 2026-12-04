@@ -1,0 +1,323 @@
+################################################################################
+# SESSİZ MÜZAYEDE — GLOBAL DATABASE PROMPT
+# Cloud Firestore veri modeli: 20 koleksiyon, alanlar, tipler, belge id
+# kuralları, kim okur/yazar özeti, bileşik indeksler.
+# Alan adları camelCase. Koleksiyon adları snake_case. Bu şema değiştirilmez;
+# yeni alan gerekiyorsa önce bu dosya güncellenir ve log.txt'ye yazılır.
+################################################################################
+
+Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
+(serverTimestamp ile yazılır), str?=null olabilir, list<str>, map<str,str>.
+
+## 1. KOLEKSİYONLAR
+
+### 1) users/{uid}                         (id = Firebase Auth uid)
+  displayName  str   2–40 karakter
+  email        str   Auth e-postası (küçük harf)
+  bio          str   0–300 karakter, varsayılan ""
+  city         str   0–40 karakter, varsayılan ""
+  role         str   "user" | "moderator" | "admin"   (kayıtta "user")
+  isBanned     bool  varsayılan false
+  createdAt    ts
+  updatedAt    ts
+  Okuma: giriş yapmış herkes (herkese açık profil). Oluşturma: sadece kendisi,
+  role="user", isBanned=false. Güncelleme: kendisi sadece displayName, bio,
+  city, updatedAt; admin sadece role, isBanned, updatedAt. Silme: yok.
+
+### 2) wallets/{uid}                       (id = uid)
+  balance      int   >= 0, harcanabilir kredi
+  blocked      int   >= 0, anlaşmalarda tutulan kredi
+  lastTxId     str   bu güncellemeyi yapan credit_transactions id'si
+  updatedAt    ts
+  Okuma: sahibi ve admin. Yazma: SADECE rule.txt C3–C5'e uyan transaction.
+  Oluşturma: kayıtta {balance:3, blocked:0, lastTxId:"{uid}_welcome"}.
+
+### 3) credit_transactions/{txId}          (id deterministik, rule.txt C5)
+  type         str   "welcome" | "block" | "refund" | "transfer"
+  amount       int   > 0
+  fromUid      str?  krediyi veren/bloke edilen (welcome'da null)
+  toUid        str?  krediyi alan (block'ta null)
+  agreementId  str?  welcome'da null
+  participants list<str>  fromUid ve toUid'den null olmayanlar
+  description  str   Türkçe açıklama ("Hoş geldin kredisi", "Anlaşma blokesi: <başlık>")
+  createdBy    str   işlemi yapan uid (taraf veya admin)
+  createdAt    ts
+  Okuma: participants içindekiler ve admin. Oluşturma: rules doğrular.
+  GÜNCELLEME/SİLME: ASLA.
+
+### 4) categories/{categoryId}             (otomatik id)
+  name         str   2–40, benzersiz (istemci kontrol eder)
+  icon         str   Material ikon anahtarı: "code","school","translate",
+                     "home_repair","palette","fitness","music","other"
+  order        int   sıralama
+  isActive     bool
+  createdAt    ts
+  Okuma: giriş yapmış herkes. Yazma: admin.
+
+### 5) skills/{skillId}                    (otomatik id)
+  name         str   2–40
+  categoryId   str   categories id
+  isActive     bool
+  createdAt    ts
+  Okuma: giriş yapmış herkes. Yazma: admin.
+
+### 6) user_skills/{uid}_{skillId}
+  uid          str
+  skillId      str
+  skillName    str   (kopya, listelemede join gerekmesin)
+  categoryId   str
+  level        int   1=Başlangıç, 2=Orta, 3=Uzman
+  createdAt    ts
+  Okuma: giriş yapmış herkes. Oluşturma/güncelleme/silme: sahibi (uid==auth.uid).
+
+### 7) services/{serviceId}                (otomatik id) — sunulan hizmetler
+  ownerId      str
+  ownerName    str
+  title        str   5–60
+  description  str   10–500
+  categoryId   str
+  skillId      str
+  credits      int   1–40  (= tahmini saat)
+  isActive     bool
+  createdAt    ts
+  updatedAt    ts
+  Okuma: giriş yapmış herkes. Yazma: sahibi (silme yok; isActive=false).
+
+### 8) listings/{listingId}                (otomatik id) — ilanlar
+  ownerId      str
+  ownerName    str
+  title        str   5–80
+  description  str   20–1000
+  categoryId   str
+  skillId      str
+  maxCredits   int   1–40
+  expiresAt    ts    oluşturmadan 1–30 gün sonra
+  status       str   "open" | "in_agreement" | "completed" | "cancelled" | "expired"
+  isHidden     bool  moderatör gizlediyse true
+  agreementId  str?  in_agreement olunca dolu
+  createdAt    ts
+  updatedAt    ts
+  Okuma: giriş yapmış herkes (isHidden olanları sadece sahibi ve personel görür;
+  sorgular isHidden==false filtresi kullanır). Yazma: sahibi (durum makinesi),
+  personel sadece isHidden.
+
+### 9) bids/{bidId}                        — teklifler ve doğrudan talepler
+  id kuralı: listing tipi → "{listingId}_{providerId}" (ilan başına kişi başı 1)
+             direct tipi  → otomatik id
+  type         str   "listing" | "direct"
+  listingId    str?  listing tipinde dolu
+  serviceId    str?  direct tipinde dolu
+  title        str   ilan/hizmet başlığı kopyası
+  requesterId  str   ÖDEYEN taraf (ilan sahibi / hizmeti talep eden)
+  providerId   str   HİZMET VEREN taraf
+  requesterName str
+  providerName str
+  createdBy    str   listing → providerId, direct → requesterId
+  credits      int   1–40 (listing tipinde <= listing.maxCredits)
+  message      str   0–500
+  status       str   "pending" | "accepted" | "rejected" | "countered" | "withdrawn"
+  counterCredits int?  ilan sahibinin karşı teklif tutarı
+  counterMessage str?
+  createdAt    ts
+  updatedAt    ts
+  Okuma (SESSİZ): sadece requesterId, providerId ve personel. Başka teklif
+  verenler okuyamaz.
+
+### 10) counter_offers/{id}                (otomatik id) — karşı teklif geçmişi
+  bidId        str
+  listingId    str
+  fromUid      str   ilan sahibi
+  toUid        str   teklif sahibi
+  credits      int
+  message      str
+  createdAt    ts
+  Okuma: fromUid, toUid, personel. Oluşturma: fromUid == auth.uid. Değişmez.
+
+### 11) agreements/{agreementId}           (id = bidId)
+  type         str   "listing" | "direct"
+  bidId        str
+  listingId    str?
+  serviceId    str?
+  title        str
+  requesterId  str   ödeyen
+  providerId   str   hizmet veren
+  requesterName str
+  providerName str
+  participants list<str>  [requesterId, providerId]
+  credits      int   bloke edilen tutar
+  status       str   "active" | "delivered" | "completed" | "cancelled" | "disputed"
+  requesterApproved bool
+  providerApproved  bool
+  cancelledBy  str?
+  cancelReason str?
+  createdAt    ts
+  updatedAt    ts
+  deliveredAt  ts?
+  completedAt  ts?
+  Okuma: participants ve personel. Yazma: rules durum makinesi (rule.txt D3).
+
+### 12) deliveries/{agreementId}           (id = agreementId)
+  agreementId  str
+  providerId   str
+  requesterId  str
+  note         str   10–1000, teslimat açıklaması
+  revisionNote str?  hizmet alanın revizyon notu
+  createdAt    ts
+  updatedAt    ts
+  Okuma: iki taraf ve personel. Oluşturma: providerId. Güncelleme: provider
+  note'u, requester revisionNote'u.
+
+### 13) reviews/{agreementId}_{reviewerId}
+  agreementId  str
+  reviewerId   str
+  reviewerName str
+  revieweeId   str
+  rating       int   1–5
+  comment      str   0–500
+  createdAt    ts
+  Okuma: giriş yapmış herkes. Oluşturma: anlaşma completed ve reviewer taraf.
+  Değişmez.
+
+### 14) conversations/{convId}             (id = iki uid alfabetik sıralı "a_b")
+  participants list<str>  [a, b]
+  participantNames map<str,str>  {uid: displayName}
+  lastMessage  str
+  lastSenderId str
+  updatedAt    ts
+  Okuma/yazma: sadece participants.
+
+### 15) conversations/{convId}/messages/{messageId}   (alt koleksiyon)
+  senderId     str
+  text         str   1–1000
+  createdAt    ts
+  Okuma: üst konuşmanın participants'ı. Oluşturma: senderId==auth.uid ve katılımcı.
+  Değişmez.
+
+### 16) notifications/{id}                 (otomatik id)
+  toUid        str
+  fromUid      str
+  type         str   "bid_new" | "bid_countered" | "bid_accepted" | "bid_rejected" |
+                     "agreement_cancelled" | "delivery_submitted" |
+                     "delivery_revision" | "agreement_completed" | "message_new" |
+                     "review_new" | "dispute_opened" | "dispute_resolved" |
+                     "direct_request" | "system"
+  title        str
+  body         str
+  route        str   açılınca gidilecek go_router yolu ("/agreements/xyz")
+  isRead       bool
+  createdAt    ts
+  Okuma: toUid. Oluşturma: fromUid==auth.uid. Güncelleme: toUid sadece isRead.
+  Silme: toUid.
+
+### 17) disputes/{agreementId}             (id = agreementId)
+  agreementId  str
+  title        str   anlaşma başlığı kopyası
+  openedBy     str
+  againstUid   str
+  participants list<str>
+  credits      int
+  reason       str   "not_delivered" | "poor_quality" | "no_response" | "other"
+  details      str   20–1000
+  status       str   "open" | "in_review" | "resolved_refund" | "resolved_transfer"
+  moderatorNote str?
+  reviewedBy   str?
+  resolvedBy   str?
+  resolutionNote str?
+  createdAt    ts
+  updatedAt    ts
+  Okuma: participants ve personel. Oluşturma: taraflardan biri. Güncelleme:
+  moderatör (in_review + not), admin (resolved_*).
+
+### 18) reports/{id}                       (otomatik id) — şikâyetler
+  reporterId   str
+  targetType   str   "listing" | "user" | "service" | "review"
+  targetId     str
+  reason       str   "spam" | "abuse" | "fraud" | "inappropriate" | "other"
+  details      str   0–500
+  status       str   "open" | "resolved" | "dismissed"
+  handledBy    str?
+  createdAt    ts
+  updatedAt    ts
+  Okuma: reporter ve personel. Oluşturma: herkes (kendi adına). Güncelleme: personel.
+
+### 19) admin_logs/{id}                    (otomatik id) — denetim kaydı
+  actorId      str
+  actorRole    str   "moderator" | "admin"
+  action       str   "role_change" | "ban" | "unban" | "hide_listing" |
+                     "unhide_listing" | "report_resolve" | "report_dismiss" |
+                     "dispute_review" | "dispute_refund" | "dispute_transfer" |
+                     "category_save" | "skill_save"
+  targetType   str
+  targetId     str
+  details      str
+  createdAt    ts
+  Okuma: admin. Oluşturma: personel (actorId==auth.uid). GÜNCELLEME/SİLME: ASLA.
+
+### 20) favorites/{uid}_{listingId}
+  uid          str
+  listingId    str
+  listingTitle str
+  createdAt    ts
+  Okuma/oluşturma/silme: sahibi.
+
+## 2. ATOMİK İŞLEMLER (runTransaction)
+
+T1 Kayıt (Aşama 2): users/{uid} create + wallets/{uid} create
+   {balance:3, blocked:0, lastTxId:"{uid}_welcome"} + credit_transactions/{uid}_welcome
+   {type:"welcome", amount:3, fromUid:null, toUid:uid, agreementId:null,
+    participants:[uid]}.
+T2 Teklif kabulü (Aşama 6): bids/{id}.status=accepted + agreements/{bidId} create
+   (status active) + listings.status=in_agreement, agreementId (listing tipi) +
+   credit_transactions/{agreementId}_block + wallets/{requesterId}
+   (balance-=X, blocked+=X, lastTxId). Aynı ilanın diğer açık teklifleri
+   transaction SONRASI ayrı batch ile rejected yapılır.
+T3 İptal (Aşama 6): agreements.status=cancelled (sadece active iken) +
+   credit_transactions/{id}_refund + wallets/{requesterId} (blocked-=X, balance+=X)
+   + listing in_agreement→open (listing tipi).
+T4 Tamamlama (Aşama 9): agreements.status=completed, requesterApproved=true +
+   credit_transactions/{id}_transfer + wallets/{requesterId} (blocked-=X) +
+   wallets/{providerId} (balance+=X) + listings.status=completed.
+T5 Admin kararı (Aşama 10): T3 veya T4'ün admin sürümü + disputes.status=resolved_*
+   + admin_logs create.
+
+## 3. SORGULAR
+
+  İlan akışı: listings where status=="open" && isHidden==false
+              [&& categoryId==X] orderBy createdAt desc limit 30
+  İlanlarım:  listings where ownerId==uid orderBy createdAt desc
+  Tekliflerim: bids where createdBy==uid orderBy updatedAt desc
+  İlana gelen: bids where listingId==X && requesterId==uid orderBy credits asc
+  Doğrudan gelen talepler: bids where type=="direct" && providerId==uid orderBy createdAt desc
+  Anlaşmalar: agreements where participants array-contains uid orderBy updatedAt desc
+  Hareketler: credit_transactions where participants array-contains uid orderBy createdAt desc
+  Sohbetler:  conversations where participants array-contains uid orderBy updatedAt desc
+  Mesajlar:   conversations/{id}/messages orderBy createdAt desc limit 50
+  Bildirimler: notifications where toUid==uid orderBy createdAt desc limit 50
+  Hizmetler:  services where ownerId==uid orderBy createdAt desc
+  Beceriler:  user_skills where uid==X
+  Değerlendirmeler: reviews where revieweeId==X orderBy createdAt desc
+  Şikâyetler: reports where status=="open" orderBy createdAt desc
+  Uyuşmazlıklar: disputes where status in ["open","in_review"] orderBy createdAt desc
+  Loglar:     admin_logs orderBy createdAt desc limit 100
+  Kategoriler: categories orderBy order ; Beceriler: skills where categoryId==X
+
+Not: Security Rules sorguları filtrelemez; sorgunun where koşulları rules
+koşulunu garanti etmelidir (ör. bids sorgusu her zaman createdBy/requesterId/
+providerId == uid filtresi içerir).
+
+## 4. BİLEŞİK İNDEKSLER (firestore.indexes.json veya hata mesajındaki link)
+
+  listings: status ASC, isHidden ASC, createdAt DESC
+  listings: status ASC, isHidden ASC, categoryId ASC, createdAt DESC
+  listings: ownerId ASC, createdAt DESC
+  bids: createdBy ASC, updatedAt DESC
+  bids: listingId ASC, requesterId ASC, credits ASC
+  bids: type ASC, providerId ASC, createdAt DESC
+  agreements: participants CONTAINS, updatedAt DESC
+  credit_transactions: participants CONTAINS, createdAt DESC
+  conversations: participants CONTAINS, updatedAt DESC
+  notifications: toUid ASC, createdAt DESC
+  services: ownerId ASC, createdAt DESC
+  reviews: revieweeId ASC, createdAt DESC
+  reports: status ASC, createdAt DESC
+  disputes: status ASC, createdAt DESC
