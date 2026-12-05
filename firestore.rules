@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // SESSİZ MÜZAYEDE — Firestore Security Rules
-// Aşama 2: users, wallets, credit_transactions (hoş geldin kredisi).
+// Aşama 3: + categories, skills, user_skills, services, admin_logs.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -136,6 +136,114 @@ service cloud.firestore {
       allow read: if signedIn() && (uid() in resource.data.participants || isAdmin());
       allow create: if signedIn() && isWelcomeTx(txId);
       // Kredi hareketleri ASLA değiştirilemez ve silinemez
+      allow update, delete: if false;
+    }
+
+    // ---------- categories (admin yönetir, herkes okur) ----------
+    function validCategory(d) {
+      return d.name is string && d.name.size() >= 2 && d.name.size() <= 40
+        && d.icon in ['code', 'school', 'translate', 'palette', 'music',
+                      'home_repair', 'fitness', 'other']
+        && d.order is int && d.order >= 0 && d.order <= 999
+        && d.isActive is bool;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && hasExactly(request.resource.data, ['name', 'icon', 'order', 'isActive', 'createdAt'])
+        && validCategory(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && onlyChanged(['name', 'icon', 'order', 'isActive'])
+        && validCategory(request.resource.data);
+      // Silme yok: pasif yapılır (eski hizmetler bozulmasın)
+      allow delete: if false;
+    }
+
+    // ---------- skills ----------
+    function validSkill(d) {
+      return d.name is string && d.name.size() >= 2 && d.name.size() <= 40
+        && d.categoryId is string
+        && existsAfter(docPath('categories', d.categoryId))
+        && d.isActive is bool;
+    }
+
+    match /skills/{skillId} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && hasExactly(request.resource.data, ['name', 'categoryId', 'isActive', 'createdAt'])
+        && validSkill(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && onlyChanged(['name', 'categoryId', 'isActive'])
+        && validSkill(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------- user_skills: {uid}_{skillId} ----------
+    match /user_skills/{userSkillId} {
+      allow read: if signedIn();
+      allow create: if isActiveUser()
+        && userSkillId == uid() + '_' + request.resource.data.skillId
+        && hasExactly(request.resource.data,
+             ['uid', 'skillId', 'skillName', 'categoryId', 'level', 'createdAt'])
+        && request.resource.data.uid == uid()
+        && exists(docPath('skills', request.resource.data.skillId))
+        && request.resource.data.skillName is string
+        && request.resource.data.categoryId is string
+        && request.resource.data.level in [1, 2, 3]
+        && request.resource.data.createdAt == request.time;
+      allow update: if isActiveUser()
+        && resource.data.uid == uid()
+        && onlyChanged(['level'])
+        && request.resource.data.level in [1, 2, 3];
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+
+    // ---------- services: kullanıcının sunduğu hizmetler ----------
+    function validService(d) {
+      return d.title is string && d.title.size() >= 5 && d.title.size() <= 60
+        && d.description is string && d.description.size() >= 10 && d.description.size() <= 500
+        && d.ownerName is string
+        && d.categoryId is string && exists(docPath('categories', d.categoryId))
+        && d.skillId is string && exists(docPath('skills', d.skillId))
+        && d.credits is int && d.credits >= 1 && d.credits <= 40
+        && d.isActive is bool;
+    }
+
+    match /services/{serviceId} {
+      allow read: if signedIn();
+      allow create: if isActiveUser()
+        && hasExactly(request.resource.data,
+             ['ownerId', 'ownerName', 'title', 'description', 'categoryId',
+              'skillId', 'credits', 'isActive', 'createdAt', 'updatedAt'])
+        && request.resource.data.ownerId == uid()
+        && validService(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isActiveUser()
+        && resource.data.ownerId == uid()
+        && onlyChanged(['ownerName', 'title', 'description', 'categoryId',
+                        'skillId', 'credits', 'isActive', 'updatedAt'])
+        && validService(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      // CRUD: sahibi kalıcı silebilir
+      allow delete: if signedIn() && resource.data.ownerId == uid();
+    }
+
+    // ---------- admin_logs: denetim kaydı ----------
+    match /admin_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isStaff()
+        && hasExactly(request.resource.data,
+             ['actorId', 'actorRole', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
+        && request.resource.data.actorId == uid()
+        && request.resource.data.actorRole == myUser().role
+        && request.resource.data.action is string
+        && request.resource.data.details is string
+        && request.resource.data.createdAt == request.time;
+      // Kayıtlar ASLA değiştirilemez ve silinemez
       allow update, delete: if false;
     }
 
