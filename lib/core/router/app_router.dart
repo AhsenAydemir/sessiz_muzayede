@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../providers/session_provider.dart';
+import '../../screens/admin/admin_catalog_screen.dart';
 import '../../screens/admin/admin_home_screen.dart';
 import '../../screens/agreements/agreements_screen.dart';
 import '../../screens/auth/banned_screen.dart';
@@ -14,6 +15,10 @@ import '../../screens/moderator/moderator_home_screen.dart';
 import '../../screens/not_found_screen.dart';
 import '../../screens/profile/edit_profile_screen.dart';
 import '../../screens/profile/my_profile_screen.dart';
+import '../../screens/profile/my_services_screen.dart';
+import '../../screens/profile/my_skills_screen.dart';
+import '../../screens/profile/public_profile_screen.dart';
+import '../../screens/profile/service_form_screen.dart';
 import '../../screens/settings/settings_screen.dart';
 import '../../screens/splash_screen.dart';
 import 'route_paths.dart';
@@ -92,6 +97,28 @@ GoRouter createRouter(SessionProvider session) {
         builder: (context, state) => const EditProfileScreen(),
       ),
       GoRoute(
+        path: RoutePaths.mySkills,
+        builder: (context, state) => const MySkillsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.myServices,
+        builder: (context, state) => const MyServicesScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.serviceNew,
+        builder: (context, state) => const ServiceFormScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.serviceEdit,
+        builder: (context, state) =>
+            ServiceFormScreen(serviceId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: RoutePaths.publicProfile,
+        builder: (context, state) =>
+            PublicProfileScreen(uid: state.pathParameters['uid'] ?? ''),
+      ),
+      GoRoute(
         path: RoutePaths.settings,
         builder: (context, state) => const SettingsScreen(),
       ),
@@ -102,6 +129,10 @@ GoRouter createRouter(SessionProvider session) {
       GoRoute(
         path: RoutePaths.admin,
         builder: (context, state) => const AdminHomeScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.adminCatalog,
+        builder: (context, state) => const AdminCatalogScreen(),
       ),
       // Alt gezinme çubuklu 4 sekme
       StatefulShellRoute.indexedStack(

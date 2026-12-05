@@ -15,10 +15,20 @@ class RoutePaths {
   static const String profile = '/profile';
 
   static const String editProfile = '/profile/edit';
+  static const String mySkills = '/profile/skills';
+  static const String myServices = '/profile/services';
+  static const String serviceNew = '/profile/services/new';
+  static const String serviceEdit = '/profile/services/:id/edit';
+  static const String publicProfile = '/users/:uid';
   static const String settings = '/settings';
 
   static const String moderator = '/moderator';
   static const String admin = '/admin';
+  static const String adminCatalog = '/admin/catalog';
+
+  // Parametreli yol üreticileri
+  static String serviceEditPath(String id) => '/profile/services/$id/edit';
+  static String publicProfilePath(String uid) => '/users/$uid';
 
   // Giriş yapmamış kullanıcının girebildiği yollar
   static const Set<String> authRoutes = {login, register, forgotPassword};

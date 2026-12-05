@@ -1,0 +1,6 @@
+
+# --- Sessiz Müzayede ekleri ---
+# Firebase yapılandırması (flutterfire configure ile yeniden üretilir)
+lib/firebase_options.dart
+android/app/google-services.json
+.firebaserc

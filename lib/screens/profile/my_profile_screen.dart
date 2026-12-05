@@ -40,7 +40,11 @@ class MyProfileScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.md),
                     const _WalletCard(),
                     const SizedBox(height: AppSpacing.md),
-                    _MenuCard(isStaff: session.isStaff, isAdmin: session.isAdmin),
+                    _MenuCard(
+                      uid: user.id,
+                      isStaff: session.isStaff,
+                      isAdmin: session.isAdmin,
+                    ),
                     const SizedBox(height: AppSpacing.lg),
                     OutlinedButton.icon(
                       onPressed: () => confirmSignOut(context),
@@ -252,8 +256,13 @@ class _Stat extends StatelessWidget {
 }
 
 class _MenuCard extends StatelessWidget {
-  const _MenuCard({required this.isStaff, required this.isAdmin});
+  const _MenuCard({
+    required this.uid,
+    required this.isStaff,
+    required this.isAdmin,
+  });
 
+  final String uid;
   final bool isStaff;
   final bool isAdmin;
 
@@ -267,6 +276,24 @@ class _MenuCard extends StatelessWidget {
             title: const Text('Profili düzenle'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(RoutePaths.editProfile),
+          ),
+          ListTile(
+            leading: const Icon(Icons.psychology_outlined),
+            title: const Text('Becerilerim'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(RoutePaths.mySkills),
+          ),
+          ListTile(
+            leading: const Icon(Icons.volunteer_activism_outlined),
+            title: const Text('Hizmetlerim'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(RoutePaths.myServices),
+          ),
+          ListTile(
+            leading: const Icon(Icons.visibility_outlined),
+            title: const Text('Herkese açık profilim'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(RoutePaths.publicProfilePath(uid)),
           ),
           ListTile(
             leading: const Icon(Icons.settings_outlined),
