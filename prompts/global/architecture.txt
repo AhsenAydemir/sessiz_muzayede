@@ -27,6 +27,8 @@ lib/
   core/
     constants/
       app_constants.dart            welcomeCredits=3, maxBidMessage=500 vb.
+      category_icons.dart           ikon anahtarı → IconData + Türkçe etiket
+      default_catalog.dart          örnek 8 kategori / 25 beceri
       app_enums.dart                UserRole, ListingStatus, BidStatus, BidType,
                                     AgreementStatus, TxType, DisputeStatus,
                                     ReportStatus, ReportTargetType,
@@ -42,7 +44,8 @@ lib/
       validators.dart               email, password, displayName, optionalMax, ...
       date_format.dart              formatDate, formatDateTime
   models/
-    app_user.dart  wallet.dart  credit_transaction.dart  category.dart
+    app_user.dart  wallet.dart  credit_transaction.dart  skill_category.dart
+    (sınıf adı SkillCategory: Flutter'ın Category anotasyonuyla çakışmaz)
     skill.dart  user_skill.dart  service_offer.dart  listing.dart  bid.dart
     counter_offer.dart  agreement.dart  delivery.dart  review.dart
     conversation.dart  message.dart  app_notification.dart  dispute.dart
@@ -67,7 +70,9 @@ lib/
     auth_form_provider.dart    giriş/kayıt/şifre sıfırlama formlarının iş mantığı
     settings_provider.dart     tema modu (sistem/açık/koyu)
     wallet_provider.dart       canlı cüzdan
-    catalog_provider.dart      kategori+beceri önbelleği
+    catalog_provider.dart      kategori+beceri önbelleği (canlı) + admin katalog işlemleri
+    user_skill_provider.dart   kullanıcı becerileri (ekle/seviye/sil)
+    service_offer_provider.dart sunulan hizmetler (CRUD)
     listing_provider.dart      ilan akışı, filtre, oluşturma/düzenleme
     bid_provider.dart          teklif işlemleri
     agreement_provider.dart    anlaşma işlemleri
@@ -79,6 +84,7 @@ lib/
     loading_view.dart  empty_state.dart  error_view.dart  app_logo.dart
     auth_scaffold.dart  app_snackbar.dart
     status_chip.dart  credit_badge.dart  user_avatar.dart  rating_stars.dart
+    service_card.dart  level_chip.dart
     listing_card.dart  bid_tile.dart  agreement_card.dart  primary_button.dart
     confirm_dialog.dart  notification_bell.dart
 
@@ -132,7 +138,7 @@ Yol sabitleri (RoutePaths):
   /profile/skills               MySkillsScreen
   /profile/services             MyServicesScreen
   /profile/services/new         ServiceFormScreen
-  /profile/services/:id/edit    ServiceFormScreen
+  /profile/services/:id/edit    ServiceFormScreen (RoutePaths.serviceEditPath(id))
   /users/:uid                   PublicProfileScreen (hizmetler + "Krediyle talep et")
   /requests/incoming            IncomingRequestsScreen (doğrudan talepler)
   /report                       ReportFormScreen (?type=&id=)

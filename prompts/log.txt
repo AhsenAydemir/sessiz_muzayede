@@ -58,3 +58,18 @@
   profil, profil düzenleme, ayarlar (tema), CreditBadge, WalletProvider.
   Rules: users/wallets/credit_transactions (getAfter ile çapraz kontrol).
   Test senaryoları T1–T13 base.txt'de.
+
+[2026-12-05 21:10] GLOBAL | prompts/global/architecture.txt, database.txt
+  category.dart → skill_category.dart (SkillCategory; Flutter'ın Category
+  anotasyonuyla isim çakışması), category_icons.dart ve default_catalog.dart
+  sabitleri, user_skill_provider ve service_offer_provider, service_card ve
+  level_chip widget'ları eklendi. admin_logs action listesine "catalog_seed".
+  services/user_skills/skills sorguları bileşik indekssiz (istemcide sıralama);
+  services indeksi listeden çıkarıldı.
+
+[2026-12-05 21:10] AŞAMA 3 | prompts/modules/03_katalog_hizmet/{base,rule,logic,screens,authorization}.txt
+  Admin katalog yönetimi (kategori/beceri ekle-düzenle-pasif, örnek katalog,
+  admin_logs), kullanıcı becerileri (seviyeli, CRUD), sunulan hizmetler
+  (tam CRUD + aktif/pasif), herkese açık profil ("Krediyle talep et" butonu
+  arayüzde; mantığı Aşama 5), admin paneli menüsü. Rules: categories, skills,
+  user_skills, services, admin_logs. Test senaryoları T1–T10.

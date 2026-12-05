@@ -1,0 +1,60 @@
+################################################################################
+# AŞAMA 3 — KATALOG VE HİZMETLER | authorization.txt
+################################################################################
+
+ROL × İŞLEM (bu aşamada eklenenler)
+  Koleksiyon   | user                                  | moderator          | admin
+  categories   | R                                     | R                  | R, C, U (silme yok)
+  skills       | R                                     | R                  | R, C, U (silme yok)
+  user_skills  | R (herkesinki), C/U(level)/D (kendi)  | user ile aynı      | user ile aynı
+  services     | R (herkesinki), C/U/D (kendi)         | user ile aynı      | user ile aynı
+  admin_logs   | -                                     | C (kendi adına)    | R, C
+  Askıya alınmış kullanıcı (isBanned) hiçbir create/update yapamaz
+  (isActiveUser). Silme için ban kontrolü yok (kendi verisini kaldırabilir).
+
+ARAYÜZ
+  /admin/catalog → sadece admin (router: startsWith('/admin')).
+  "Krediyle talep et" butonu sadece başkasının profilinde.
+
+FIRESTORE SECURITY RULES (Aşama 2'ye eklenen bloklar)
+  validCategory(d): name string 2–40, icon in [code, school, translate,
+    palette, music, home_repair, fitness, other], order int 0–999, isActive bool.
+  categories/{id}: read signedIn; create isAdmin && hasExactly([name, icon,
+    order, isActive, createdAt]) && validCategory && createdAt==request.time;
+    update isAdmin && onlyChanged([name, icon, order, isActive]) &&
+    validCategory; delete false.
+  validSkill(d): name 2–40, categoryId string &&
+    existsAfter(categories/categoryId) (aynı batch'te oluşan kategori için),
+    isActive bool.
+  skills/{id}: read signedIn; create isAdmin && hasExactly([name, categoryId,
+    isActive, createdAt]) && validSkill && createdAt==request.time; update
+    isAdmin && onlyChanged([name, categoryId, isActive]) && validSkill;
+    delete false.
+  user_skills/{id}: read signedIn; create isActiveUser &&
+    id == uid()+'_'+skillId && hasExactly([uid, skillId, skillName,
+    categoryId, level, createdAt]) && uid==uid() && exists(skills/skillId) &&
+    level in [1,2,3] && createdAt==request.time; update isActiveUser &&
+    resource.uid==uid() && onlyChanged([level]) && level in [1,2,3];
+    delete resource.uid==uid().
+  validService(d): title 5–60, description 10–500, ownerName string,
+    exists(categories/categoryId), exists(skills/skillId), credits int 1–40,
+    isActive bool.
+  services/{id}: read signedIn; create isActiveUser && hasExactly([ownerId,
+    ownerName, title, description, categoryId, skillId, credits, isActive,
+    createdAt, updatedAt]) && ownerId==uid() && validService &&
+    createdAt==updatedAt==request.time; update isActiveUser &&
+    resource.ownerId==uid() && onlyChanged([ownerName, title, description,
+    categoryId, skillId, credits, isActive, updatedAt]) && validService &&
+    updatedAt==request.time; delete resource.ownerId==uid().
+  admin_logs/{id}: read isAdmin; create isStaff && hasExactly([actorId,
+    actorRole, action, targetType, targetId, details, createdAt]) &&
+    actorId==uid() && actorRole==myUser().role && action string &&
+    details string && createdAt==request.time; update, delete false.
+
+RULES PLAYGROUND TESTLERİ
+  create /categories/x  (user)                         → Denied
+  create /categories/x  (admin, geçerli alanlar)      → Allowed
+  update /services/S    (sahibi olmayan kullanıcı)    → Denied
+  delete /services/S    (sahibi)                      → Allowed
+  create /user_skills/A_s1 (uid B)                    → Denied (id uid ile başlamıyor)
+  update /admin_logs/L  (admin)                       → Denied

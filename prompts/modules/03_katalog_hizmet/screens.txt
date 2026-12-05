@@ -1,0 +1,95 @@
+################################################################################
+# AŞAMA 3 — KATALOG VE HİZMETLER | screens.txt
+################################################################################
+
+WIDGET'LAR
+  ServiceCard({service, trailing, footer}): Card > Padding md > Column:
+    Row(başlık titleMedium w700 Expanded, sm, _CreditPill '{n} kredi · {n} saat'
+    secondaryContainer radius 20), xs, Row(kategori ikonu 16 outline +
+    '{kategori} · {beceri}' bodySmall), sm, açıklama (3 satır, ellipsis);
+    pasifse 'Pasif — profilinde görünmüyor' (italik); footer varsa md + footer.
+  LevelChip({level}): 3 → primary/onPrimary, 2 → primaryContainer,
+    1 → surfaceContainerHighest; radius 20, 12pt w600, etiket levelLabels.
+
+1. MySkillsScreen (/profile/skills) — AppBar 'Becerilerim'.
+   StreamBuilder: hata → ErrorView('Beceriler yüklenemedi.'); yükleniyor →
+   LoadingView; boş → EmptyState(psychology_outlined, 'Henüz beceri eklemedin',
+   'Neleri iyi yaptığını ekle; profilinde görünsün, ilanlara teklif verirken
+   işine yarasın.'). Liste (maxWidth 720, alt boşluk 96): Card > ListTile
+   (kategori ikonu, beceri adı, kategori adı, trailing: PopupMenuButton
+   (tooltip 'Seviyeyi değiştir', 3 seviye) + LevelChip, IconButton
+   delete_outline 'Sil' → onay 'Beceriyi sil' / '"{ad}" becerilerinden
+   kaldırılsın mı?' / 'Sil' destructive → SnackBar 'Beceri silindi.').
+   FAB.extended 'Beceri ekle' (add) → showModalBottomSheet(isScrollControlled,
+   showDragHandle) _AddSkillSheet: 'Beceri ekle' titleLarge; kategori yoksa
+   'Henüz kategori yok. Admin panelinden katalog eklenmeli.'; Dropdown
+   'Kategori' (aktifler), Dropdown 'Beceri' (seçili kategorinin aktif ve
+   henüz eklenmemiş becerileri, key ValueKey(categoryId)); hepsi ekliyse
+   'Bu kategorideki tüm becerileri zaten eklemişsin.'; 'Seviye' +
+   SegmentedButton(Başlangıç/Orta/Uzman, varsayılan Orta); FilledButton 'Ekle'.
+   Klavye için alt padding viewInsets.
+
+2. MyServicesScreen (/profile/services) — AppBar 'Hizmetlerim', FAB.extended
+   'Hizmet ekle' → push('/profile/services/new'). Boş → EmptyState
+   (volunteer_activism_outlined, 'Henüz hizmet eklemedin', 'Sunduğun hizmetler
+   profilinde görünür; başkaları tek dokunuşla krediyle talep edebilir.').
+   Her öğe ServiceCard + footer Row: Switch (aktif/pasif) + 'Aktif'/'Pasif',
+   Spacer, IconButton edit_outlined 'Düzenle' → serviceEditPath(id),
+   IconButton delete_outline 'Sil' → onay 'Hizmeti sil' / '"{başlık}" kalıcı
+   olarak silinsin mi? Sadece gizlemek istersen anahtarı kapat.' → 'Hizmet
+   silindi.'.
+
+3. ServiceFormScreen ({serviceId?}) — AppBar 'Yeni hizmet' / 'Hizmeti düzenle'.
+   Düzenlemede önce fetch (LoadingView); bulunamaz ya da sahibi değilse
+   ErrorView('Hizmet bulunamadı.'). Form (maxWidth 480, ListView md):
+   'Başlık' (maxLength 60, hint 'Örn. Flutter ile ilk uygulamanı birlikte
+   yapalım', <5 → 'En az 5 karakter'); 'Açıklama' (4 satır, maxLength 500,
+   hint 'Neyi, nasıl yapacağını kısaca anlat.', <10 → 'En az 10 karakter');
+   Dropdown 'Kategori' ('Kategori seç'); Dropdown 'Beceri' ('Beceri seç',
+   key 'skill_{categoryId}'); _CreditStepper: 'Süre / ücret' + '1 kredi = 1
+   saat', IconButton.outlined remove/add (1–40), ortada '{n} kredi' (88 px);
+   düzenlemede SwitchListTile 'Aktif' / 'Kapalıysa profilinde görünmez';
+   PrimaryButton 'Hizmeti ekle' / 'Kaydet' (check). Başarı → SnackBar
+   'Hizmet eklendi.' / 'Hizmet güncellendi.' + pop.
+
+4. PublicProfileScreen (/users/:uid) — AppBar 'Herkese açık profilim' (kendi)
+   / 'Profil'. FutureBuilder(UserService.fetchUser): hata → ErrorView +
+   'Tekrar dene'; null → EmptyState(person_off_outlined, 'Kullanıcı
+   bulunamadı'). ListView (maxWidth 720): _Header (UserAvatar r40, ad
+   titleLarge w700, şehir, 'Üyelik: ...', bio ortalı); lg; 'Beceriler'
+   (titleMedium w700) + Wrap(beceri adı + LevelChip, outlineVariant kenarlı
+   radius 24) / 'Henüz beceri eklenmemiş.'; lg; 'Sunduğu hizmetler' + aktif
+   ServiceCard'lar; başkasının profilinde footer FilledButton.icon(toll_rounded,
+   'Krediyle talep et ({n} kredi)') → SnackBar '"{başlık}" için krediyle talep
+   Aşama 5'te açılacak.' / boşsa 'Şu an sunduğu bir hizmet yok.'.
+
+5. MyProfileScreen menüsüne (Profili düzenle'den sonra): 'Becerilerim'
+   (psychology_outlined), 'Hizmetlerim' (volunteer_activism_outlined),
+   'Herkese açık profilim' (visibility_outlined → publicProfilePath(uid)).
+
+6. AdminHomeScreen (/admin) — AppBar 'Admin paneli'; Card ListTile
+   'Katalog yönetimi' / 'Kategoriler ve beceriler' (category_outlined) →
+   push('/admin/catalog'); devre dışı kartlar (subtitle sonuna ' · Aşama 10'):
+   'Kullanıcılar' (people_outline, 'Rol değiştirme ve askıya alma'),
+   'İstatistikler' (insights_outlined, 'Kullanıcı, ilan, anlaşma ve kredi
+   raporları'), 'İşlem kayıtları' (history, 'Admin ve moderatör işlemlerinin
+   geçmişi').
+
+7. AdminCatalogScreen (/admin/catalog) — DefaultTabController(2), AppBar
+   'Katalog yönetimi', TabBar ['Kategoriler', 'Beceriler'].
+   Kategoriler: boşsa EmptyState(category_outlined, 'Henüz kategori yok',
+   'Tek tek ekleyebilir ya da 8 kategori ve 25 beceriden oluşan örnek kataloğu
+   yükleyebilirsin.', FilledButton.icon(auto_awesome_outlined, 'Örnek kataloğu
+   yükle')). Liste: ListTile(ikon, ad, 'Sıra {n} · {k} beceri' [+ ' · Pasif'],
+   edit_outlined) → _CategoryDialog. FAB.extended 'Kategori' (heroTag
+   add_category).
+   _CategoryDialog: 'Yeni kategori' / 'Kategoriyi düzenle'; 'Ad' (maxLength 40),
+   Dropdown 'İkon' (ikon + Türkçe etiket), 'Sıra' (sayı, 0–999; yeni kayıtta
+   kategori sayısı+1), SwitchListTile 'Aktif'; 'Vazgeç' / 'Kaydet'
+   (minimumSize 88×40). Aynı isim → 'Bu isimde bir kategori zaten var.'.
+   Beceriler: kategori yoksa EmptyState('Önce kategori ekle', 'Beceriler bir
+   kategoriye bağlıdır.'); üstte Dropdown 'Kategori' (ilk kategori seçili),
+   altında becerileri (pasifse subtitle 'Pasif'); FAB.extended 'Beceri'
+   (heroTag add_skill) → _SkillDialog ('Yeni beceri' / 'Beceriyi düzenle',
+   'Ad', 'Kategori', 'Aktif'; aynı isim → 'Bu kategoride aynı isimde beceri
+   var.').

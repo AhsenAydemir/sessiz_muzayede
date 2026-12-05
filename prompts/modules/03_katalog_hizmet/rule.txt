@@ -1,0 +1,27 @@
+################################################################################
+# AŞAMA 3 — KATALOG VE HİZMETLER | rule.txt
+################################################################################
+
+R1. Kategori: ad 2–40, ikon şu anahtarlardan biri: code, school, translate,
+    palette, music, home_repair, fitness, other; sıra 0–999 tam sayı; aktif bool.
+    Aynı isimde (büyük/küçük harf duyarsız) ikinci kategori eklenemez (istemci).
+R2. Beceri: ad 2–40, mevcut bir kategoriye bağlı; aynı kategoride aynı isim
+    olamaz (istemci).
+R3. Kategori ve beceri SİLİNMEZ, pasif yapılır: pasif olanlar kullanıcı
+    formlarında listelenmez ama eski hizmet/becerilerde adı görünmeye devam eder.
+R4. Her katalog kaydı admin_logs'a aynı batch'te yazılır: action
+    "category_save" / "skill_save", details "Eklendi: X" / "Güncellendi: X"
+    (+ " (pasif)"). Örnek katalog: her kategori + becerileri ayrı batch
+    (rules get() sınırı), sonunda tek "catalog_seed" kaydı.
+R5. Kullanıcı becerisi id'si "{uid}_{skillId}"; aynı beceri iki kez eklenemez
+    (alt sayfada zaten sahip olunanlar listelenmez). Seviye 1/2/3 =
+    Başlangıç/Orta/Uzman; varsayılan Orta.
+R6. Hizmet: başlık 5–60, açıklama 10–500, kategori + beceri zorunlu,
+    kredi 1–40 tam sayı (1 kredi = 1 saat, -/+ butonlarıyla), oluşturulurken
+    isActive=true. ownerName her kayıtta güncel profil adından yazılır.
+R7. Hizmet silme kalıcıdır, onay penceresi metni sadece gizlemek için
+    anahtarı kapatmayı önerir.
+R8. Herkese açık profilde pasif hizmetler başkalarına gösterilmez; kendi
+    profilinde "Krediyle talep et" butonu çıkmaz.
+R9. Bileşik indeks gerektirmemek için services ve user_skills tek alanlı
+    where ile çekilir, sıralama istemcide yapılır; skills tamamı okunur.

@@ -1,0 +1,72 @@
+################################################################################
+# AŞAMA 3 — KATALOG VE HİZMETLER | base.txt
+# Önce global promptlar ve Aşama 1–2 uygulanmış olmalı.
+################################################################################
+
+AMAÇ
+Admin kategori ve beceri kataloğunu yönetir (ekle, düzenle, aktif/pasif; boş
+veritabanına tek tuşla örnek katalog). Her katalog değişikliği admin_logs'a
+yazılır. Kullanıcı becerilerini (seviyeli) ekler/siler, sunduğu hizmetleri
+oluşturur/düzenler/pasifleştirir/siler (tam CRUD). Herkese açık profil
+ekranında kullanıcının becerileri ve aktif hizmetleri görünür; başkasının
+hizmetinde "Krediyle talep et (X kredi)" butonu bulunur (talep mantığı
+Aşama 5'te bağlanır, şimdilik bilgi SnackBar'ı gösterir).
+
+ÖN KOŞUL
+  Firebase Console → Firestore → users/{kendi uid} → role: "admin".
+  firestore.rules (Aşama 3 sürümü) → Publish. Yeni paket YOK.
+
+EKLENEN / DEĞİŞEN DOSYALAR
+  lib/core/constants/category_icons.dart     YENİ
+  lib/core/constants/default_catalog.dart    YENİ
+  lib/core/constants/app_constants.dart      appVersion '0.3.0'
+  lib/core/router/route_paths.dart           + mySkills, myServices, serviceNew,
+                                               serviceEdit, publicProfile,
+                                               adminCatalog, serviceEditPath(),
+                                               publicProfilePath()
+  lib/core/router/app_router.dart            + 6 rota
+  lib/models/skill_category.dart             YENİ (SkillCategory)
+  lib/models/skill.dart                      YENİ
+  lib/models/user_skill.dart                 YENİ
+  lib/models/service_offer.dart              YENİ
+  lib/services/catalog_service.dart          YENİ
+  lib/services/service_offer_service.dart    YENİ
+  lib/providers/catalog_provider.dart        YENİ (ProxyProvider, isProfileReady)
+  lib/providers/user_skill_provider.dart     YENİ
+  lib/providers/service_offer_provider.dart  YENİ
+  lib/widgets/service_card.dart              YENİ
+  lib/widgets/level_chip.dart                YENİ
+  lib/screens/profile/my_skills_screen.dart  YENİ
+  lib/screens/profile/my_services_screen.dart YENİ
+  lib/screens/profile/service_form_screen.dart YENİ
+  lib/screens/profile/public_profile_screen.dart YENİ
+  lib/screens/profile/my_profile_screen.dart menüye Becerilerim, Hizmetlerim,
+                                               Herkese açık profilim
+  lib/screens/admin/admin_home_screen.dart   menü (Katalog + Aşama 10 kartları)
+  lib/screens/admin/admin_catalog_screen.dart YENİ
+  lib/main.dart                              yeni servis/provider kayıtları
+  firestore.rules                            + categories, skills, user_skills,
+                                               services, admin_logs
+
+TEST SENARYOLARI
+  T1  role=admin → Profil menüsünde "Admin paneli" → "Katalog yönetimi".
+  T2  Kategoriler boş → "Örnek kataloğu yükle" → 8 kategori; Beceriler
+      sekmesinde Yazılım seçiliyken 4 beceri. admin_logs'ta "catalog_seed".
+  T3  Yeni kategori "Oyun", ikon Diğer, sıra 9 → listede; aynı isimle tekrar →
+      "Bu isimde bir kategori zaten var." admin_logs'ta "category_save".
+  T4  Kategoriyi pasif yap → kullanıcı beceri/hizmet formunda görünmez.
+  T5  Normal kullanıcı (role user) /admin/catalog'a gidemez (router → /);
+      Rules Playground: user olarak categories create → Denied.
+  T6  Becerilerim → Beceri ekle → Yazılım / Flutter / Uzman → listede "Uzman"
+      rozeti; rozete dokun → Orta yap; Sil → onay → kalkar. Aynı beceri
+      listede ikinci kez seçilemez.
+  T7  Hizmetlerim → Hizmet ekle: başlık <5 karakter → hata; geçerli form +
+      3 kredi → kart "3 kredi · 3 saat". Düzenle → başlığı değiştir → güncel.
+      Anahtar kapalı → "Pasif — profilinde görünmüyor". Sil → onay → kalkar.
+  T8  Herkese açık profilim → beceriler rozetli, aktif hizmetler; kendi
+      profilinde "Krediyle talep et" butonu YOK.
+  T9  İkinci hesapla giriş → ilk hesabın profiline /users/{uid} ile git →
+      hizmette "Krediyle talep et (3 kredi)" butonu → bilgi SnackBar'ı.
+  T10 Rules Playground: başkasının services belgesini update/delete → Denied.
+
+BİTİŞ KONTROLÜ: flutter analyze temiz, T1–T10 geçer.

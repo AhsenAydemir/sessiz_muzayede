@@ -1,0 +1,56 @@
+################################################################################
+# AŞAMA 3 — KATALOG VE HİZMETLER | logic.txt
+################################################################################
+
+1. CategoryIcons: static const Map<String, IconData> icons {code: Icons.code,
+   school: school_outlined, translate: translate, palette: palette_outlined,
+   music: music_note_outlined, home_repair: home_repair_service_outlined,
+   fitness: fitness_center, other: category_outlined}; labels {Yazılım,
+   Eğitim, Dil, Tasarım, Müzik, Ev & Tamir, Spor, Diğer}; of(key) varsayılan
+   category_outlined.
+2. defaultCatalog: List<({String name, String icon, List<String> skills})>:
+   Yazılım/code [Flutter, Python, Web geliştirme, Veritabanı];
+   Eğitim & Ders/school [Matematik, Fizik, Ders çalışma koçluğu];
+   Dil/translate [İngilizce, Almanca, Çeviri];
+   Tasarım/palette [Grafik tasarım, UI/UX tasarım, Video düzenleme];
+   Müzik/music [Gitar, Piyano, Şan];
+   Ev & Tamir/home_repair [Bilgisayar tamiri, Mobilya montajı, Bitki bakımı];
+   Spor & Sağlık/fitness [Fitness koçluğu, Yoga, Koşu];
+   Diğer/other [Fotoğrafçılık, Yemek, Diğer].
+3. Modeller (fromMap/toMap): SkillCategory(id, name, icon, order, isActive,
+   createdAt); Skill(id, name, categoryId, isActive, createdAt);
+   UserSkill(id, uid, skillId, skillName, categoryId, level, createdAt;
+   levelLabels {1: Başlangıç, 2: Orta, 3: Uzman}; docId(uid, skillId));
+   ServiceOffer(id, ownerId, ownerName, title, description, categoryId,
+   skillId, credits, isActive, createdAt, updatedAt).
+4. CatalogService
+   watchCategories(): categories.orderBy('order').snapshots().
+   watchSkills(): skills.snapshots(), ada göre sırala.
+   watchUserSkills(uid): user_skills.where(uid==).snapshots(), skillName sırası.
+   saveCategory({id?, name, icon, order, isActive, actorId}): batch; id null →
+     doc() + set(+createdAt), değilse update; + admin_logs.doc() set(_log(...)).
+   saveSkill({id?, name, categoryId, isActive, actorId}): aynı desen.
+   seedDefaults(actorId): defaultCatalog'daki her öğe için ayrı batch
+     (kategori order = i+1 + becerileri), sonra admin_logs.add(catalog_seed).
+   _log: {actorId, actorRole:'admin', action, targetType, targetId, details,
+     createdAt: serverTimestamp}.
+   addUserSkill({uid, skill, level}): user_skills/{uid}_{skillId}.set(...).
+   updateUserSkillLevel(id, level), removeUserSkill(id).
+   Tüm yazmalar catch → mapFirebaseError.
+5. ServiceOfferService: watchServicesOf(uid) (ownerId==uid, createdAt azalan,
+   istemcide), fetchService(id), createService(...isActive:true, createdAt=
+   updatedAt=now), updateService(...updatedAt), setActive(id, bool),
+   deleteService(id).
+6. CatalogProvider(CatalogService): bind(bool active) — WalletProvider ile aynı
+   desen (build sırasında notify yok, scheduleMicrotask); iki abonelik.
+   Getter: categories, skills, activeCategories, skillsOf(categoryId,
+   {onlyActive=true}), categoryById, skillById, isLoading, isBusy,
+   errorMessage. Aksiyonlar saveCategory/saveSkill/seedDefaults → _run → bool.
+   main.dart: ChangeNotifierProxyProvider<SessionProvider, CatalogProvider>
+   update: catalog!..bind(session.isProfileReady).
+7. UserSkillProvider(CatalogService): watchSkillsOf(uid), add(uid, skill,
+   level), updateLevel(id, level), remove(id) → bool; isBusy, errorMessage.
+8. ServiceOfferProvider(ServiceOfferService): watchServicesOf, fetch, create,
+   update, setActive, delete → bool; isBusy, errorMessage.
+9. Ekranlarda stream'ler initState'te bir kez oluşturulur; build içinde
+   oluşturulmaz (A11).

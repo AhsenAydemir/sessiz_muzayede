@@ -52,7 +52,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   order        int   sıralama
   isActive     bool
   createdAt    ts
-  Okuma: giriş yapmış herkes. Yazma: admin.
+  Okuma: giriş yapmış herkes. Oluşturma/güncelleme: admin. Silme yok (isActive=false).
 
 ### 5) skills/{skillId}                    (otomatik id)
   name         str   2–40
@@ -249,7 +249,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   action       str   "role_change" | "ban" | "unban" | "hide_listing" |
                      "unhide_listing" | "report_resolve" | "report_dismiss" |
                      "dispute_review" | "dispute_refund" | "dispute_transfer" |
-                     "category_save" | "skill_save"
+                     "category_save" | "skill_save" | "catalog_seed"
   targetType   str
   targetId     str
   details      str
@@ -296,13 +296,14 @@ T5 Admin kararı (Aşama 10): T3 veya T4'ün admin sürümü + disputes.status=r
   Sohbetler:  conversations where participants array-contains uid orderBy updatedAt desc
   Mesajlar:   conversations/{id}/messages orderBy createdAt desc limit 50
   Bildirimler: notifications where toUid==uid orderBy createdAt desc limit 50
-  Hizmetler:  services where ownerId==uid orderBy createdAt desc
-  Beceriler:  user_skills where uid==X
+  Hizmetler:  services where ownerId==uid (sıralama istemcide, indeks gerekmez)
+  Beceriler:  user_skills where uid==X (skillName'e göre istemcide sıralanır)
   Değerlendirmeler: reviews where revieweeId==X orderBy createdAt desc
   Şikâyetler: reports where status=="open" orderBy createdAt desc
   Uyuşmazlıklar: disputes where status in ["open","in_review"] orderBy createdAt desc
   Loglar:     admin_logs orderBy createdAt desc limit 100
-  Kategoriler: categories orderBy order ; Beceriler: skills where categoryId==X
+  Kategoriler: categories orderBy order ; Beceriler: skills (tamamı okunur,
+              kategoriye göre istemcide süzülür; küçük tablo)
 
 Not: Security Rules sorguları filtrelemez; sorgunun where koşulları rules
 koşulunu garanti etmelidir (ör. bids sorgusu her zaman createdBy/requesterId/
@@ -320,7 +321,6 @@ providerId == uid filtresi içerir).
   credit_transactions: participants CONTAINS, createdAt DESC
   conversations: participants CONTAINS, updatedAt DESC
   notifications: toUid ASC, createdAt DESC
-  services: ownerId ASC, createdAt DESC
   reviews: revieweeId ASC, createdAt DESC
   reports: status ASC, createdAt DESC
   disputes: status ASC, createdAt DESC
