@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // SESSİZ MÜZAYEDE — Firestore Security Rules
-// Aşama 1: iskelet. Her aşama kendi match bloğunu ekler.
+// Aşama 2: users, wallets, credit_transactions (hoş geldin kredisi).
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -40,11 +40,103 @@ service cloud.firestore {
       return hasProfile() && myUser().isBanned != true;
     }
 
+    // Sadece şu alanlar var mı? (fazla ya da eksik alan reddedilir)
+    function hasExactly(data, fields) {
+      return data.keys().hasOnly(fields) && data.keys().hasAll(fields);
+    }
+
+    // Güncellemede sadece bu alanlar mı değişti?
+    function onlyChanged(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
     // ---------- users ----------
-    // Aşama 1: sadece kendi belgesini okur (rol okumak için). Aşama 2'de genişler.
+    function validProfileFields(d) {
+      return d.displayName is string
+        && d.displayName.size() >= 2 && d.displayName.size() <= 40
+        && d.bio is string && d.bio.size() <= 300
+        && d.city is string && d.city.size() <= 40;
+    }
+
     match /users/{userId} {
-      allow read: if signedIn() && uid() == userId;
-      allow write: if false;
+      // Profiller herkese açık (giriş yapmış kullanıcılara)
+      allow read: if signedIn();
+
+      // Kayıt: sadece kendi belgesi, rol her zaman 'user'.
+      // Cüzdan ve hoş geldin kredisi AYNI transaction'da oluşmak zorunda.
+      allow create: if signedIn() && uid() == userId
+        && hasExactly(request.resource.data,
+             ['displayName', 'email', 'bio', 'city', 'role', 'isBanned', 'createdAt', 'updatedAt'])
+        && validProfileFields(request.resource.data)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.bio == ''
+        && request.resource.data.city == ''
+        && request.resource.data.role == 'user'
+        && request.resource.data.isBanned == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && existsAfter(docPath('wallets', userId))
+        && getAfter(docPath('credit_transactions', userId + '_welcome')).data.type == 'welcome';
+
+      allow update: if signedIn() && (
+        // Kendi profili: sadece ad, şehir, hakkımda
+        (uid() == userId && isActiveUser()
+          && onlyChanged(['displayName', 'bio', 'city', 'updatedAt'])
+          && validProfileFields(request.resource.data)
+          && request.resource.data.updatedAt == request.time)
+        ||
+        // Admin: başkasının rolü ve engeli (ekranı Aşama 10'da)
+        (isAdmin() && uid() != userId
+          && onlyChanged(['role', 'isBanned', 'updatedAt'])
+          && request.resource.data.role in ['user', 'moderator', 'admin']
+          && request.resource.data.isBanned is bool
+          && request.resource.data.updatedAt == request.time)
+      );
+
+      allow delete: if false;
+    }
+
+    // ---------- wallets ----------
+    match /wallets/{userId} {
+      allow read: if signedIn() && (uid() == userId || isAdmin());
+
+      // Sadece kayıtta: 3 kredi, 0 bloke, hoş geldin hareketiyle birlikte
+      allow create: if signedIn() && uid() == userId
+        && hasExactly(request.resource.data, ['balance', 'blocked', 'lastTxId', 'updatedAt'])
+        && request.resource.data.balance == 3
+        && request.resource.data.blocked == 0
+        && request.resource.data.lastTxId == userId + '_welcome'
+        && request.resource.data.updatedAt == request.time
+        && getAfter(docPath('credit_transactions', userId + '_welcome')).data.toUid == userId;
+
+      // Bloke / iade / aktarım Aşama 6 ve 9'da açılır
+      allow update, delete: if false;
+    }
+
+    // ---------- credit_transactions ----------
+    function isWelcomeTx(txId) {
+      let t = request.resource.data;
+      return txId == uid() + '_welcome'
+        && hasExactly(t, ['type', 'amount', 'fromUid', 'toUid', 'agreementId',
+                          'participants', 'description', 'createdBy', 'createdAt'])
+        && t.type == 'welcome'
+        && t.amount == 3
+        && t.fromUid == null
+        && t.toUid == uid()
+        && t.agreementId == null
+        && t.participants == [uid()]
+        && t.description is string
+        && t.createdBy == uid()
+        && t.createdAt == request.time
+        && getAfter(docPath('wallets', uid())).data.lastTxId == txId
+        && existsAfter(docPath('users', uid()));
+    }
+
+    match /credit_transactions/{txId} {
+      allow read: if signedIn() && (uid() in resource.data.participants || isAdmin());
+      allow create: if signedIn() && isWelcomeTx(txId);
+      // Kredi hareketleri ASLA değiştirilemez ve silinemez
+      allow update, delete: if false;
     }
 
     // ---------- Geri kalan her şey kapalı ----------
