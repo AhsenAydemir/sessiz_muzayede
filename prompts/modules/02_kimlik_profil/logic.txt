@@ -1,0 +1,91 @@
+################################################################################
+# AŞAMA 2 — KİMLİK VE PROFİL | logic.txt
+################################################################################
+
+1. AppException (core/utils/app_exception.dart)
+   const AppException(this.message); toString() => message.
+
+2. mapFirebaseError(Object error) → AppException (services/firebase_error_mapper.dart)
+   AppException ise aynen; FirebaseAuthException → _authMessage(code);
+   FirebaseException → _firestoreMessage(code); diğer → "Beklenmeyen bir hata
+   oluştu. Tekrar dene." Mesajlar rule.txt R6'daki gibidir; bilinmeyen kodda
+   "Giriş işlemi başarısız ($code)." / "Veri işlemi başarısız ($code).".
+
+3. Modeller (fromMap(String id, Map) + toMap())
+   AppUser: id, displayName, email, bio='', city='', role=UserRole.user,
+     isBanned=false, createdAt?, updatedAt? (Timestamp → DateTime).
+     toMap zaman alanlarını içermez.
+   Wallet: uid, balance, blocked (num → int, null → 0), lastTxId?, updatedAt?;
+     int get total => balance + blocked.
+   CreditTransaction: id, type (TxType), amount, fromUid?, toUid?, agreementId?,
+     participants (List<String>.from), description, createdBy, createdAt?.
+
+4. AuthService
+   signIn(email, password): signInWithEmailAndPassword(email.trim()).
+   register(email, password) → User: createUserWithEmailAndPassword; user null
+     ise AppException('Hesap oluşturulamadı.').
+   updateDisplayName(name): currentUser?.updateDisplayName(name.trim()).
+   sendPasswordReset(email): setLanguageCode('tr') sonra sendPasswordResetEmail.
+   signOut(). Her metot catch (e) { throw mapFirebaseError(e); }.
+
+5. UserService
+   watchUser(uid) → Stream<AppUser?>: users/{uid}.snapshots(), belge yoksa null.
+   fetchUser(uid) → Future<AppUser?>.
+   ensureProfile({uid, email, displayName}): runTransaction:
+     snap = transaction.get(users/{uid}); snap.exists ise return;
+     now = FieldValue.serverTimestamp();
+     transaction.set(users/{uid}, {...R3});
+     transaction.set(wallets/{uid}, {balance: 3, blocked: 0,
+       lastTxId: '{uid}_welcome', updatedAt: now});
+     transaction.set(credit_transactions/{uid}_welcome, {...R4}).
+   updateProfile({uid, displayName, city, bio}): update + updatedAt now.
+
+6. WalletService.watchWallet(uid) → Stream<Wallet?>.
+
+7. SessionProvider(this._authService, this._userService)
+   enum SessionStatus { unknown, signedOut, loadingProfile, profileMissing, ready }
+   _onAuthChanged(User? user): önce _userSub iptal, _appUser=null.
+     user null → signedOut, notify.
+     user var → loadingProfile, notify; _userSub = watchUser(uid).listen:
+       appUser null → profileMissing, değilse ready; notify.
+       onError → debugPrint + profileMissing + notify.
+   Getter'lar: status, isInitialized (≠unknown), isLoggedIn, isProfileReady,
+     uid, email, appUser, role (appUser yoksa user), isAdmin, isStaff, isBanned.
+   repairProfile(): R9'daki ad kuralıyla ensureProfile.
+   updateProfile({displayName, city, bio}) → userService.updateProfile.
+   signOut(). dispose: iki subscription iptal.
+
+8. AuthFormProvider(this._authService, this._userService)
+   isLoading, errorMessage. signIn / register(name, email, password) /
+   sendPasswordReset → Future<bool>. Hepsi ortak _run(action):
+     isLoading=true, errorMessage=null, notify → await action → true;
+     AppException → errorMessage=e.message, false; diğer → genel mesaj, false;
+     finally isLoading=false, notify.
+   register: register → updateDisplayName(name) → ensureProfile(uid,
+     user.email ?? email.trim(), name).
+
+9. WalletProvider(this._walletService)
+   bindUser(String? uid): aynı uid ise çık. Eski aboneliği iptal et, wallet=null.
+     uid null → scheduleMicrotask(_safeNotify) (build sırasında notify yasak).
+     uid var → isLoading=true; watchWallet(uid).listen → wallet, isLoading=false,
+     _safeNotify; onError → 'Cüzdan yüklenemedi.'.
+   _disposed bayrağı ile dispose sonrası notify yapılmaz.
+
+10. SettingsProvider: ThemeMode _themeMode = system; setThemeMode(mode).
+
+11. main.dart MultiProvider sırası:
+    Provider<AuthService>, Provider<UserService>, Provider<WalletService>,
+    ChangeNotifierProvider<SessionProvider>(SessionProvider(auth, user)),
+    ChangeNotifierProvider<SettingsProvider>,
+    ChangeNotifierProvider<AuthFormProvider>(auth, user),
+    ChangeNotifierProxyProvider<SessionProvider, WalletProvider>(
+      create: WalletProvider(walletService),
+      update: (ctx, session, wallet) => wallet!..bindUser(session.uid)).
+    app.dart: themeMode = context.watch<SettingsProvider>().themeMode.
+
+12. Router (createRouter) redirect sırası architecture.txt bölüm 4'teki 8 adım.
+    Rotalar: splash, login, register, forgotPassword, banned, editProfile,
+    settings, moderator, admin (üst seviye) + StatefulShellRoute.indexedStack
+    (builder: HomeShell(navigationShell)) 4 dal: '/' ExploreScreen,
+    '/agreements' AgreementsScreen, '/chats' ChatListScreen,
+    '/profile' MyProfileScreen. errorBuilder NotFoundScreen.

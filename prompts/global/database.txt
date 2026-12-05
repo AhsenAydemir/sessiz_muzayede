@@ -81,7 +81,8 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   isActive     bool
   createdAt    ts
   updatedAt    ts
-  Okuma: giriş yapmış herkes. Yazma: sahibi (silme yok; isActive=false).
+  Okuma: giriş yapmış herkes. Oluşturma/güncelleme/silme: sahibi.
+  Silme kalıcıdır; geçici gizlemek için isActive=false.
 
 ### 8) listings/{listingId}                (otomatik id) — ilanlar
   ownerId      str
@@ -99,7 +100,8 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   updatedAt    ts
   Okuma: giriş yapmış herkes (isHidden olanları sadece sahibi ve personel görür;
   sorgular isHidden==false filtresi kullanır). Yazma: sahibi (durum makinesi),
-  personel sadece isHidden.
+  personel sadece isHidden. Silme: sahibi, status cancelled/expired ve
+  agreementId null iken.
 
 ### 9) bids/{bidId}                        — teklifler ve doğrudan talepler
   id kuralı: listing tipi → "{listingId}_{providerId}" (ilan başına kişi başı 1)
@@ -239,6 +241,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   createdAt    ts
   updatedAt    ts
   Okuma: reporter ve personel. Oluşturma: herkes (kendi adına). Güncelleme: personel.
+  Silme: reporter, status "open" iken (şikâyeti geri çekme).
 
 ### 19) admin_logs/{id}                    (otomatik id) — denetim kaydı
   actorId      str

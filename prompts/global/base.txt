@@ -8,7 +8,7 @@
 ## 1. PROJENİN AMACI
 
 "Sessiz Müzayede", kullanıcıların zamanlarını ve becerilerini KREDİ üzerinden
-takas ettiği bir Flutter mobil uygulamasıdır (zaman bankası mantığı).
+takas ettiği bir Flutter mobil uygulamasıdır (yetenek takası pazarı).
 
 - 1 kredi = 1 saatlik hizmet. Para YOKTUR, sadece kredi (puan) vardır.
 - Her yeni kullanıcı kayıtta 3 "hoş geldin" kredisi alır.

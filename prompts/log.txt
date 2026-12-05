@@ -5,7 +5,7 @@
 ################################################################################
 
 [2026-12-04 21:00] GLOBAL | prompts/global/base.txt
-  Proje amacı (zaman bankası + sessiz teklif), roller (user/moderator/admin),
+  Proje amacı (yetenek takası + sessiz teklif), roller (user/moderator/admin),
   teknoloji yığını (Flutter, Firebase Spark, Auth, Firestore, provider,
   go_router), paket ekleme komutları, Android ayarları, kalite şartları, PDD süreci.
 
@@ -31,3 +31,30 @@
   ortak widget'lar (LoadingView, EmptyState, ErrorView, AppLogo), geçici
   ekranlar, Aşama 1 Security Rules (yardımcı fonksiyonlar + users kendi okuma
   + varsayılan red), sürüm yazma betiği.
+
+[2026-12-04 21:42] AŞAMA 1 | prompts/modules/01_kurulum/logic.txt
+  flutter analyze "prefer_initializing_formals" uyarısı: SessionProvider
+  constructor'ı konumsal parametreye çevrildi (this._authService,
+  this._userService); main.dart çağrısı buna göre güncellendi.
+
+[2026-12-04 22:27] GLOBAL | prompts/global/base.txt, README.md
+  Proje tanımından "zaman bankası" ifadesi çıkarıldı; tanım "yetenek takası
+  pazarı" olarak güncellendi. İşleyiş değişmedi.
+
+[2026-12-05 19:10] GLOBAL | prompts/global/rule.txt, database.txt, architecture.txt
+  Hoca duyurusu (CRUD, responsive, ayarlar, istatistik) doğrultusunda:
+  B6 silme kuralı gevşetildi (services, listings[cancelled/expired],
+  user_skills, notifications, favorites, reports[open] silinebilir);
+  E6 responsive (ConstrainedBox maxWidth 420–480 / 720), E7 buton minimumSize
+  kuralı eklendi; /settings ve /admin/stats yolları, SettingsScreen ve
+  AdminStatsScreen ekran listesine eklendi (36 ekran); auth_form_provider,
+  settings_provider, firebase_error_mapper klasör yapısına eklendi; redirect
+  8 adıma çıkarıldı (SessionStatus).
+
+[2026-12-05 19:10] AŞAMA 2 | prompts/modules/02_kimlik_profil/{base,rule,logic,screens,authorization}.txt
+  Kayıt/giriş/şifre sıfırlama, tek transaction'da profil + cüzdan + 3 hoş
+  geldin kredisi (idempotent ensureProfile), canlı profil dinleme
+  (SessionStatus), askıya alma ekranı, HomeShell (StatefulShellRoute 4 sekme),
+  profil, profil düzenleme, ayarlar (tema), CreditBadge, WalletProvider.
+  Rules: users/wallets/credit_transactions (getAfter ile çapraz kontrol).
+  Test senaryoları T1–T13 base.txt'de.

@@ -1,0 +1,38 @@
+################################################################################
+# AŞAMA 2 — KİMLİK VE PROFİL | rule.txt
+################################################################################
+
+R1. Doğrulama kuralları (Validators):
+    email       boş değil, ^[^\s@]+@[^\s@]+\.[^\s@]+$ → "Geçerli bir e-posta gir"
+    password    boş değil "Şifre gerekli", en az 6 → "Şifre en az 6 karakter olmalı"
+    displayName trim sonrası 2–40 karakter
+    optionalMax(v, max) boş olabilir, en fazla max karakter
+    Kayıtta şifre tekrar alanı şifreyle aynı olmalı → "Şifreler aynı değil".
+R2. Kayıt sırası: (1) createUserWithEmailAndPassword, (2) updateDisplayName,
+    (3) UserService.ensureProfile — users + wallets + welcome tx TEK
+    runTransaction içinde. ensureProfile önce users/{uid}'i okur; varsa HİÇ
+    yazmaz (idempotent). Böylece kayıt ekranı ve Splash'teki "Tekrar dene"
+    aynı anda çalışsa bile çift kredi oluşmaz.
+R3. users belgesi email alanı FirebaseAuth'tan gelen user.email ile yazılır
+    (rules token.email ile karşılaştırır). Kayıtta bio="" city="" role="user"
+    isBanned=false createdAt=updatedAt=serverTimestamp.
+R4. Hoş geldin kredisi: wallets {balance: 3, blocked: 0, lastTxId:
+    "{uid}_welcome"}; credit_transactions/{uid}_welcome {type:"welcome",
+    amount:3, fromUid:null, toUid:uid, agreementId:null, participants:[uid],
+    description:"Hoş geldin kredisi", createdBy:uid, createdAt}.
+R5. Kullanıcı kendi profilinde SADECE displayName, city, bio değiştirebilir
+    (city ≤ 40, bio ≤ 300). role / isBanned / email değişmez.
+R6. Firebase hata kodları Türkçe mesaja çevrilir (firebase_error_mapper):
+    invalid-email, user-disabled, user-not-found/wrong-password/invalid-credential
+    ("E-posta veya şifre hatalı."), email-already-in-use, weak-password,
+    too-many-requests, network-request-failed, operation-not-allowed;
+    Firestore: permission-denied, unavailable, not-found, aborted/failed-precondition.
+R7. Şifre sıfırlama e-postası Türkçe gider (auth.setLanguageCode('tr')).
+R8. SessionProvider users/{uid}'i CANLI dinler: Console'dan rol ya da ban
+    değişince uygulama yeniden başlatılmadan yönlendirme değişir.
+R9. Splash 6 saniyeden uzun "profileMissing" durumunda kalırsa "Tekrar dene"
+    (repairProfile: ad = Auth displayName, yoksa e-posta öneki, 2–40 karaktere
+    zorlanır) ve "Çıkış yap" gösterir.
+R10. Tema seçimi bellekte tutulur (SettingsProvider); kalıcı saklama yok.
+R11. Çıkış her zaman showConfirmDialog onayıyla yapılır (BannedScreen ve
+     Splash hariç).

@@ -63,8 +63,17 @@ B4. Arayüzde bir butonu gizlemek güvenlik DEĞİLDİR. Her yetki kuralı ayrı
     firestore.rules içinde uygulanır.
 B5. credit_transactions ve admin_logs belgeleri hiçbir rol tarafından
     GÜNCELLENEMEZ ve SİLİNEMEZ (rules: allow update, delete: if false).
-B6. Hiçbir belge istemciden silinmez; iptal/geri çekme durum alanıyla yapılır.
-    İstisna: notifications (alıcı silebilir), favorites (sahibi silebilir).
+B6. Silme (DELETE) SADECE şu durumlarda istemciden yapılır ve rules ile
+    korunur (CRUD şartı):
+      services     → sahibi (kalıcı siler; geçici gizleme isActive=false)
+      listings     → sahibi, status "cancelled" veya "expired" ve agreementId null
+      user_skills  → sahibi
+      notifications→ alıcısı (toUid)
+      favorites    → sahibi
+      reports      → şikâyeti yapan, status "open" iken
+    Diğer koleksiyonlarda silme YOKTUR; iptal/geri çekme durum alanıyla yapılır.
+    credit_transactions, admin_logs, agreements, reviews, messages, wallets,
+    users ASLA silinmez. Silme öncesi her zaman showConfirmDialog ile onay alınır.
 
 ## C. KREDİ KURALLARI
 
@@ -139,4 +148,12 @@ E4. Durum rozetleri (StatusChip) renkleri: open/pending/active → primary,
     disputed → error.
 E5. Ana kullanıcı gezinmesi alt NavigationBar ile 4 sekmedir:
     Keşfet, Anlaşmalar, Mesajlar, Profil. AppBar'da bildirim zili (okunmamış
-    sayısı rozetli) ve cüzdan bakiyesi chip'i vardır.
+    sayısı rozetli, Aşama 7) ve cüzdan bakiyesi rozeti (CreditBadge) vardır.
+E6. Responsive: sabit piksel genişlik kullanılmaz. Form ekranları
+    Center > ConstrainedBox(maxWidth: 420–480), liste/detay ekranları
+    Center > ConstrainedBox(maxWidth: 720) ile sarılır; telefonda tam genişlik,
+    tablette ortalanmış sütun olur. Uzun içerik her zaman kaydırılabilir
+    (ListView / SingleChildScrollView).
+E7. Tema varsayılan minimumSize Size.fromHeight(52) olduğu için FilledButton/
+    OutlinedButton bir Row ya da AlertDialog actions içine konacaksa
+    style ile minimumSize: Size(88, 40) verilir (sonsuz genişlik hatası olmasın).

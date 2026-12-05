@@ -44,8 +44,9 @@
    → UserRole.fromValue.
 
 7. SessionProvider extends ChangeNotifier
-   Constructor(required AuthService authService, required UserService userService)
-   içinde authStateChanges().listen(_onAuthChanged) → StreamSubscription saklanır.
+   Constructor konumsal parametreli: SessionProvider(this._authService,
+   this._userService) (prefer_initializing_formals uyarısı olmasın diye) ve
+   gövdesinde authStateChanges().listen(_onAuthChanged) → StreamSubscription saklanır.
    Alanlar: _initialized=false, User? _firebaseUser, UserRole _role=user.
    Getter'lar: isInitialized, isLoggedIn, uid, email, role, isAdmin,
    isStaff (admin || moderator).

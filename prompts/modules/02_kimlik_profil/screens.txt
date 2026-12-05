@@ -1,0 +1,118 @@
+################################################################################
+# AŞAMA 2 — KİMLİK VE PROFİL | screens.txt
+# Tüm metinler aynen kullanılır. Boşluklar AppSpacing'den.
+################################################################################
+
+ORTAK WIDGET'LAR
+  AuthScaffold({title, subtitle, child, showAppBar=false}):
+    Scaffold(appBar: showAppBar ? AppBar() : null) > SafeArea > Center >
+    SingleChildScrollView(padding lg) > ConstrainedBox(maxWidth 420) >
+    Column(stretch): AppLogo(size 64), xl, title (titleLarge w700), xs,
+    subtitle (bodyMedium onSurfaceVariant), lg, child.
+  PrimaryButton({label, onPressed, isLoading=false, icon}): FilledButton;
+    isLoading iken onPressed null ve 22×22 CircularProgressIndicator(2.5);
+    değilse [Icon 20 + 8] + Text(label).
+  showAppSnackBar(context, message, {isError=false}): hideCurrentSnackBar +
+    SnackBar; isError ise backgroundColor scheme.error.
+  UserAvatar({name, radius=20}): CircleAvatar; baş harfler (tek kelime → 1
+    harf, çok kelime → ilk+son); 8 renkli palet [0xFF2F4858, 0xFF33658A,
+    0xFF55828B, 0xFFF6AE2D, 0xFFF26419, 0xFF7A6C5D, 0xFF9C6644, 0xFF6D597A],
+    indeks = codeUnits toplamı % 8; yazı rengi estimateBrightnessForColor'a göre
+    beyaz/siyah87, w700, fontSize radius*0.75.
+  CreditBadge(): Tooltip 'Harcanabilir kredi (1 kredi = 1 saat)'; Container
+    margin right 12, padding h12 v6, secondaryContainer, radius 20;
+    Icons.toll_rounded 18 + '$balance kredi' (wallet yoksa '–') w600.
+  showConfirmDialog(context, {title, message, confirmLabel='Onayla',
+    destructive=false}) → Future<bool>: AlertDialog; 'Vazgeç' TextButton,
+    onay FilledButton minimumSize Size(88,40) (destructive → error renkleri).
+  confirmSignOut(context): 'Çıkış yap' / 'Hesabından çıkmak istediğine emin
+    misin?' / 'Çıkış yap' → onaylanırsa session.signOut().
+
+1. SplashScreen (StatefulWidget)
+   6 sn Timer → _showActions. stuck = _showActions && isLoggedIn &&
+   status == profileMissing. Column: AppLogo(96), xl; stuck değilse 24×24
+   spinner; girişliyse md + 'Profilin hazırlanıyor...'. stuck ise:
+   'Profilin yüklenemedi. Bağlantını kontrol edip tekrar dene.' (ortalı), md,
+   ConstrainedBox(maxWidth 320) > Column(stretch): FilledButton 'Tekrar dene'
+   (repairProfile, hata SnackBar), TextButton 'Çıkış yap'.
+
+2. LoginScreen — AuthScaffold(title 'Tekrar hoş geldin', subtitle 'Hesabına
+   giriş yap, yeteneklerini takas etmeye devam et.')
+   Form: E-posta (mail_outline, emailAddress, next, autofill email),
+   md, Şifre (lock_outline, obscure + göz ikonu tooltip 'Şifreyi göster' /
+   'Şifreyi gizle', done → _submit), sağa yaslı TextButton 'Şifremi unuttum'
+   → context.push('/forgot-password'), sm, PrimaryButton 'Giriş yap', md,
+   Row(center): Text 'Hesabın yok mu?' + TextButton 'Kayıt ol' → go('/register').
+   Hata: SnackBar(isError). Başarıda yönlendirmeyi router yapar.
+
+3. RegisterScreen — AuthScaffold('Hesap oluştur', 'Bildiğini paylaş, ihtiyacın
+   olan yeteneği bul.')
+   Ad Soyad (person_outline, words, maxLength 40 counterText ''), E-posta,
+   'Şifre (en az 6 karakter)' (newPassword), 'Şifre tekrar'
+   (lock_reset_outlined, done), md, _WelcomeCreditInfo: tertiaryContainer
+   kutu radius 12, Icons.redeem_outlined + 'Kayıt olunca hesabına 3 hoş geldin
+   kredisi eklenir. 1 kredi = 1 saatlik yardım.', lg, PrimaryButton 'Kayıt ol',
+   md, Row: 'Zaten hesabın var mı?' + TextButton 'Giriş yap' → go('/login').
+
+4. ForgotPasswordScreen — AuthScaffold(showAppBar true, 'Şifreni mi unuttun?',
+   'E-postanı yaz, sana sıfırlama bağlantısı gönderelim.')
+   Gönderilmeden: E-posta + lg + PrimaryButton 'Bağlantı gönder' (send_outlined).
+   Gönderilince: Card(Row: mark_email_read_outlined 32 primary + '$email
+   adresine şifre sıfırlama bağlantısı gönderdik. Gelen kutunu ve spam
+   klasörünü kontrol et.'), lg, OutlinedButton 'Girişe dön' → go('/login').
+
+5. BannedScreen: Scaffold > SafeArea > EmptyState(Icons.block, 'Hesabın askıya
+   alındı', 'Topluluk kurallarına aykırı davranış nedeniyle hesabın bir
+   yönetici tarafından askıya alındı. Bu sürede işlem yapamazsın.',
+   OutlinedButton.icon(logout, 'Çıkış yap') → signOut, onaysız).
+
+6. HomeShell({navigationShell}): Scaffold(body: navigationShell,
+   bottomNavigationBar: NavigationBar(selectedIndex currentIndex,
+   onDestinationSelected: goBranch(i, initialLocation: i == currentIndex))).
+   Sekmeler: explore_outlined/explore 'Keşfet', handshake_outlined/handshake
+   'Anlaşmalar', chat_bubble_outline/chat_bubble 'Mesajlar',
+   person_outline/person 'Profil'.
+
+7. Geçici sekme içerikleri (her biri AppBar(title, actions [CreditBadge]) +
+   EmptyState): ExploreScreen 'Keşfet' (travel_explore, 'İlanlar yakında
+   burada', "İlan akışı, arama ve filtre Aşama 4'te eklenecek."),
+   AgreementsScreen 'Anlaşmalar' (handshake_outlined, 'Henüz anlaşman yok',
+   "Anlaşmalar Aşama 6'da eklenecek."), ChatListScreen 'Mesajlar'
+   (chat_bubble_outline, 'Mesaj yok', "Mesajlaşma Aşama 7'de eklenecek.").
+
+8. MyProfileScreen: AppBar 'Profil' + CreditBadge. appUser null → LoadingView.
+   Center > ConstrainedBox(720) > ListView(md):
+   _ProfileHeader: Row(UserAvatar r32, md, Column: ad titleLarge w700, e-posta
+     muted, xs, Wrap(_RoleChip, şehir varsa place_outlined 16 + şehir)); bio
+     varsa md + bodyLarge; sm + 'Üyelik: {formatDate(createdAt)}'.
+   _RoleChip: rol etiketi; user → surfaceContainerHighest, diğer →
+     primaryContainer; radius 20, 12pt w600.
+   md, _WalletCard: Card(primaryContainer) > Padding md: Row(account_balance_
+     wallet_outlined + 'Cüzdanım' w700 16), md, iki _Stat ('Harcanabilir'
+     balance, 'Blokede' blocked; sayı 32 w800), sm, '1 kredi = 1 saatlik yardım.
+     Blokede kredi, devam eden anlaşmalarda tutulur.' (12pt, alpha 0.8).
+     Hata → hata metni; wallet null → küçük spinner.
+   md, _MenuCard: Card(Column): 'Profili düzenle' (edit_outlined) →
+     push('/profile/edit'); 'Ayarlar' (settings_outlined) → push('/settings');
+     isStaff → 'Moderatör paneli' (shield_outlined) → push('/moderator');
+     isAdmin → 'Admin paneli' (admin_panel_settings_outlined) → push('/admin').
+     Hepsinde trailing chevron_right.
+   lg, OutlinedButton.icon(logout, 'Çıkış yap') → confirmSignOut.
+
+9. EditProfileScreen: AppBar 'Profili düzenle'. initState'te alanlar
+   session.appUser ile doldurulur. Center > ConstrainedBox(480) > Form >
+   ListView(md): 'Ad Soyad' (maxLength 40), sm, 'Şehir (isteğe bağlı)'
+   (place_outlined, maxLength 40), sm, 'Hakkımda (isteğe bağlı)' (maxLines 4,
+   maxLength 300, hint 'Neleri iyi yaparsın, neyi öğrenmek istersin?'), lg,
+   PrimaryButton 'Kaydet' (check). Başarı → SnackBar 'Profil güncellendi.' +
+   context.pop(); hata → SnackBar(isError).
+
+10. SettingsScreen: AppBar 'Ayarlar'. Center > ConstrainedBox(720) > ListView(md):
+    _SectionTitle('Görünüm') (labelLarge primary w700), SegmentedButton<ThemeMode>
+    [Sistem brightness_auto_outlined, Açık light_mode_outlined, Koyu
+    dark_mode_outlined]; lg; _SectionTitle('Hesap'), Card: ListTile 'E-posta'
+    (subtitle e-posta), 'Şifre sıfırlama bağlantısı gönder' (lock_reset_outlined;
+    onay 'Şifre sıfırlama' / '$email adresine şifre sıfırlama bağlantısı
+    gönderilsin mi?' / 'Gönder' → SnackBar 'Bağlantı gönderildi.'), 'Çıkış yap'
+    (confirmSignOut); lg; _SectionTitle('Hakkında'), Card > ListTile(info_outline,
+    'Sessiz Müzayede', 'Sürüm 0.2.0 · Yetenek takası uygulaması').

@@ -1,0 +1,73 @@
+################################################################################
+# AŞAMA 2 — KİMLİK VE PROFİL | authorization.txt
+################################################################################
+
+ROL × İŞLEM (bu aşamada)
+  Koleksiyon           | Giriş yok | user (kendi)          | user (başkası) | admin
+  users                | -         | C (kayıt), R, U(ad/şehir/bio) | R      | R, U(role,isBanned)
+  wallets              | -         | C (kayıt), R          | -              | R
+  credit_transactions  | -         | C (welcome), R        | -              | R
+  Silme: üçünde de YOK. Güncelleme: wallets ve credit_transactions'ta YOK.
+
+ARAYÜZ (router)
+  Giriş yok → /login, /register, /forgot-password.
+  Profil yükleniyor/yok → /splash.  isBanned → sadece /banned.
+  /admin* → sadece admin; /moderator* → admin + moderator.
+  Profil menüsü: Moderatör paneli (isStaff), Admin paneli (isAdmin).
+
+FIRESTORE SECURITY RULES (firestore.rules tam içerik — Aşama 2)
+  Aşama 1 yardımcılarına ek:
+    hasExactly(data, fields)  data.keys().hasOnly(fields) && hasAll(fields)
+    onlyChanged(fields)       diff(resource.data).affectedKeys().hasOnly(fields)
+    validProfileFields(d)     displayName string 2–40, bio string ≤300,
+                              city string ≤40
+
+  users/{userId}
+    read:   signedIn()
+    create: uid()==userId && hasExactly([displayName,email,bio,city,role,
+            isBanned,createdAt,updatedAt]) && validProfileFields &&
+            email == request.auth.token.email && bio=='' && city=='' &&
+            role=='user' && isBanned==false && createdAt==updatedAt==request.time
+            && existsAfter(wallets/userId)
+            && getAfter(credit_transactions/{userId}_welcome).type=='welcome'
+    update: (uid()==userId && isActiveUser() && onlyChanged([displayName,bio,
+            city,updatedAt]) && validProfileFields && updatedAt==request.time)
+            || (isAdmin() && uid()!=userId && onlyChanged([role,isBanned,
+            updatedAt]) && role in [user,moderator,admin] && isBanned is bool
+            && updatedAt==request.time)
+    delete: false
+
+  wallets/{userId}
+    read:   uid()==userId || isAdmin()
+    create: uid()==userId && hasExactly([balance,blocked,lastTxId,updatedAt])
+            && balance==3 && blocked==0 && lastTxId==userId+'_welcome'
+            && updatedAt==request.time
+            && getAfter(credit_transactions/{userId}_welcome).toUid==userId
+    update, delete: false  (Aşama 6'da açılır)
+
+  credit_transactions/{txId}
+    read:   uid() in resource.data.participants || isAdmin()
+    create: isWelcomeTx(txId): txId==uid()+'_welcome' && hasExactly([type,
+            amount,fromUid,toUid,agreementId,participants,description,createdBy,
+            createdAt]) && type=='welcome' && amount==3 && fromUid==null &&
+            toUid==uid() && agreementId==null && participants==[uid()] &&
+            description is string && createdBy==uid() && createdAt==request.time
+            && getAfter(wallets/uid()).lastTxId==txId && existsAfter(users/uid())
+    update, delete: false  (ASLA)
+
+  match /{document=**}: read, write false.
+
+NEDEN BÖYLE (hocaya açıklama)
+  - Üç belge birbirini getAfter/existsAfter ile kontrol eder: biri eksikse
+    hepsi reddedilir. Kimse "sadece cüzdan oluşturup 1000 kredi" yazamaz.
+  - Belge id'si "{uid}_welcome" sabit olduğu için hoş geldin kredisi ikinci kez
+    oluşturulamaz (create sadece belge yokken çalışır).
+  - Kullanıcı kendi rolünü yükseltemez: kendi güncellemesinde role alanı
+    onlyChanged listesinde yok.
+
+RULES PLAYGROUND TESTLERİ
+  get    /users/X        auth uid Y                → Allowed
+  update /users/X {role:'admin'} auth uid X       → Denied
+  create /wallets/X {balance:100,...} auth uid X  → Denied
+  get    /wallets/X      auth uid Y                → Denied
+  update /credit_transactions/X_welcome auth uid X → Denied

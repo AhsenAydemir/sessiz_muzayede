@@ -39,9 +39,8 @@ lib/
       app_theme.dart                AppTheme.light/dark, AppSpacing
     utils/
       app_exception.dart            AppException(message)
-      firebase_error_mapper.dart    FirebaseException → Türkçe mesaj
-      validators.dart               email, password, required, positiveInt
-      date_format.dart              formatDate, formatRelative
+      validators.dart               email, password, displayName, optionalMax, ...
+      date_format.dart              formatDate, formatDateTime
   models/
     app_user.dart  wallet.dart  credit_transaction.dart  category.dart
     skill.dart  user_skill.dart  service_offer.dart  listing.dart  bid.dart
@@ -49,6 +48,7 @@ lib/
     conversation.dart  message.dart  app_notification.dart  dispute.dart
     report.dart  admin_log.dart  favorite.dart
   services/
+    firebase_error_mapper.dart mapFirebaseError(e) → Türkçe AppException
     auth_service.dart          kayıt, giriş, çıkış, şifre sıfırlama
     user_service.dart          users okuma/güncelleme, rol, ban
     wallet_service.dart        cüzdan stream, hareket listesi, kredi transaction'ları
@@ -63,7 +63,9 @@ lib/
     notification_service.dart  notifications
     moderation_service.dart    reports, disputes, admin_logs
   providers/
-    session_provider.dart      auth durumu, aktif AppUser, rol, ban
+    session_provider.dart      SessionStatus, aktif AppUser (canlı), rol, ban, profil güncelleme
+    auth_form_provider.dart    giriş/kayıt/şifre sıfırlama formlarının iş mantığı
+    settings_provider.dart     tema modu (sistem/açık/koyu)
     wallet_provider.dart       canlı cüzdan
     catalog_provider.dart      kategori+beceri önbelleği
     listing_provider.dart      ilan akışı, filtre, oluşturma/düzenleme
@@ -75,6 +77,7 @@ lib/
   screens/  (bkz. bölüm 5)
   widgets/
     loading_view.dart  empty_state.dart  error_view.dart  app_logo.dart
+    auth_scaffold.dart  app_snackbar.dart
     status_chip.dart  credit_badge.dart  user_avatar.dart  rating_stars.dart
     listing_card.dart  bid_tile.dart  agreement_card.dart  primary_button.dart
     confirm_dialog.dart  notification_bell.dart
@@ -125,6 +128,7 @@ Yol sabitleri (RoutePaths):
   /wallet                       WalletScreen
   /wallet/transactions          TransactionHistoryScreen
   /profile/edit                 EditProfileScreen
+  /settings                     SettingsScreen (tema, şifre sıfırlama, hakkında, çıkış)
   /profile/skills               MySkillsScreen
   /profile/services             MyServicesScreen
   /profile/services/new         ServiceFormScreen
@@ -138,23 +142,26 @@ Yol sabitleri (RoutePaths):
   /admin/users                  AdminUsersScreen (rol, ban)
   /admin/catalog                AdminCatalogScreen (kategori + beceri)
   /admin/logs                   AdminLogsScreen
+  /admin/stats                  AdminStatsScreen (kullanıcı, ilan, anlaşma, kredi istatistikleri)
 
 Redirect kuralları (sırayla):
-  1. session.isInitialized false → /splash (zaten oradaysa null).
+  1. status unknown → /splash (zaten oradaysa null).
   2. Oturum yok → auth yollarından biri değilse /login.
-  3. Oturum var ve isBanned → /banned.
-  4. Oturum var ve auth yolu ya da /splash → /.
-  5. /admin* ve rol admin değil → /.
-  6. /moderator* ve rol moderator/admin değil → /.
-  7. Diğer → null.
+  3. status loadingProfile veya profileMissing → /splash.
+  4. isBanned → /banned.
+  5. Auth yolu, /splash veya /banned → /.
+  6. /admin* ve rol admin değil → /.
+  7. /moderator* ve rol moderator/admin değil → /.
+  8. Diğer → null.
 Bilinmeyen yol → NotFoundScreen (errorBuilder).
 
-## 5. EKRAN LİSTESİ (34 ekran) — aşama numarasıyla
+## 5. EKRAN LİSTESİ (36 ekran) — aşama numarasıyla
 
-  [1]  SplashScreen, NotFoundScreen, HomeScreen(geçici), AdminHomeScreen(geçici),
-       ModeratorHomeScreen(geçici), LoginScreen(geçici)
+  [1]  SplashScreen, NotFoundScreen, HomeScreen(geçici, Aşama 2'de silindi),
+       AdminHomeScreen(geçici), ModeratorHomeScreen(geçici), LoginScreen(geçici)
   [2]  LoginScreen, RegisterScreen, ForgotPasswordScreen, BannedScreen,
-       HomeShell, MyProfileScreen, EditProfileScreen
+       HomeShell, MyProfileScreen, EditProfileScreen, SettingsScreen,
+       ExploreScreen/AgreementsScreen/ChatListScreen (geçici sekme içerikleri)
   [3]  MySkillsScreen, MyServicesScreen, ServiceFormScreen, PublicProfileScreen,
        AdminCatalogScreen
   [4]  ExploreScreen, ListingDetailScreen, ListingFormScreen, MyListingsScreen,
@@ -166,7 +173,8 @@ Bilinmeyen yol → NotFoundScreen (errorBuilder).
   [8]  WalletScreen, TransactionHistoryScreen
   [9]  DeliveryScreen, ReviewScreen
   [10] DisputeFormScreen, ReportFormScreen, ModeratorHomeScreen, DisputeDetailScreen,
-       AdminHomeScreen, AdminUsersScreen, AdminLogsScreen
+       AdminHomeScreen, AdminUsersScreen, AdminLogsScreen, AdminStatsScreen
+       (istatistik/rapor)
   [11] cila: tüm ekranlarda boş/yükleniyor/hata durumu, testler
 
 ## 6. AŞAMA VE PROMPT KLASÖRLERİ

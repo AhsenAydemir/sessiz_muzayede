@@ -1,0 +1,94 @@
+################################################################################
+# AŞAMA 2 — KİMLİK VE PROFİL | base.txt
+# Önce prompts/global/{base,rule,architecture,database}.txt ve Aşama 1
+# promptları uygulanmış olmalı.
+################################################################################
+
+AMAÇ
+Kullanıcı e-posta/şifre ile kayıt olur, giriş yapar, şifresini sıfırlar.
+Kayıtta TEK Firestore transaction'ında users/{uid} profili, wallets/{uid}
+cüzdanı (3 kredi) ve credit_transactions/{uid}_welcome hareketi oluşur.
+Giriş yapan kullanıcı alt gezinme çubuklu ana iskelete (HomeShell) gelir;
+Profil sekmesinde bilgilerini, cüzdan özetini, rolüne göre menüyü görür;
+profilini düzenler; Ayarlar'dan tema seçer, şifre sıfırlama bağlantısı ister,
+çıkış yapar. Askıya alınan kullanıcı BannedScreen'e kilitlenir.
+
+ÖN KOŞUL (geliştirici, Firebase Console)
+1. Authentication → Get started → Sign-in method → Email/Password → Enable → Save.
+   (Email link/passwordless kapalı kalır.)
+2. Authentication → Settings → User actions: "Email enumeration protection"
+   açık kalabilir (şifre sıfırlama her e-postada "gönderildi" der).
+3. Firestore Database → Create database → Standard → Location eur3 (europe-west)
+   → "Start in production mode" → Create.
+4. Firestore → Rules → proje kökündeki firestore.rules (Aşama 2 sürümü) yapıştır
+   → Publish.
+Yeni paket YOK.
+
+EKLENEN / DEĞİŞEN DOSYALAR
+  lib/core/constants/app_constants.dart      + appVersion = '0.2.0'
+  lib/core/utils/app_exception.dart          YENİ
+  lib/core/utils/validators.dart             YENİ
+  lib/core/utils/date_format.dart            YENİ
+  lib/core/router/route_paths.dart           + banned, agreements, chats, profile,
+                                               editProfile, settings
+  lib/core/router/app_router.dart            8 adımlı redirect + StatefulShellRoute
+  lib/models/app_user.dart                   YENİ
+  lib/models/wallet.dart                     YENİ
+  lib/models/credit_transaction.dart         YENİ
+  lib/services/firebase_error_mapper.dart    YENİ
+  lib/services/auth_service.dart             + signIn, register, updateDisplayName,
+                                               sendPasswordReset
+  lib/services/user_service.dart             + watchUser, fetchUser, ensureProfile,
+                                               updateProfile (fetchRole SİLİNDİ)
+  lib/services/wallet_service.dart           YENİ
+  lib/providers/session_provider.dart        SessionStatus + canlı profil
+  lib/providers/auth_form_provider.dart      YENİ
+  lib/providers/wallet_provider.dart         YENİ
+  lib/providers/settings_provider.dart       YENİ
+  lib/widgets/auth_scaffold.dart             YENİ
+  lib/widgets/primary_button.dart            YENİ
+  lib/widgets/app_snackbar.dart              YENİ
+  lib/widgets/user_avatar.dart               YENİ
+  lib/widgets/credit_badge.dart              YENİ
+  lib/widgets/confirm_dialog.dart            YENİ
+  lib/screens/splash_screen.dart             profil bekleme + "Tekrar dene"
+  lib/screens/auth/login_screen.dart         gerçek form
+  lib/screens/auth/register_screen.dart      YENİ
+  lib/screens/auth/forgot_password_screen.dart YENİ
+  lib/screens/auth/banned_screen.dart        YENİ
+  lib/screens/home/home_shell.dart           YENİ
+  lib/screens/home/explore_screen.dart       YENİ (geçici içerik)
+  lib/screens/agreements/agreements_screen.dart YENİ (geçici içerik)
+  lib/screens/chats/chat_list_screen.dart    YENİ (geçici içerik)
+  lib/screens/profile/my_profile_screen.dart YENİ
+  lib/screens/profile/edit_profile_screen.dart YENİ
+  lib/screens/settings/settings_screen.dart  YENİ
+  lib/app.dart                               themeMode SettingsProvider'dan
+  lib/main.dart                              yeni servis/provider kayıtları
+  firestore.rules                            Aşama 2 sürümü
+  SİLİNEN: lib/screens/home/home_screen.dart, lib/models/.gitkeep
+
+TEST SENARYOLARI (elle, telefonda)
+  T1  Boş formla "Giriş yap" → alanların altında Türkçe hata, istek gitmez.
+  T2  Yanlış şifre → kırmızı SnackBar "E-posta veya şifre hatalı."
+  T3  Kayıt: ad "Ahsen Aydemir", geçerli e-posta, 6+ karakter şifre, tekrar aynı
+      → kısa splash ("Profilin hazırlanıyor...") → Keşfet sekmesi; AppBar'da
+      "3 kredi". Console'da users/{uid}, wallets/{uid} {balance:3, blocked:0},
+      credit_transactions/{uid}_welcome oluşmuş olmalı.
+  T4  Aynı e-postayla tekrar kayıt → "Bu e-posta ile zaten bir hesap var."
+  T5  Şifreler farklı → "Şifreler aynı değil".
+  T6  Şifremi unuttum → e-posta → "Bağlantı gönderildi" kartı; mail gelir.
+  T7  Profil → Profili düzenle → şehir + hakkımda → Kaydet → SnackBar,
+      profil anında güncellenir (canlı dinleme).
+  T8  Ayarlar → Koyu → tüm uygulama koyu temaya geçer.
+  T9  Çıkış yap → onay → Login ekranı; geri tuşu ana sayfaya DÖNDÜRMEZ.
+  T10 Console'dan users/{uid}.role = "admin" → uygulama yeniden başlatmadan
+      Profil menüsünde "Moderatör paneli" ve "Admin paneli" görünür.
+  T11 Console'dan isBanned = true → kullanıcı anında BannedScreen'e düşer.
+  T12 Rules Playground: başka uid ile wallets/{uid} update → Denied;
+      kendi users belgesinde role "admin" update → Denied.
+  T13 Uçak modu + giriş → "İnternet bağlantısı yok." SnackBar, çökme yok.
+
+BİTİŞ KONTROLÜ
+  flutter analyze → No issues found!
+  T1–T13 geçer.
