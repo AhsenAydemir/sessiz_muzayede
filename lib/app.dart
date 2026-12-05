@@ -7,6 +7,7 @@ import 'core/constants/app_constants.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/session_provider.dart';
+import 'providers/settings_provider.dart';
 
 /// Kök widget. Router bir kez oluşturulur.
 class SessizMuzayedeApp extends StatefulWidget {
@@ -33,12 +34,13 @@ class _SessizMuzayedeAppState extends State<SessizMuzayedeApp> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = context.watch<SettingsProvider>().themeMode;
     return MaterialApp.router(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       routerConfig: _router,
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR')],

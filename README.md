@@ -1,6 +1,6 @@
 # Sessiz Müzayede
 
-Zaman bankası mantığıyla beceri takası: 1 kredi = 1 saat. Kullanıcılar ilan açar,
+Kullanıcıların yeteneklerini kredi karşılığında takas ettiği beceri pazarı: 1 kredi = 1 saat. Kullanıcılar ilan açar,
 diğerleri **sessiz (kapalı) teklif** verir; anlaşmada kredi bloke edilir, çift onayla aktarılır.
 
 - Flutter (Android), Firebase Auth + Cloud Firestore (Spark plan, Cloud Functions yok)

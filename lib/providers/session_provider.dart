@@ -4,44 +4,100 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/constants/app_enums.dart';
+import '../models/app_user.dart';
 import '../services/auth_service.dart';
 import '../services/user_service.dart';
 
-/// Oturum durumu: giriş var mı, rol ne. Router bunu dinler.
+/// Oturumun hangi aşamada olduğu. Router buna göre yönlendirir.
+enum SessionStatus { unknown, signedOut, loadingProfile, profileMissing, ready }
+
+/// Giriş yapan kullanıcı, profili (AppUser) ve rolü. Router bunu dinler.
 class SessionProvider extends ChangeNotifier {
-    SessionProvider(this._authService, this._userService) {
+  SessionProvider(this._authService, this._userService) {
     _authSub = _authService.authStateChanges().listen(_onAuthChanged);
   }
 
   final AuthService _authService;
   final UserService _userService;
   StreamSubscription<User?>? _authSub;
+  StreamSubscription<AppUser?>? _userSub;
 
-  bool _initialized = false;
+  SessionStatus _status = SessionStatus.unknown;
   User? _firebaseUser;
-  UserRole _role = UserRole.user;
+  AppUser? _appUser;
 
-  bool get isInitialized => _initialized;
+  SessionStatus get status => _status;
+  bool get isInitialized => _status != SessionStatus.unknown;
   bool get isLoggedIn => _firebaseUser != null;
+  bool get isProfileReady => _status == SessionStatus.ready;
   String? get uid => _firebaseUser?.uid;
   String? get email => _firebaseUser?.email;
-  UserRole get role => _role;
-  bool get isAdmin => _role == UserRole.admin;
-  bool get isStaff => _role == UserRole.admin || _role == UserRole.moderator;
+  AppUser? get appUser => _appUser;
+  UserRole get role => _appUser?.role ?? UserRole.user;
+  bool get isAdmin => role == UserRole.admin;
+  bool get isStaff => role == UserRole.admin || role == UserRole.moderator;
+  bool get isBanned => _appUser?.isBanned ?? false;
 
-  Future<void> _onAuthChanged(User? user) async {
+  void _onAuthChanged(User? user) {
+    _userSub?.cancel();
+    _userSub = null;
     _firebaseUser = user;
-    _role = UserRole.user;
-    if (user != null) {
-      try {
-        _role = await _userService.fetchRole(user.uid);
-      } catch (e) {
-        // Rol okunamazsa en düşük yetki
-        debugPrint('Rol okunamadı: $e');
-      }
+    _appUser = null;
+
+    if (user == null) {
+      _status = SessionStatus.signedOut;
+      notifyListeners();
+      return;
     }
-    _initialized = true;
+
+    _status = SessionStatus.loadingProfile;
     notifyListeners();
+
+    // Profil belgesini canlı dinle: rol/ban değişince anında yansır
+    _userSub = _userService.watchUser(user.uid).listen(
+      (appUser) {
+        _appUser = appUser;
+        _status = appUser == null
+            ? SessionStatus.profileMissing
+            : SessionStatus.ready;
+        notifyListeners();
+      },
+      onError: (Object error) {
+        debugPrint('Profil dinlenemedi: $error');
+        _status = SessionStatus.profileMissing;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Kayıt yarıda kaldıysa profili yeniden oluşturur.
+  Future<void> repairProfile() async {
+    final user = _firebaseUser;
+    if (user == null) return;
+    var name = user.displayName?.trim() ?? '';
+    if (name.isEmpty) name = (user.email ?? '').split('@').first;
+    if (name.length < 2) name = 'Kullanıcı';
+    if (name.length > 40) name = name.substring(0, 40);
+    await _userService.ensureProfile(
+      uid: user.uid,
+      email: user.email ?? '',
+      displayName: name,
+    );
+  }
+
+  Future<void> updateProfile({
+    required String displayName,
+    required String city,
+    required String bio,
+  }) async {
+    final id = uid;
+    if (id == null) return;
+    await _userService.updateProfile(
+      uid: id,
+      displayName: displayName,
+      city: city,
+      bio: bio,
+    );
   }
 
   Future<void> signOut() => _authService.signOut();
@@ -49,6 +105,7 @@ class SessionProvider extends ChangeNotifier {
   @override
   void dispose() {
     _authSub?.cancel();
+    _userSub?.cancel();
     super.dispose();
   }
 }

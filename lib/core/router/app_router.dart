@@ -2,39 +2,62 @@ import 'package:go_router/go_router.dart';
 
 import '../../providers/session_provider.dart';
 import '../../screens/admin/admin_home_screen.dart';
+import '../../screens/agreements/agreements_screen.dart';
+import '../../screens/auth/banned_screen.dart';
+import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
-import '../../screens/home/home_screen.dart';
+import '../../screens/auth/register_screen.dart';
+import '../../screens/chats/chat_list_screen.dart';
+import '../../screens/home/explore_screen.dart';
+import '../../screens/home/home_shell.dart';
 import '../../screens/moderator/moderator_home_screen.dart';
 import '../../screens/not_found_screen.dart';
+import '../../screens/profile/edit_profile_screen.dart';
+import '../../screens/profile/my_profile_screen.dart';
+import '../../screens/settings/settings_screen.dart';
 import '../../screens/splash_screen.dart';
 import 'route_paths.dart';
 
-/// Rol bazlı yönlendirme. Session değişince redirect yeniden çalışır.
+/// Rol bazlı yönlendirme. Session her değiştiğinde redirect yeniden çalışır.
 GoRouter createRouter(SessionProvider session) {
   return GoRouter(
     initialLocation: RoutePaths.splash,
     refreshListenable: session,
     redirect: (context, state) {
       final location = state.matchedLocation;
+      final status = session.status;
 
       // 1. Oturum durumu henüz bilinmiyor
-      if (!session.isInitialized) {
+      if (status == SessionStatus.unknown) {
         return location == RoutePaths.splash ? null : RoutePaths.splash;
       }
 
       final isAuthRoute = RoutePaths.authRoutes.contains(location);
 
-      // 2. Giriş yok → sadece auth ekranları
+      // 2. Giriş yok → sadece giriş/kayıt/şifre ekranları
       if (!session.isLoggedIn) {
         return isAuthRoute ? null : RoutePaths.login;
       }
 
-      // 3. Giriş var, auth/splash ekranında kalmasın
-      if (isAuthRoute || location == RoutePaths.splash) {
+      // 3. Giriş var ama profil henüz gelmedi
+      if (status == SessionStatus.loadingProfile ||
+          status == SessionStatus.profileMissing) {
+        return location == RoutePaths.splash ? null : RoutePaths.splash;
+      }
+
+      // 4. Askıya alınmış kullanıcı sadece uyarı ekranını görür
+      if (session.isBanned) {
+        return location == RoutePaths.banned ? null : RoutePaths.banned;
+      }
+
+      // 5. Hazır kullanıcı giriş/açılış ekranında kalmasın
+      if (isAuthRoute ||
+          location == RoutePaths.splash ||
+          location == RoutePaths.banned) {
         return RoutePaths.home;
       }
 
-      // 4. Rol kontrolü
+      // 6. Rol kontrolü (rules da ayrıca korur)
       if (location.startsWith(RoutePaths.admin) && !session.isAdmin) {
         return RoutePaths.home;
       }
@@ -53,8 +76,24 @@ GoRouter createRouter(SessionProvider session) {
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
-        path: RoutePaths.home,
-        builder: (context, state) => const HomeScreen(),
+        path: RoutePaths.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.banned,
+        builder: (context, state) => const BannedScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.editProfile,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.settings,
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: RoutePaths.moderator,
@@ -63,6 +102,37 @@ GoRouter createRouter(SessionProvider session) {
       GoRoute(
         path: RoutePaths.admin,
         builder: (context, state) => const AdminHomeScreen(),
+      ),
+      // Alt gezinme çubuklu 4 sekme
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            HomeShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: RoutePaths.home,
+              builder: (context, state) => const ExploreScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: RoutePaths.agreements,
+              builder: (context, state) => const AgreementsScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: RoutePaths.chats,
+              builder: (context, state) => const ChatListScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: RoutePaths.profile,
+              builder: (context, state) => const MyProfileScreen(),
+            ),
+          ]),
+        ],
       ),
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),

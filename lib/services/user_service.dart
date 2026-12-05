@@ -1,18 +1,108 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/constants/app_constants.dart';
 import '../core/constants/app_enums.dart';
 import '../core/constants/firestore_collections.dart';
+import '../models/app_user.dart';
+import 'firebase_error_mapper.dart';
 
-/// users koleksiyonu işlemleri.
+/// users koleksiyonu ve kayıt anındaki profil + cüzdan oluşturma.
 class UserService {
   UserService({FirebaseFirestore? firestore})
       : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
-  // Belge yoksa varsayılan rol "user"
-  Future<UserRole> fetchRole(String uid) async {
-    final snap = await _db.collection(FirestoreCollections.users).doc(uid).get();
-    return UserRole.fromValue(snap.data()?['role'] as String?);
+  CollectionReference<Map<String, dynamic>> get _users =>
+      _db.collection(FirestoreCollections.users);
+
+  // Belge yoksa null yayar
+  Stream<AppUser?> watchUser(String uid) {
+    return _users.doc(uid).snapshots().map((snap) {
+      final data = snap.data();
+      return data == null ? null : AppUser.fromMap(snap.id, data);
+    });
+  }
+
+  Future<AppUser?> fetchUser(String uid) async {
+    try {
+      final snap = await _users.doc(uid).get();
+      final data = snap.data();
+      return data == null ? null : AppUser.fromMap(snap.id, data);
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
+  /// Profil + cüzdan + hoş geldin kredisi TEK transaction'da.
+  /// Profil zaten varsa hiçbir şey yazmaz (iki kez çağrılsa da güvenli).
+  Future<void> ensureProfile({
+    required String uid,
+    required String email,
+    required String displayName,
+  }) async {
+    final userRef = _users.doc(uid);
+    final walletRef = _db.collection(FirestoreCollections.wallets).doc(uid);
+    final txId = '${uid}_welcome';
+    final txRef =
+        _db.collection(FirestoreCollections.creditTransactions).doc(txId);
+
+    try {
+      await _db.runTransaction((transaction) async {
+        // Önce okuma
+        final snap = await transaction.get(userRef);
+        if (snap.exists) return;
+
+        // Sonra yazmalar
+        final now = FieldValue.serverTimestamp();
+        transaction.set(userRef, {
+          'displayName': displayName.trim(),
+          'email': email,
+          'bio': '',
+          'city': '',
+          'role': UserRole.user.value,
+          'isBanned': false,
+          'createdAt': now,
+          'updatedAt': now,
+        });
+        transaction.set(walletRef, {
+          'balance': AppConstants.welcomeCredits,
+          'blocked': 0,
+          'lastTxId': txId,
+          'updatedAt': now,
+        });
+        transaction.set(txRef, {
+          'type': TxType.welcome.value,
+          'amount': AppConstants.welcomeCredits,
+          'fromUid': null,
+          'toUid': uid,
+          'agreementId': null,
+          'participants': [uid],
+          'description': 'Hoş geldin kredisi',
+          'createdBy': uid,
+          'createdAt': now,
+        });
+      });
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
+  Future<void> updateProfile({
+    required String uid,
+    required String displayName,
+    required String city,
+    required String bio,
+  }) async {
+    try {
+      await _users.doc(uid).update({
+        'displayName': displayName.trim(),
+        'city': city.trim(),
+        'bio': bio.trim(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
   }
 }
