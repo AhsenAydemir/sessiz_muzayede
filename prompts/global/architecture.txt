@@ -38,7 +38,7 @@ lib/
       route_paths.dart              tüm yol sabitleri
       app_router.dart               createRouter(SessionProvider)
     theme/
-      app_theme.dart                AppTheme.light/dark, AppSpacing
+      app_theme.dart                AppTheme.light/dark, AppSpacing, AppRadius, AppColors
     utils/
       app_exception.dart            AppException(message)
       validators.dart               email, password, displayName, optionalMax, ...
@@ -84,7 +84,8 @@ lib/
     loading_view.dart  empty_state.dart  error_view.dart  app_logo.dart
     auth_scaffold.dart  app_snackbar.dart
     status_chip.dart  credit_badge.dart  user_avatar.dart  rating_stars.dart
-    service_card.dart  level_chip.dart
+    service_card.dart (+ CreditPill)  level_chip.dart  tag_chip.dart
+    section_title.dart  square_icon_button.dart  search_field.dart
     listing_card.dart  bid_tile.dart  agreement_card.dart  primary_button.dart
     confirm_dialog.dart  notification_bell.dart
 
@@ -188,6 +189,7 @@ Bilinmeyen yol → NotFoundScreen (errorBuilder).
   prompts/modules/01_kurulum                 Kurulum, Firebase, tema, router, PDD
   prompts/modules/02_kimlik_profil           Kayıt, giriş, şifre sıfırlama, profil, cüzdan+hoş geldin
   prompts/modules/03_katalog_hizmet          Kategori, beceri, sunulan hizmetler
+  prompts/modules/03b_tasarim                Tasarım sistemi (ui_ux.txt'nin uygulanması)
   prompts/modules/04_ilanlar                 İlanlar, favoriler
   prompts/modules/05_teklifler               Teklif, karşı teklif, doğrudan talep
   prompts/modules/06_anlasma_kredi           Anlaşma + bloke/iade

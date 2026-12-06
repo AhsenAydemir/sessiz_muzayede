@@ -1,0 +1,36 @@
+################################################################################
+# AŞAMA 3b — TASARIM SİSTEMİ | logic.txt
+################################################################################
+İş mantığı değişmez. Sadece tema üretimi:
+
+AppTheme._build(brightness):
+  isDark'a göre primary/background/surface/tag/text/muted/border seç.
+  scheme = ColorScheme.fromSeed(seedColor: AppColors.blue, brightness)
+    .copyWith(primary: ink, onPrimary: white (koyu: ink), secondary: lime,
+      onSecondary: ink, secondaryContainer: yellow, onSecondaryContainer: ink,
+      tertiary: pink, onTertiary: ink, surface, onSurface: ink,
+      onSurfaceVariant: muted, surfaceContainerLowest/Low: surface,
+      surfaceContainer/Highest: background, outline: ink,
+      outlineVariant: ink %20).
+  AppShadows.hard(color, offset) = [BoxShadow(color, Offset(o, o))] (blur 0).
+  AppColors.accentAt(i) = accents[i % 6].
+  textTheme = _withFont(ThemeData(brightness).textTheme).apply(bodyColor/
+    displayColor: text) + ui_ux.txt §3 ağırlıkları. _withFont: 15 stilin
+    (display/headline/title/body/label × Large/Medium/Small) her birine
+    GoogleFonts.spaceGrotesk(textStyle: stil) uygulanarak yeni TextTheme
+    kurulur. GoogleFonts.plusJakartaSansTextTheme KULLANILMAZ (TextTheme tür
+    uyuşmazlığı hatası).
+  ThemeData(useMaterial3, colorScheme, textTheme, scaffoldBackgroundColor:
+    background, appBarTheme, cardTheme: CardThemeData, listTileTheme,
+    inputDecorationTheme: InputDecorationThemeData, filledButtonTheme,
+    outlinedButtonTheme, textButtonTheme, floatingActionButtonTheme,
+    chipTheme, navigationBarTheme (indicatorColor transparent, iconTheme ve
+    labelTextStyle WidgetStateProperty.resolveWith ile seçiliye göre),
+    tabBarTheme: TabBarThemeData, dividerTheme, snackBarTheme,
+    bottomSheetTheme, dialogTheme: DialogThemeData) — değerler ui_ux.txt §5.
+UserAvatar rengi: accentAt(name.codeUnits toplamı). Kategori rengi:
+  accentAt(category.order) (Keşfet ızgarası ve ServiceCard aynı rengi verir).
+NeoBox: Container(boxShadow hard) > Material(color, shape: rounded + ink
+  side, clip antiAlias) > InkWell(onTap) > Padding.
+ExploreScreen kategori ızgarası: LayoutBuilder → genişlik > 560 ise 3 sütun,
+  değilse 2; boşluk 12; öğe genişliği (maxWidth - 12*(sütun-1)) / sütun; Wrap.

@@ -1,0 +1,58 @@
+################################################################################
+# AŞAMA 3b — TASARIM SİSTEMİ | base.txt
+# Aşama 3'ten sonra, Aşama 4'ten önce uygulanır. Kaynak: global/ui_ux.txt.
+################################################################################
+
+AMAÇ
+Uygulamanın görünümünü ui_ux.txt'deki "Canlı ve Cesur" tasarım diline
+geçirmek: lila zemin, kalın mürekkep çerçeveli ve bulanıksız ofset gölgeli
+bloklar (NeoBox), parlak vurgu renkleri (pembe, mavi, sarı, limon), Space
+Grotesk yazı tipi. İşlev DEĞİŞMEZ (rules, servis, provider aynı); sadece
+tema, ortak widget'lar ve 4 ekranın düzeni değişir.
+
+SÜREÇ: Önce Plus Jakarta Sans + mavi/turuncu "SkillSwap benzeri" ilk deneme
+yapıldı; kullanıcı beğenmedi. Tasarım tuvalinde 4 yön (Gece Müzayedesi,
+Sıcak Topluluk, Canlı ve Cesur, Siyah-Beyaz Premium) çizildi, kullanıcı
+"Canlı ve Cesur"u seçti. frontend-design skill'inin şablon karşıtı kuralları
+(büyük harf etiket, orta noktalı diziler, "→", saf siyah yok) uygulandı.
+
+ÖN KOŞUL
+  flutter pub add google_fonts
+  (Yazı tipi ilk açılışta internetten indirilir ve önbelleğe alınır.)
+
+DEĞİŞEN / EKLENEN DOSYALAR
+  lib/core/theme/app_theme.dart          YENİDEN YAZILDI: AppColors, AppRadius,
+                                           AppShadows, tüm bileşen temaları
+  lib/widgets/neo_box.dart               YENİ: çerçeve + sert gölge bloğu
+  lib/widgets/level_chip.dart            çerçeveli renkli rozet
+  lib/core/constants/app_constants.dart  appVersion '0.3.5'
+  lib/widgets/app_logo.dart              mavi gölgeli kare, showName parametresi
+  lib/widgets/credit_badge.dart          turuncu vurgulu hap
+  lib/widgets/empty_state.dart           mavi daire ikon, kaydırılabilir
+  lib/widgets/service_card.dart          ikon kutusu, TagChip'ler, CreditPill
+  lib/widgets/auth_scaffold.dart         sola yaslı başlık, form beyaz kartta
+  lib/widgets/user_avatar.dart           canlı 8 renkli palet
+  lib/widgets/tag_chip.dart              YENİ
+  lib/widgets/section_title.dart         YENİ
+  lib/widgets/square_icon_button.dart    YENİ
+  lib/widgets/search_field.dart          YENİ
+  lib/screens/home/explore_screen.dart   selamlama, arama, filtre çipleri,
+                                           "Kategorilere göz at" ızgarası
+  lib/screens/profile/my_profile_screen.dart   hero alan, mavi cüzdan, menü
+  lib/screens/profile/public_profile_screen.dart hero alan, TagChip beceriler,
+                                           'Mesaj' + 'Krediyle talep et'
+  lib/screens/auth/register_screen.dart  bilgi kutusu turuncu tonda
+  prompts/global/ui_ux.txt, functional.txt YENİ
+
+TEST SENARYOLARI
+  T1 Açılışta Space Grotesk yazı tipi görünür (ilk açılışta internet şart).
+  T2 Keşfet: 'Selam {ad}', 'Bildiğini ver, bilmediğini al.' başlığı,
+     gölgeli arama kutusu, 4 filtre çipi (ilki koyu), renkli kategori
+     kutuları 2 sütun; dokununca bilgi SnackBar'ı.
+  T3 Alt menü: seçili sekme limon yeşili çerçeveli kutu, kalın etiket.
+  T4 Profil: pembe üst blok, admin ise onay rozeti, limon cüzdan bloğunda
+     büyük sayılar; tüm vurgulu bloklarda sert gölge.
+  T5 Herkese açık profil (başkası): mavi üst blok; her hizmette 'Mesaj' ve 'Krediyle talep et'
+     yan yana, taşma yok.
+  T6 Ayarlar → Koyu: tüm ekranlar koyu paletle okunaklı.
+  T7 Giriş/kayıt: form beyaz kart içinde, input kenarlığı görünür.

@@ -65,6 +65,7 @@ oluşturulur. Uygulama içinden kimse kendi rolünü değiştiremez.
   ChangeNotifierProxyProvider). Bloc/Riverpod/GetX KULLANILMAZ.
 - Yönlendirme: go_router, rol bazlı redirect.
 - Tarih biçimlendirme: intl, Türkçe yerel ayar (tr_TR).
+- Yazı tipi: google_fonts (Space Grotesk). Tasarım: global/ui_ux.txt.
 - Yerelleştirme: flutter_localizations (Türkçe tarih seçici vb. için).
 
 ## 4. PAKETLER
@@ -73,6 +74,7 @@ Paketler ELLE pubspec.yaml'a yazılmaz; proje kökünde şu komutlarla eklenir:
 
   flutter pub add flutter_localizations --sdk=flutter
   flutter pub add firebase_core firebase_auth cloud_firestore provider go_router intl
+  flutter pub add google_fonts          (Tasarım adımı, Space Grotesk)
 
 (Sıra önemli: flutter_localizations önce eklenir ki intl onunla uyumlu
 sürümde çözülsün.)
@@ -138,8 +140,9 @@ Sürümler yazılmamışsa güncel stable sürümleri flutter pub add ile alır.
 
 ## 9. GELİŞTİRME SÜRECİ (PDD — Prompt Driven Development)
 
-Proje 11 aşamada geliştirilir. Her aşamanın promptları
-prompts/modules/<NN_ad>/ altında 5 dosyadır:
+Proje 11 aşamada geliştirilir. Global dokümanlar: base, rule, architecture, database (hoca şartı) +
+functional (fonksiyonel gereksinimler) + ui_ux (tasarım kılavuzu).
+Her aşamanın promptları prompts/modules/<NN_ad>/ altında 5 dosyadır:
   base.txt          → aşamanın amacı, kapsamı, eklenen dosyalar
   rule.txt          → aşamaya özgü iş kuralları ve doğrulamalar
   logic.txt         → servis, provider ve model mantığı (metot metot)

@@ -1,0 +1,7 @@
+################################################################################
+# AŞAMA 3b — TASARIM SİSTEMİ | authorization.txt
+################################################################################
+Yetki değişikliği YOK. firestore.rules Aşama 3 sürümüyle aynı kalır.
+Rol bazlı görünüm kuralları korunur: Moderatör/Admin menü satırları ve
+profil adının yanındaki mavi doğrulama rozeti (rol ≠ user) sadece görseldir;
+yetki rules'tadır.

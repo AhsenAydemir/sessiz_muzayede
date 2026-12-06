@@ -1,0 +1,17 @@
+################################################################################
+# AŞAMA 3b — TASARIM SİSTEMİ | rule.txt
+################################################################################
+R1. Renk, yarıçap, boşluk SADECE AppColors / AppRadius / AppSpacing'den.
+    Ekranlarda Color(0x...) yazılmaz (istisna: UserAvatar paleti, AppColors'ta).
+R2. Vurgulu bloklar NeoBox (çerçeve + sert gölge); ikincil listeler Card
+    (çerçeveli, gölgesiz). Gölge her zaman bulanıksız ofset.
+R3. Yan yana butonlarda minimumSize Size(0, 52) (E7); tek butonlar tam genişlik.
+R4. Kredi her yerde sarı zemin + toll_rounded ikonu + "N kredi" ile
+    gösterilir (CreditBadge, CreditPill).
+R8. Büyük harf etiket, orta noktalı bilgi dizisi, "→" ve emoji kullanılmaz
+    (ui_ux.txt §3).
+R9. Vurgu rengi zeminlerde metin ve ikon her zaman AppColors.ink.
+R5. Etiketler TagChip; seviye gerekiyorsa trailing: LevelChip.
+R6. Henüz açılmamış özellikler gizlenmez; bilgi SnackBar'ı gösterir.
+R7. Koyu temada çerçeve/gölge rengi onSurface'tan gelir (açık renk); vurgu
+    blokları aynı kalır.

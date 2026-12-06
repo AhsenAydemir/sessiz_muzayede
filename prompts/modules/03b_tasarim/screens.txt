@@ -1,0 +1,33 @@
+################################################################################
+# AŞAMA 3b — TASARIM SİSTEMİ | screens.txt  (ölçü ve renkler: ui_ux.txt)
+################################################################################
+ExploreScreen: AppBar(toolbarHeight 68, başlık 'Selam {ilk ad}' titleMedium
+  w500, actions [CreditBadge, SquareIconButton(settings_outlined, 'Ayarlar'
+  → /settings), 8]). ListView (maxWidth 720, yatay 20, alt 32):
+  'Bildiğini ver,\nbilmediğini al.' (headlineLarge 38), lg, SearchField
+  (readOnly; dokununca SnackBar "İlan arama ve filtre Aşama 4'te
+  açılacak."), md, yatay FilterChip'ler ['Sana uygun' (seçili), 'Yeni',
+  '3 krediye kadar', 'Yakında biten'] yükseklik 44, lg,
+  SectionTitle('Kategoriler'), ızgara: her kategori NeoBox(accentAt(order),
+  gölge 3, radius 14, padding 14): ikon 26 + ad titleMedium + becerileri
+  virgülle (bodySmall, 2 satır); metinler ink. Kategori yoksa EmptyState
+  ('Henüz kategori yok', 'Admin panelinden katalog eklenince burada görünür.').
+MyProfileScreen: AppBar 'Profil' + CreditBadge + ayarlar. ListView:
+  _ProfileHero = NeoBox(pink, gölge 5, padding 20): avatar r34 + ad
+  titleLarge (+ rol ≠ user ise verified_rounded) + e-posta; md; Wrap(_Meta:
+  beyaz 1.5 px çerçeveli etiket, ikon 15 + metin 13 w600): rol, şehir,
+  '{tarih} tarihinden beri'; bio. md, _WalletCard = NeoBox(lime, gölge 5):
+  'Cüzdanım', iki _Stat (40 w700, -1) arası 2×48 ink çizgi, '1 kredi 1
+  saatlik yardım demek. Blokede kredi, devam eden anlaşmalarda bekler.'.
+  md, Card menü (_MenuTile: 40 px çerçeveli ikon kutusu + başlık w600 +
+  chevron), lg, OutlinedButton 'Çıkış yap'.
+PublicProfileScreen: _Header = NeoBox(blue, gölge 5, padding üst 32): avatar
+  r52, ad headlineSmall (+ verified), şehir, '{tarih} tarihinden beri üye',
+  bio ortalı (hepsi ink). 'Becerileri' (sell_outlined) Wrap(TagChip +
+  LevelChip); 'Sunduğu hizmetler' (volunteer_activism_outlined) ServiceCard'lar;
+  başkasının profilinde footer Row: Outlined 'Mesaj' (SnackBar "Mesajlaşma
+  Aşama 7'de açılacak.") + Filled(flex 2) 'Krediyle talep et', ikisi de
+  minimumSize Size(0, 52).
+AuthScaffold: sola yaslı AppLogo(56, lime, çerçeve 2.5, gölge), lg, başlık
+  headlineLarge, sm, alt başlık bodyLarge muted, lg, NeoBox(gölge 5,
+  padding 20, form).

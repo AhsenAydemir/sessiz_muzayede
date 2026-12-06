@@ -1,0 +1,121 @@
+################################################################################
+# SESSİZ MÜZAYEDE — GLOBAL UI/UX KILAVUZU ("Canlı ve Cesur")
+# Tüm ekranlar bu kılavuza uyar. Kod karşılığı: lib/core/theme/app_theme.dart
+# (AppColors, AppSpacing, AppRadius, AppShadows, AppTheme) ve
+# lib/widgets/neo_box.dart. Renk/ölçü ekranlarda elle yazılmaz.
+################################################################################
+
+## 1. TASARIM DİLİ
+Neo-brütalist ve oyunbaz: lila zemin üstünde kalın mürekkep çerçeveli,
+BULANIKSIZ ofset gölgeli bloklar; her kategori ve vurgulu kart parlak bir
+renk taşır. Genç, enerjik, akılda kalıcı; "yetenek takası" fikrinin
+eğlenceli ve paylaşımcı tarafını öne çıkarır.
+TEK CESUR UNSUR: çerçeve + sert gölge. Sadece vurgulu bloklarda (NeoBox)
+kullanılır; liste, menü, form içi gibi ikincil yüzeyler gölgesiz, düz
+çerçeveli kalır. Fotoğraf yok (Storage yok); kişiler renkli, çerçeveli baş
+harf avatarlarıyla gösterilir.
+
+## 2. RENKLER (AppColors)
+  ink        #17131F  metin, çerçeve, sert gölge, ana buton zemini
+                      (saf siyah değil; lila zemine uyan koyu mor)
+  background #F3EEFF  lila sayfa zemini
+  surface    #FFFFFF  kart, input, alt menü
+  muted      #5D566B  ikincil metin (lila ve beyaz üstünde 4.5:1 geçer)
+  Vurgular (accents, bu sırayla döner — accentAt(i)):
+    pink #FF9FD0, blue #8FB0FF, yellow #FFD23F, lime #C6F432,
+    mint #7BE0B5, orange #FFA463
+  Rol eşlemesi: lime = seçili/başarı (seçili sekme, Uzman, cüzdan),
+    yellow = kredi (CreditBadge, CreditPill), pink = profil/FAB,
+    blue = herkese açık profil, Orta seviye.
+  Vurgu zeminlerinde metin HER ZAMAN ink (kontrast ≥ 7:1).
+  Koyu tema: background #16121E, surface #221D2E, ink yerine #F3EEFF
+  (çerçeve ve gölge açık renk olur), muted #B3ABC4; vurgu blokları aynı
+  parlak renkte kalır, içlerindeki metin ink.
+
+## 3. YAZI
+  Tek aile: Space Grotesk (google_fonts; GoogleFonts.spaceGrotesk her stile
+  tek tek uygulanır, bkz. 03b logic). headlineLarge 700, satır 1.0, harf
+  aralığı -1.2 (Keşfet başlığı 38 px, 2 satır); headlineMedium 700 1.05
+  -0.9; headlineSmall/titleLarge 700; titleMedium/titleSmall/labelLarge 700.
+  Gövde 400, satır yüksekliği 1.45.
+  YASAKLAR (yapay zekâ şablonu görüntüsü): BÜYÜK HARF etiket, başlıkta tek
+  kelimeyi farklı renk/italik yapmak, "A · B · C" orta noktalı bilgi
+  dizileri, buton/link sonunda "→", gereksiz üst etiketler.
+  Bilgiler cümleyle ya da ayrı etiketlerle yazılır ("12 Ara 2026 tarihinden
+  beri üye", TagChip'ler).
+
+## 4. ÖLÇÜLER
+  Boşluk (AppSpacing): xs 4, sm 8, md 16, lg 24, xl 32. Sayfa yatay kenarı 20.
+  Yarıçap (AppRadius): sm 10 (çip, etiket, küçük kutu), md 14 (buton, input,
+  arama, kategori kutusu), lg 20 (kart, alt sayfa, dialog), pill.
+  Çerçeve: 2 px (kart, buton, input, çip); 1.5 px (etiket, seviye rozeti,
+  menü ikon kutusu); 2.5 px (logo, büyük avatar).
+  Sert gölge (AppShadows.hard): 3 px küçük öğe (rozet, kare buton, kategori),
+  4 px standart (kart, arama), 5 px ana blok (cüzdan, profil üstü, giriş
+  formu). Bulanıklık her zaman 0.
+  Dokunma hedefi ≥ 48×48; buton yüksekliği 54 (Row içinde 52).
+
+## 5. BİLEŞENLER
+  NeoBox({color, padding, radius=20, shadow=4, borderWidth=2, onTap}):
+    Container(sert gölge) > Material(renk, RoundedRectangleBorder + ink
+    çerçeve, Clip.antiAlias) > InkWell > Padding. Tüm vurgulu bloklar bu.
+  Card (tema): beyaz, 2 px ink çerçeve, radius 20, GÖLGESİZ — ikincil
+    listeler (menü, ayarlar, admin listeleri) için.
+  FilledButton: ink zemin, beyaz yazı, radius 14, yükseklik 54.
+  OutlinedButton: beyaz zemin, 2 px ink çerçeve, ink yazı.
+  TextButton: ink, altı çizili.
+  FAB: pembe, 2 px ink çerçeve, radius 14, elevation 0.
+  Input: beyaz, 2 px ink çerçeve (odakta 3 px), radius 14.
+  SearchField: NeoBox(radius 14) içinde çerçevesiz TextField, solda
+    search_rounded, sağda tune_rounded filtre. Hint 'Ne öğrenmek istiyorsun?'.
+  FilterChip: beyaz + 2 px çerçeve, radius 10; seçili: ink zemin, beyaz yazı.
+  TagChip: beyaz (ya da verilen renk) + 1.5 px çerçeve, radius 10, 13 w600.
+  LevelChip: Uzman lime, Orta blue, Başlangıç beyaz; 1.5 px çerçeve, 12 w700.
+  CreditBadge: sarı NeoBox(radius 10, gölge 3), toll_rounded + "N kredi".
+  CreditPill: sarı, 2 px çerçeve, radius 8, toll_rounded + "N kredi".
+  SquareIconButton: beyaz NeoBox(radius 10, gölge 3), 22 px ikon.
+  UserAvatar: vurgu rengi (ad karakter kodları toplamı → accentAt), ink
+    çerçeveli daire, ink baş harfler w700.
+  EmptyState: 80 px lime kare (radius 20, çerçeve + gölge 4) içinde 36 px
+    ikon; başlık titleLarge; açıklama muted, ne yapılacağını söyler.
+  Alt menü (NavigationBar): beyaz, yükseklik 72; seçili sekme lime zeminli
+    2 px çerçeveli kutu (radius 10), etiket w700; diğerleri w500.
+  AppBar: zemin rengi, gölgesiz, başlık 22 w700 sola yaslı.
+  Switch: açıkken lime ray, ink düğme, ink çerçeve.
+  SnackBar: ink zemin, beyaz yazı, radius 14, floating.
+  Dialog / alt sayfa: beyaz, 2 px çerçeve, radius 20.
+
+## 6. EKRAN DESENLERİ
+  Keşfet: AppBar başlığı 'Selam {ad}' (titleMedium w500) + CreditBadge +
+    ayarlar; gövdede 'Bildiğini ver,\nbilmediğini al.' (headlineLarge 38),
+    SearchField, yatay FilterChip'ler, 'Kategoriler' ve renkli kategori
+    ızgarası (NeoBox, kategori order → accentAt, ikon 26 + ad + beceriler).
+  Profil: pembe NeoBox üst alan (avatar r34, ad, e-posta, çerçeveli beyaz
+    meta etiketleri: rol, şehir, '{tarih} tarihinden beri'), lime NeoBox
+    cüzdan (iki sayı 40 w700 arasında 2 px ink ayırıcı), Card menü (çerçeveli
+    ikon kutuları), OutlinedButton 'Çıkış yap'.
+  Herkese açık profil: mavi NeoBox üst alan (avatar r52, ad headlineSmall,
+    şehir, '{tarih} tarihinden beri üye', bio), 'Becerileri' TagChip +
+    LevelChip, 'Sunduğu hizmetler' ServiceCard'lar; başkasının profilinde
+    alt Row: Outlined 'Mesaj' + Filled(flex 2) 'Krediyle talep et'.
+  Hizmet/ilan kartı: beyaz NeoBox; solda 44 px vurgu renkli çerçeveli ikon
+    kutusu, başlık, sağda CreditPill; açıklama 3 satır; TagChip'ler.
+  Giriş/kayıt: sola yaslı lime logo (56), headlineLarge başlık, muted alt
+    başlık, form beyaz NeoBox(gölge 5) içinde, genişlik ≤ 440.
+
+## 7. UX KURALLARI
+  - Her liste: yükleniyor / boş (EmptyState) / hata (ErrorView + Tekrar dene).
+  - Boş durum ve hata metni ne olduğunu ve ne yapılacağını söyler; özür
+    dilemez, belirsiz değildir.
+  - Silme ve çıkış gibi geri alınamaz işlemler onay penceresi ister.
+  - Butonlar işlem sırasında kilitlenir, içinde küçük gösterge döner.
+  - Buton metni yapılan işi söyler ("Hizmeti ekle", "Krediyle talep et") ve
+    sonuç mesajı aynı fiili kullanır ("Hizmet eklendi.").
+  - Henüz açılmamış özellikler gizlenmez, bilgi SnackBar'ı gösterir.
+  - Metinler Türkçe, samimi ("sen" dili), kısa, cümle düzeninde.
+  - Animasyon: sadece kullanıcı eylemine cevap (InkWell dalgası, sayfa
+    geçişi); dekoratif giriş animasyonu yok.
+  - Responsive: içerik sütunu maxWidth 720, formlar 440–480; kategori
+    ızgarası > 560 px'te 3 sütun.
+  - Erişilebilirlik: ikon butonlarda tooltip; renk tek başına anlam taşımaz
+    (seviye rozetinde metin var); vurgu zeminlerinde metin ink.

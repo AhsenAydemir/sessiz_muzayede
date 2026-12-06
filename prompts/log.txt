@@ -73,3 +73,40 @@
   (tam CRUD + aktif/pasif), herkese açık profil ("Krediyle talep et" butonu
   arayüzde; mantığı Aşama 5), admin paneli menüsü. Rules: categories, skills,
   user_skills, services, admin_logs. Test senaryoları T1–T10.
+
+[2026-12-05 21:12] AŞAMA 3 | lib/widgets/service_card.dart (prompts/global/rule.txt A16)
+  flutter analyze "use_null_aware_elements": `if (x != null) x!` yerine
+  null-aware eleman `?x` kullanıldı. Kural A16 olarak eklendi.
+
+[2026-12-05 21:50] GLOBAL | prompts/global/ui_ux.txt (YENİ), functional.txt (YENİ), base.txt, rule.txt, architecture.txt
+  Hoca duyurusundaki "UI/UX kılavuzu" ve "fonksiyonel gereksinimler"
+  dokümanları eklendi. Tasarım dili kullanıcının seçtiği referansa göre
+  belirlendi: açık gri zemin, beyaz radius-24 kartlar, elektrik mavisi
+  #1652F0 + turuncu #FF7A1A, Plus Jakarta Sans (google_fonts). rule.txt E1–E3
+  ui_ux.txt'ye bağlandı; base.txt'ye google_fonts paketi; architecture.txt'ye
+  yeni widget'lar ve 03b_tasarim modülü eklendi.
+
+[2026-12-05 21:50] AŞAMA 3b | prompts/modules/03b_tasarim/{base,rule,logic,screens,authorization}.txt
+  Tasarım sistemi uygulandı: AppTheme yeniden yazıldı (AppColors, AppRadius),
+  TagChip, SectionTitle, SquareIconButton, SearchField eklendi; Keşfet
+  (arama, filtre çipleri, kategori ızgarası), Profil (hero + mavi cüzdan),
+  Herkese açık profil (hero + Mesaj/Krediyle talep et), giriş/kayıt kartı
+  yeniden düzenlendi. İşlev ve rules değişmedi.
+
+[2026-12-06 23:15] AŞAMA 3b | lib/core/theme/app_theme.dart, prompts/modules/03b_tasarim/logic.txt
+  flutter analyze "argument_type_not_assignable (TextTheme → TextTheme?)":
+  GoogleFonts.plusJakartaSansTextTheme(...) kaldırıldı; TextTheme, Flutter'ın
+  varsayılan textTheme'inin 15 stiline tek tek GoogleFonts.plusJakartaSans(
+  textStyle: s) uygulanarak elle kuruluyor (_withFont / _font).
+
+[2026-12-06 23:55] GLOBAL + AŞAMA 3b | prompts/global/ui_ux.txt (YENİDEN), modules/03b_tasarim/*
+  İlk tasarım denemesi (Plus Jakarta Sans, mavi/turuncu) kullanıcıya "düşük
+  seviye" geldi. Tasarım tuvalinde 4 Keşfet ekranı çizildi (A Gece
+  Müzayedesi, B Sıcak Topluluk, C Canlı ve Cesur, D Siyah-Beyaz Premium);
+  kullanıcı C'yi seçti. frontend-design skill'i yüklendi ve şablon karşıtı
+  kuralları uygulandı: BÜYÜK HARF etiket, "A · B" orta noktalı diziler, "→",
+  saf siyah kaldırıldı. Yeni dil: lila #F3EEFF zemin, mürekkep #17131F,
+  2 px çerçeve + bulanıksız ofset gölge (NeoBox), vurgular pembe/mavi/sarı/
+  limon/nane/turuncu (accentAt), Space Grotesk. app_theme.dart yeniden yazıldı;
+  neo_box.dart eklendi; logo, rozetler, avatar, etiketler, arama, boş durum,
+  hizmet kartı, giriş formu, Keşfet ve iki profil ekranı yeni dile geçirildi.

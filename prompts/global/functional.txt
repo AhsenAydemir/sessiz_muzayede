@@ -1,0 +1,80 @@
+################################################################################
+# SESSİZ MÜZAYEDE — FONKSİYONEL GEREKSİNİMLER
+# Her gereksinim: kod (FR-x.y), açıklama, rol, aşama. Durum: ✅ tamam, ⏳ sıradaki.
+################################################################################
+
+ROLLER: Z = ziyaretçi (giriş yok), U = kullanıcı, M = moderatör, A = admin.
+M, U'nun tüm yetkilerine sahiptir; A, M'nin tüm yetkilerine sahiptir.
+
+## 1. HESAP VE OTURUM (Aşama 2)
+FR-1.1 Z e-posta, ad ve şifreyle kayıt olur; kayıtta 3 hoş geldin kredisi
+       alır. ✅
+FR-1.2 Z e-posta/şifreyle giriş yapar; hatalı girişte Türkçe mesaj görür. ✅
+FR-1.3 Z şifre sıfırlama bağlantısı ister. ✅
+FR-1.4 U çıkış yapar (onaylı). ✅
+FR-1.5 Uygulama açılışta oturumu hatırlar; rol/ban değişikliği anında yansır. ✅
+FR-1.6 Askıya alınmış kullanıcı sadece uyarı ekranını görür, işlem yapamaz. ✅
+
+## 2. PROFİL VE AYARLAR (Aşama 2–3)
+FR-2.1 U profilini (ad, şehir, hakkında) görüntüler ve düzenler. ✅
+FR-2.2 U herkese açık profilini ve başkalarınınkini görüntüler. ✅
+FR-2.3 U temayı (sistem/açık/koyu) seçer. ✅
+FR-2.4 U profilinde cüzdan özetini (harcanabilir/blokede) görür. ✅
+
+## 3. KATALOG, BECERİ, HİZMET (Aşama 3)
+FR-3.1 A kategori ekler/düzenler/pasifleştirir; örnek katalog yükler. ✅
+FR-3.2 A beceri ekler/düzenler/pasifleştirir. ✅
+FR-3.3 Her katalog değişikliği değiştirilemez denetim kaydına yazılır. ✅
+FR-3.4 U becerilerini seviyeyle ekler, seviyesini değiştirir, siler. ✅
+FR-3.5 U sunduğu hizmetleri oluşturur, düzenler, gizler, siler. ✅
+FR-3.6 U, Keşfet'te kategorileri ızgara halinde görür. ✅
+
+## 4. İLANLAR (Aşama 4) ⏳
+FR-4.1 U ihtiyaç ilanı açar (başlık, açıklama, kategori, beceri, en fazla
+       kredi, bitiş tarihi).
+FR-4.2 U açık ilanları listeler; metinle arar; kategori ve krediyle süzer.
+FR-4.3 U ilan detayını görür, favoriye ekler/çıkarır.
+FR-4.4 U kendi ilanlarını listeler, açıkken düzenler/iptal eder; iptal veya
+       süresi dolmuş ilanını siler.
+FR-4.5 M uygunsuz ilanı gizler/gösterir.
+
+## 5. TEKLİFLER (Aşama 5) ⏳
+FR-5.1 U başkasının açık ilanına tek teklif verir (kredi ≤ ilan tavanı, mesaj).
+FR-5.2 Teklifler gizlidir: sadece ilan sahibi ve teklif veren görür.
+FR-5.3 İlan sahibi teklifi kabul eder, reddeder ya da karşı teklif yapar.
+FR-5.4 Teklif veren karşı teklifi kabul eder (tutar güncellenir) ya da
+       teklifini geri çeker.
+FR-5.5 U, profilindeki hizmet için "Krediyle talep et" ile doğrudan talep
+       gönderir; hizmet veren kabul/ret eder.
+
+## 6. ANLAŞMA VE KREDİ (Aşama 6, 8, 9) ⏳
+FR-6.1 Kabul anında anlaşma oluşur ve ödeyenin kredisi bloke edilir.
+FR-6.2 Teslimattan önce iptalde bloke kredi iade edilir.
+FR-6.3 Hizmet veren teslimat bildirir; hizmet alan onaylar ya da revizyon ister.
+FR-6.4 Çift onayda bloke kredi hizmet verene aktarılır.
+FR-6.5 U cüzdanını ve tüm kredi hareketlerini listeler.
+FR-6.6 Kredi hareketleri değiştirilemez/silinemez; bakiye negatif olamaz.
+
+## 7. İLETİŞİM (Aşama 7) ⏳
+FR-7.1 İki kullanıcı birebir mesajlaşır (canlı).
+FR-7.2 U uygulama içi bildirimleri canlı alır, okundu işaretler, siler.
+
+## 8. DEĞERLENDİRME (Aşama 9) ⏳
+FR-8.1 Tamamlanan anlaşmada taraflar birbirini 1–5 yıldız + yorumla bir kez
+       değerlendirir; ortalama profilde görünür.
+
+## 9. GÜVENLİK VE YÖNETİM (Aşama 10) ⏳
+FR-9.1 U anlaşmada uyuşmazlık açar; kredi bloke kalır.
+FR-9.2 M uyuşmazlığı inceler, not düşer; A iade ya da aktarım kararı verir.
+FR-9.3 U ilan/kullanıcı/hizmet/yorum şikâyet eder; M çözer ya da reddeder.
+FR-9.4 A kullanıcı rolünü değiştirir, kullanıcıyı askıya alır/açar.
+FR-9.5 A istatistik ekranında kullanıcı, ilan, anlaşma ve kredi sayılarını görür.
+FR-9.6 A tüm yönetim işlemlerinin kaydını görür.
+
+## FONKSİYONEL OLMAYAN GEREKSİNİMLER
+NFR-1 Uygulama çökmez; her hata Türkçe mesajla gösterilir.
+NFR-2 Tüm yetki kontrolleri Firestore Security Rules ile sunucuda da yapılır.
+NFR-3 Kredi değiştiren her işlem tek transaction'dır (atomik).
+NFR-4 Android (Pixel 8 emülatör / gerçek cihaz) üzerinde çalışır.
+NFR-5 Ücretsiz Firebase Spark planı; Cloud Functions/Storage/FCM yok.
+NFR-6 Arayüz ui_ux.txt'ye uyar; responsive; açık/koyu tema.

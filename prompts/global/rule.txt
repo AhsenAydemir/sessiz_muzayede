@@ -51,6 +51,8 @@ A13. Arayüz metinleri Türkçe. Tarihler intl DateFormat('d MMM y HH:mm', 'tr_T
 A14. `print` kullanılmaz; gerekirse debugPrint.
 A15. Navigasyon yalnızca go_router ile: context.go / context.push / context.pop.
     Navigator.push kullanılmaz (dialog ve bottom sheet hariç).
+A16. Liste/children içinde null olabilen tek widget eklenirken
+    `if (w != null) w!` yerine Dart 3.8 null-aware eleman `?w` kullanılır.
 
 ## B. ROL VE GÜVENLİK KURALLARI
 
@@ -137,11 +139,13 @@ D5. Şikâyet (reports.status): open → resolved | dismissed (moderatör/admin)
 
 ## E. ARAYÜZ KURALLARI
 
-E1. Renk: ColorScheme.fromSeed(seedColor: Color(0xFF2F4858)). Açık ve koyu
-    tema; themeMode: ThemeMode.system.
-E2. Boşluk ölçüleri AppSpacing sabitlerinden: xs 4, sm 8, md 16, lg 24, xl 32.
-E3. Kart köşe yarıçapı 16, input ve buton yarıçapı 12. Kartlar elevation 0,
-    outlineVariant renkli 1px kenarlık.
+E1. Görsel kurallar prompts/global/ui_ux.txt'tedir (renk, yazı, bileşen,
+    ekran desenleri). Renkler AppColors'tan; açık ve koyu tema;
+    themeMode kullanıcı seçimi (varsayılan sistem).
+E2. Boşluk ölçüleri AppSpacing (xs 4, sm 8, md 16, lg 24, xl 32), köşeler
+    AppRadius (sm 12, md 16, lg 24, pill) sabitlerinden.
+E3. Kartlar beyaz, elevation 0, radius 24, kenarlıksız; input ve buton
+    radius 16.
 E4. Durum rozetleri (StatusChip) renkleri: open/pending/active → primary,
     in_agreement/countered/delivered → tertiary, completed/accepted → yeşil
     (Colors.green.shade700), cancelled/rejected/withdrawn/expired → outline,
