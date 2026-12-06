@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/app_enums.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/app_user.dart';
@@ -15,7 +16,10 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/level_chip.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/neo_box.dart';
+import '../../widgets/section_title.dart';
 import '../../widgets/service_card.dart';
+import '../../widgets/tag_chip.dart';
 import '../../widgets/user_avatar.dart';
 
 /// Başka bir kullanıcının (veya kendimin) herkese açık profili.
@@ -54,6 +58,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         '"${service.title}" için krediyle talep Aşama 5\'te açılacak.');
   }
 
+  void _message(ServiceOffer service) {
+    // Mesajlaşma Aşama 7'de bağlanır
+    showAppSnackBar(context, 'Mesajlaşma Aşama 7\'de açılacak.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final isMe = context.watch<SessionProvider>().uid == widget.uid;
@@ -79,18 +88,26 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
               child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
                 children: [
                   _Header(user: user),
                   const SizedBox(height: AppSpacing.lg),
-                  const _SectionTitle('Beceriler'),
+                  const SectionTitle(
+                    title: 'Becerileri',
+                    icon: Icons.sell_outlined,
+                  ),
                   _SkillsSection(stream: _skills),
                   const SizedBox(height: AppSpacing.lg),
-                  const _SectionTitle('Sunduğu hizmetler'),
+                  const SectionTitle(
+                    title: 'Sunduğu hizmetler',
+                    icon: Icons.volunteer_activism_outlined,
+                  ),
                   _ServicesSection(
                     stream: _services,
                     isMe: isMe,
                     onRequest: _request,
+                    onMessage: _message,
                   ),
                 ],
               ),
@@ -102,6 +119,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   }
 }
 
+/// Renk geçişli üst alan: büyük avatar, ad, şehir, üyelik, hakkında.
 class _Header extends StatelessWidget {
   const _Header({required this.user});
 
@@ -110,42 +128,55 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return Column(
-      children: [
-        UserAvatar(name: user.displayName, radius: 40),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          user.displayName,
-          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          textAlign: TextAlign.center,
-        ),
-        if (user.city.isNotEmpty)
-          Text(user.city, style: muted, textAlign: TextAlign.center),
-        Text('Üyelik: ${formatDate(user.createdAt)}', style: muted),
-        if (user.bio.isNotEmpty) ...[
+    const muted = AppColors.ink;
+
+    return NeoBox(
+      color: AppColors.blue,
+      shadow: 5,
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.lg),
+      child: Column(
+        children: [
+          UserAvatar(name: user.displayName, radius: 52),
           const SizedBox(height: AppSpacing.md),
-          Text(user.bio, textAlign: TextAlign.center),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  user.displayName,
+                  style: theme.textTheme.headlineSmall
+                      ?.copyWith(color: AppColors.ink),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              if (user.role != UserRole.user) ...[
+                const SizedBox(width: 6),
+                const Icon(Icons.verified_rounded, color: AppColors.ink),
+              ],
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.md,
+            children: [
+              if (user.city.isNotEmpty)
+                Text(user.city, style: const TextStyle(color: muted)),
+              Text('${formatDate(user.createdAt)} tarihinden beri üye',
+                  style: const TextStyle(color: muted)),
+            ],
+          ),
+          if (user.bio.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              user.bio,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(height: 1.45, color: AppColors.ink),
+            ),
+          ],
         ],
-      ],
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Text(
-        text,
-        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -165,27 +196,13 @@ class _SkillsSection extends StatelessWidget {
         if (!snapshot.hasData) return const LinearProgressIndicator();
         final skills = snapshot.data!;
         if (skills.isEmpty) return const Text('Henüz beceri eklenmemiş.');
+        // Gri hap etiketler + seviye rozeti
         return Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: [
             for (final s in skills)
-              Container(
-                padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(s.skillName),
-                    const SizedBox(width: AppSpacing.sm),
-                    LevelChip(level: s.level),
-                  ],
-                ),
-              ),
+              TagChip(label: s.skillName, trailing: LevelChip(level: s.level)),
           ],
         );
       },
@@ -198,11 +215,13 @@ class _ServicesSection extends StatelessWidget {
     required this.stream,
     required this.isMe,
     required this.onRequest,
+    required this.onMessage,
   });
 
   final Stream<List<ServiceOffer>> stream;
   final bool isMe;
   final ValueChanged<ServiceOffer> onRequest;
+  final ValueChanged<ServiceOffer> onMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -221,13 +240,33 @@ class _ServicesSection extends StatelessWidget {
                 service: s,
                 footer: isMe
                     ? null
-                    : FilledButton.icon(
-                        onPressed: () => onRequest(s),
-                        icon: const Icon(Icons.toll_rounded),
-                        label: Text('Krediyle talep et (${s.credits} kredi)'),
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              // Row içinde: sonsuz genişlik olmasın (E7)
+                              style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 52)),
+                              onPressed: () => onMessage(s),
+                              icon: const Icon(Icons.chat_bubble_outline),
+                              label: const Text('Mesaj'),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            flex: 2,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                  minimumSize: const Size(0, 52)),
+                              onPressed: () => onRequest(s),
+                              icon: const Icon(Icons.check_circle_outline),
+                              label: const Text('Krediyle talep et'),
+                            ),
+                          ),
+                        ],
                       ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md - 4),
             ],
           ],
         );

@@ -159,18 +159,18 @@ class _WelcomeCreditInfo extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
+        color: scheme.secondaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(Icons.redeem_outlined, color: scheme.onTertiaryContainer),
+          Icon(Icons.redeem_outlined, color: scheme.onSecondaryContainer),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               'Kayıt olunca hesabına ${AppConstants.welcomeCredits} hoş geldin '
               'kredisi eklenir. 1 kredi = 1 saatlik yardım.',
-              style: TextStyle(color: scheme.onTertiaryContainer),
+              style: TextStyle(color: scheme.onSecondaryContainer),
             ),
           ),
         ],

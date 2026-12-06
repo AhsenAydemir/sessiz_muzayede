@@ -1,22 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Adın baş harflerinden renkli avatar (fotoğraf yok).
+import '../core/theme/app_theme.dart';
+
+/// Adın baş harflerinden çerçeveli renkli avatar (fotoğraf yok).
 class UserAvatar extends StatelessWidget {
   const UserAvatar({super.key, required this.name, this.radius = 20});
 
   final String name;
   final double radius;
-
-  static const List<Color> _palette = [
-    Color(0xFF2F4858),
-    Color(0xFF33658A),
-    Color(0xFF55828B),
-    Color(0xFFF6AE2D),
-    Color(0xFFF26419),
-    Color(0xFF7A6C5D),
-    Color(0xFF9C6644),
-    Color(0xFF6D597A),
-  ];
 
   // "Ahsen Aydemir" → "AA", "ahsen" → "A"
   static String initialsOf(String name) {
@@ -29,22 +20,23 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Aynı isim her zaman aynı renk
-    final index = name.codeUnits.fold<int>(0, (a, b) => a + b) % _palette.length;
-    final background = _palette[index];
-    final foreground =
-        ThemeData.estimateBrightnessForColor(background) == Brightness.dark
-            ? Colors.white
-            : Colors.black87;
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: background,
+    // Aynı isim her zaman aynı vurgu rengi
+    final index = name.codeUnits.fold<int>(0, (a, b) => a + b);
+    return Container(
+      width: radius * 2,
+      height: radius * 2,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.accentAt(index),
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.ink, width: radius > 30 ? 2.5 : 2),
+      ),
       child: Text(
         initialsOf(name),
         style: TextStyle(
-          color: foreground,
+          color: AppColors.ink,
           fontWeight: FontWeight.w700,
-          fontSize: radius * 0.75,
+          fontSize: radius * 0.72,
         ),
       ),
     );

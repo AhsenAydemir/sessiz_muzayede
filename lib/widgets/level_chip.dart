@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/theme/app_theme.dart';
 import '../models/user_skill.dart';
 
-/// Beceri seviyesi rozeti: Başlangıç / Orta / Uzman.
+/// Beceri seviyesi rozeti: Uzman limon, Orta mavi, Başlangıç beyaz.
 class LevelChip extends StatelessWidget {
   const LevelChip({super.key, required this.level});
 
@@ -10,21 +11,25 @@ class LevelChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (Color bg, Color fg) = switch (level) {
-      3 => (scheme.primary, scheme.onPrimary),
-      2 => (scheme.primaryContainer, scheme.onPrimaryContainer),
-      _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
+    final bg = switch (level) {
+      3 => AppColors.lime,
+      2 => AppColors.blue,
+      _ => Colors.white,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.ink, width: 1.5),
       ),
       child: Text(
         UserSkill.levelLabels[level] ?? 'Başlangıç',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ),
       ),
     );
   }

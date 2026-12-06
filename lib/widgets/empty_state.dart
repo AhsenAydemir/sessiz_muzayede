@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// Liste boşken gösterilen ikon + başlık + açıklama.
+/// Liste boşken: çerçeveli limon kutu içinde ikon + başlık + yönlendiren metin.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -21,16 +21,26 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.outline),
-            const SizedBox(height: AppSpacing.md),
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppColors.lime,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.ink, width: 2),
+                boxShadow: AppShadows.hard(AppColors.ink),
+              ),
+              child: Icon(icon, size: 36, color: AppColors.ink),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               title,
-              style: theme.textTheme.titleMedium,
+              style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             if (message != null) ...[

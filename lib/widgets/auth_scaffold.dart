@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 import 'app_logo.dart';
+import 'neo_box.dart';
 
-/// Giriş/kayıt ekranlarının ortak iskeleti: logo, başlık, ortalanmış form.
+/// Giriş/kayıt ekranlarının ortak iskeleti: logo, büyük başlık, gölgeli form kutusu.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -27,28 +28,28 @@ class AuthScaffold extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            // Geniş ekranda form 420 px'i geçmez (responsive)
+            // Geniş ekranda form 440 px'i geçmez (responsive)
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppLogo(size: 64),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const AppLogo(size: 56, showName: false),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(title, style: theme.textTheme.headlineLarge),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: theme.textTheme.bodyLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  child,
+                  NeoBox(
+                    shadow: 5,
+                    padding: const EdgeInsets.all(AppSpacing.lg - 4),
+                    child: child,
+                  ),
                 ],
               ),
             ),

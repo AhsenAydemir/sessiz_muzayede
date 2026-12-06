@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/theme/app_theme.dart';
 
-/// Tokmak ikonu + uygulama adı.
+/// Limon yeşili çerçeveli kare içinde tokmak + uygulama adı.
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.size = 72});
+  const AppLogo({super.key, this.size = 72, this.showName = true});
 
   final double size;
+  final bool showName;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -18,23 +19,20 @@ class AppLogo extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: scheme.primaryContainer,
-            borderRadius: BorderRadius.circular(size / 3.5),
+            color: AppColors.lime,
+            borderRadius: BorderRadius.circular(size * 0.28),
+            border: Border.all(color: AppColors.ink, width: 2.5),
+            boxShadow: AppShadows.hard(AppColors.ink, offset: size * 0.07),
           ),
-          child: Icon(
-            Icons.gavel_rounded,
-            size: size * 0.5,
-            color: scheme.onPrimaryContainer,
+          child: Icon(Icons.gavel_rounded, size: size * 0.5, color: AppColors.ink),
+        ),
+        if (showName) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            AppConstants.appName,
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          AppConstants.appName,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-              ),
-        ),
+        ],
       ],
     );
   }
