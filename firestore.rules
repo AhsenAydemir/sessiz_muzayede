@@ -3,6 +3,7 @@ rules_version = '2';
 // SESSİZ MÜZAYEDE — Firestore Security Rules
 // Aşama 3: + categories, skills, user_skills, services, admin_logs.
 // Aşama 4: + listings, favorites.
+// Aşama 5: + bids, counter_offers.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -309,6 +310,149 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if signedIn() && resource.data.uid == uid();
+    }
+
+    // ---------- bids: teklifler ve doğrudan talepler ----------
+    // requester = ödeyen, provider = hizmeti veren,
+    // createdBy = gönderen, diğer taraf = teklifi alan (receiver).
+    function bidFields() {
+      return ['type', 'listingId', 'serviceId', 'title', 'requesterId', 'providerId',
+              'requesterName', 'providerName', 'createdBy', 'credits', 'message',
+              'status', 'counterCredits', 'counterMessage', 'createdAt', 'updatedAt'];
+    }
+
+    function validCredits(n) {
+      return n is int && n >= 1 && n <= 40;
+    }
+
+    function validMessage(m) {
+      return m is string && m.size() <= 500;
+    }
+
+    // İlan teklif alabilir mi ve tutar sınırın altında mı?
+    function listingAccepts(listingId, credits) {
+      let l = get(docPath('listings', listingId)).data;
+      return l.status == 'open' && l.isHidden == false
+        && l.expiresAt > request.time && credits <= l.maxCredits;
+    }
+
+    // Ödeyenin kullanılabilir bakiyesi yetiyor mu?
+    function canAfford(payerId, credits) {
+      return get(docPath('wallets', payerId)).data.balance >= credits;
+    }
+
+    function isReceiver(b) {
+      return signedIn() && b.createdBy != uid()
+        && (b.requesterId == uid() || b.providerId == uid());
+    }
+
+    function isCreator(b) {
+      return signedIn() && b.createdBy == uid();
+    }
+
+    match /bids/{bidId} {
+      // Kapalı teklif: sadece iki taraf ve yetkililer okur.
+      // resource == null: henüz teklif vermediysem "yok" cevabı alabileyim.
+      allow read: if signedIn() && (
+        resource == null
+        || resource.data.requesterId == uid()
+        || resource.data.providerId == uid()
+        || resource.data.createdBy == uid()
+        || isStaff());
+
+      allow create: if isActiveUser()
+        && hasExactly(request.resource.data, bidFields())
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.requesterId != request.resource.data.providerId
+        && validCredits(request.resource.data.credits)
+        && validMessage(request.resource.data.message)
+        && request.resource.data.counterCredits == null
+        && request.resource.data.counterMessage == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          // İlana teklif: id = {listingId}_{benim uid}, ödeyen ilan sahibi
+          (request.resource.data.type == 'listing'
+            && bidId == request.resource.data.listingId + '_' + uid()
+            && request.resource.data.providerId == uid()
+            && request.resource.data.serviceId == null
+            && request.resource.data.requesterId
+                 == get(docPath('listings', request.resource.data.listingId)).data.ownerId
+            && listingAccepts(request.resource.data.listingId, request.resource.data.credits))
+          // Doğrudan talep: ödeyen benim, hizmet aktif, bakiyem yetiyor
+          || (request.resource.data.type == 'direct'
+            && request.resource.data.requesterId == uid()
+            && request.resource.data.listingId == null
+            && get(docPath('services', request.resource.data.serviceId)).data.isActive == true
+            && request.resource.data.providerId
+                 == get(docPath('services', request.resource.data.serviceId)).data.ownerId
+            && canAfford(uid(), request.resource.data.credits))
+        );
+
+      allow update: if request.resource.data.updatedAt == request.time
+        && onlyChanged(['status', 'credits', 'message', 'counterCredits',
+                        'counterMessage', 'updatedAt'])
+        && (
+          // 1) Alan taraf reddeder
+          (isReceiver(resource.data)
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'rejected'
+            && onlyChanged(['status', 'updatedAt']))
+          // 2) Alan taraf karşı teklif verir (tutar farklı olmalı)
+          || (isReceiver(resource.data)
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'countered'
+            && validCredits(request.resource.data.counterCredits)
+            && request.resource.data.counterCredits != resource.data.credits
+            && validMessage(request.resource.data.counterMessage)
+            && onlyChanged(['status', 'counterCredits', 'counterMessage', 'updatedAt']))
+          // 3) Gönderen geri çeker
+          || (isCreator(resource.data)
+            && resource.data.status in ['pending', 'countered']
+            && request.resource.data.status == 'withdrawn'
+            && onlyChanged(['status', 'updatedAt']))
+          // 4) Gönderen karşı teklifi kabul eder: tutar = karşı teklif
+          || (isCreator(resource.data)
+            && resource.data.status == 'countered'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.credits == resource.data.counterCredits
+            && request.resource.data.counterCredits == null
+            && request.resource.data.counterMessage == null)
+          // 5) Gönderen bekleyen teklifi düzenler ya da geri çektiğini yeniler
+          || (isCreator(resource.data)
+            && resource.data.status in ['pending', 'withdrawn']
+            && request.resource.data.status == 'pending'
+            && validCredits(request.resource.data.credits)
+            && validMessage(request.resource.data.message)
+            && request.resource.data.counterCredits == null
+            && request.resource.data.counterMessage == null
+            && ((resource.data.type == 'direct'
+                  && canAfford(uid(), request.resource.data.credits))
+                || (resource.data.type == 'listing'
+                  && listingAccepts(resource.data.listingId, request.resource.data.credits))))
+        );
+      // Teklif kaydı silinmez; geri çekilir (iz kalsın)
+      allow delete: if false;
+    }
+
+    // ---------- counter_offers: karşı teklif geçmişi ----------
+    match /counter_offers/{offerId} {
+      allow read: if signedIn()
+        && (resource.data.fromUid == uid() || resource.data.toUid == uid() || isStaff());
+      // Sadece teklif aynı batch'te "countered" olurken, aynı tutarla yazılır
+      allow create: if signedIn()
+        && hasExactly(request.resource.data,
+             ['bidId', 'listingId', 'fromUid', 'toUid', 'credits', 'message', 'createdAt'])
+        && request.resource.data.fromUid == uid()
+        && request.resource.data.createdAt == request.time
+        && getAfter(docPath('bids', request.resource.data.bidId)).data.status == 'countered'
+        && getAfter(docPath('bids', request.resource.data.bidId)).data.counterCredits
+             == request.resource.data.credits
+        && getAfter(docPath('bids', request.resource.data.bidId)).data.createdBy
+             == request.resource.data.toUid
+        && isReceiver(get(docPath('bids', request.resource.data.bidId)).data);
+      allow update, delete: if false;
     }
 
     // ---------- admin_logs: denetim kaydı ----------
