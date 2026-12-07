@@ -1,0 +1,26 @@
+################################################################################
+# AŞAMA 4 — İLANLAR | rule.txt
+################################################################################
+
+R1  İlan başlığı 5–80, açıklama 20–1000 karakter; kategori ve beceri
+    Firestore'da gerçekten var olmalı (rules exists()).
+R2  maxCredits 1–40 tam sayı. Teklifler (Aşama 5) bu değeri aşamaz.
+R3  expiresAt şimdiden sonra ve en fazla 31 gün sonra. Formda 1/3/7/14/30 gün.
+R4  Yeni ilan her zaman status 'open', isHidden false, agreementId null.
+R5  İçerik düzenleme sadece sahibi ve status 'open' iken. ownerId, status,
+    isHidden, agreementId, createdAt düzenlemeyle DEĞİŞEMEZ.
+R6  İptal: sahibi, open → cancelled. Geri açılmaz.
+R7  Süre dolumu: Cloud Functions yok. Sahibi İlanlarım'ı açınca süresi
+    geçmiş open ilanlar 'expired' yapılır (rules: expiresAt < request.time).
+    Keşfet'te süresi geçmiş ilanlar istemci tarafında hiç gösterilmez.
+R8  Silme: sadece sahibi, status cancelled/expired ve agreementId null.
+    Anlaşmaya bağlanmış ilan kayıt bütünlüğü için silinmez.
+R9  Gizleme: sadece moderatör/admin; sadece isHidden + updatedAt değişir.
+    Her gizle/göster aynı batch'te admin_logs'a yazılır (hide_listing /
+    unhide_listing).
+R10 Gizli ilanı sadece sahibi ve yetkililer okuyabilir.
+R11 Favori id'si {uid}_{listingId}: aynı ilan iki kez favorilenemez.
+    Favori değiştirilemez; sadece eklenir/silinir. Silinen ilanın favorisi
+    detayda "Favorilerden çıkar" ile temizlenir.
+R12 Kompozit index YOK: sorgular sadece eşitlik filtresi, sıralama istemcide.
+R13 Seçili çipte zemin mürekkep rengi → yazı beyaz (koyu temada mürekkep).

@@ -1,0 +1,39 @@
+################################################################################
+# AŞAMA 4 — İLANLAR | authorization.txt
+################################################################################
+
+listings
+  read    giriş yapmış + (isHidden == false || sahibi || moderatör/admin)
+          (Keşfet sorgusu isHidden == false filtresi içerdiği için geçer.)
+  create  aktif kullanıcı (profil var, banlı değil); alanlar tam liste;
+          ownerId == uid; validListing; status 'open'; isHidden false;
+          agreementId null; createdAt == updatedAt == request.time.
+  update  updatedAt == request.time VE şunlardan biri:
+          1) sahibi + open + sadece içerik alanları + validListing
+          2) sahibi + open → cancelled (sadece status)
+          3) sahibi + open + expiresAt < now → expired (sadece status)
+          4) moderatör/admin + sadece isHidden
+  delete  sahibi + status cancelled/expired + agreementId null
+
+favorites
+  read    sadece kendi (uid == request.auth.uid)
+  create  aktif kullanıcı; id == uid + '_' + listingId; alanlar tam liste;
+          ilan var; createdAt == request.time
+  update  YOK
+  delete  sadece kendi
+
+admin_logs (değişmedi)
+  Gizle/göster aynı batch'te create edilir; actorRole == kullanıcının rolü.
+
+ROL TABLOSU
+  İşlem                    user     moderator   admin
+  İlan aç/düzenle/iptal    kendi    kendi       kendi
+  İlan sil                 kendi*   kendi*      kendi*
+  Gizli ilanı görme        kendi    hepsi       hepsi
+  Gizle / göster           -        evet        evet
+  Favori                   kendi    kendi       kendi
+  (* iptal/süresi dolmuş ve anlaşmasız)
+
+ARAYÜZDE
+  Düzenle/iptal/sil butonları sadece sahibine; gizle kartı sadece
+  session.isStaff ise. Arayüz gizlese de asıl koruma rules'tadır.

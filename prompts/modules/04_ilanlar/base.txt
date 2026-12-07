@@ -1,0 +1,47 @@
+################################################################################
+# AŞAMA 4 — İLANLAR | base.txt
+################################################################################
+
+AMAÇ
+  Kullanıcı ihtiyacını ilan olarak açar ("Python ödevimde 2 saat yardım").
+  Diğer kullanıcılar ilanı Keşfet'te bulur, favoriye ekler; Aşama 5'te gizli
+  teklif verir. Bu aşamada teklif butonu var ama SnackBar ile Aşama 5'e
+  yönlendirir.
+
+KAPSAM
+  - İlan CRUD: aç, düzenle (açıkken), iptal et, sil (iptal/süresi dolmuş ve
+    anlaşmasız ise).
+  - Keşfet: canlı açık ilan akışı, metin araması, 4 hızlı filtre çipi,
+    kategoriye göre süzme.
+  - İlan detayı, İlanlarım (Açık / Geçmiş sekmeleri), Favorilerim.
+  - Alt menünün ortasında pembe + (İlan ver).
+  - Moderatör/admin: ilanı gizle/göster, admin_logs kaydı.
+  - Aşama 3 hatası: seçili FilterChip yazısı siyah zeminde siyahtı → beyaz.
+
+YENİ KOLEKSİYONLAR (toplam 20'nin 2'si)
+  listings/{autoId}
+    ownerId, ownerName, title, description, categoryId, skillId,
+    maxCredits (int 1–40), expiresAt (timestamp), status ('open' |
+    'in_agreement' | 'completed' | 'cancelled' | 'expired'), isHidden (bool),
+    agreementId (string | null), createdAt, updatedAt
+  favorites/{uid}_{listingId}
+    uid, listingId, listingTitle, createdAt
+
+YENİ DOSYALAR
+  lib/models/listing.dart, favorite.dart
+  lib/services/listing_service.dart
+  lib/providers/listing_provider.dart, favorite_provider.dart
+  lib/core/utils/text_search.dart (Türkçe büyük/küçük harf duyarsız arama)
+  lib/widgets/listing_card.dart, status_chip.dart
+  lib/screens/listings/listing_detail_screen.dart, listing_form_screen.dart,
+    my_listings_screen.dart, favorites_screen.dart
+
+DEĞİŞEN DOSYALAR
+  explore_screen.dart (yeniden), home_shell.dart (5 hedef), route_paths,
+  app_router, my_profile_screen (İlanlarım, Favorilerim), main.dart
+  (ListingService, ListingProvider, FavoriteProvider), app_theme (chip),
+  tag_chip (uzun etiket kısaltılır), date_format (formatTimeLeft),
+  app_constants (0.4.0), firestore.rules.
+
+PAKET
+  Yeni paket yok.

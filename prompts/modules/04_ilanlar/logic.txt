@@ -1,0 +1,52 @@
+################################################################################
+# AŞAMA 4 — İLANLAR | logic.txt
+################################################################################
+
+LISTING MODELİ
+  fromMap: expiresAt Timestamp → DateTime; status ListingStatus.fromValue.
+  isPastDeadline = status open && expiresAt geçmiş.
+  isOpenNow = open && !isHidden && !isPastDeadline.
+  canDelete = (cancelled || expired) && agreementId == null.
+
+LISTING SERVICE
+  watchOpenListings(): where status == 'open' && isHidden == false
+    → createdAt'e göre yeniden eskiye istemcide sırala.
+  watchListingsOf(uid): where ownerId == uid (gizliler dahil).
+  watchListing(id): doc snapshots; yoksa null.
+  create(): add + serverTimestamp; yeni id döner.
+  update(): içerik alanları + updatedAt.
+  cancel() / markExpired(): status + updatedAt.
+  delete(): doc.delete().
+  setHidden(): WriteBatch { listings.update(isHidden), admin_logs.set(...) }.
+  watchFavorites(uid), addFavorite(uid, listing), removeFavorite(uid, id).
+
+PROVIDER'LAR
+  ListingProvider: isBusy/errorMessage; create → String? id; diğerleri bool.
+    expireOverdue(mine): isPastDeadline olanları tek tek markExpired (hata
+    sessizce yutulur, ekran bozulmaz).
+  FavoriteProvider: ProxyProvider ile oturuma bağlı; bindUser(uid) favorileri
+    canlı dinler, Set<listingId> tutar → isFavorite O(1). toggle(listing).
+
+KEŞFET MANTIĞI
+  Kaynak: açık ilan akışı + kullanıcının user_skills akışı.
+  Sıra: süresi geçen ele → kategori → hızlı filtre → arama.
+  Hızlı filtreler (tek seçim, tekrar basınca kalkar):
+    Sana uygun: kendi ilanın değil VE becerin (skillId) ya da beceri
+      kategorin (categoryId) eşleşiyor.
+    Yeni: son 3 gün içinde açıldı.
+    3 krediye kadar: maxCredits <= 3.
+    Yakında biten: 48 saatten az kaldı; bitişe göre sıralanır.
+  Arama: normalizeForSearch (İ→i, I→ı, küçük harf) ile başlık, açıklama,
+    sahip adı, kategori ve beceri adlarında; tüm kelimeler geçmeli.
+  Filtre yokken kategori ızgarası görünür; kategoriye basınca o kategori
+    filtrelenir, InputChip ile kaldırılır. "Temizle" hepsini sıfırlar.
+
+ALT MENÜ
+  5 hedef; 2. indeks (+) sekme değil → push('/listings/new').
+  selectedIndex = branch < 2 ? branch : branch + 1.
+  Dokunma: i < 2 → goBranch(i); i > 2 → goBranch(i - 1).
+
+FORM
+  Yeni: varsayılan 2 kredi, 7 gün. Düzenleme: ilan bir kez okunur; sahibi
+  değilse ya da açık değilse hata ekranı. Süre "Değiştirme" seçiliyse eski
+  expiresAt korunur. Kaydedince yeni ilanda pushReplacement(detay).

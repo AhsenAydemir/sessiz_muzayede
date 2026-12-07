@@ -110,3 +110,13 @@
   limon/nane/turuncu (accentAt), Space Grotesk. app_theme.dart yeniden yazıldı;
   neo_box.dart eklendi; logo, rozetler, avatar, etiketler, arama, boş durum,
   hizmet kartı, giriş formu, Keşfet ve iki profil ekranı yeni dile geçirildi.
+
+[2026-12-07 14:30] AŞAMA 4 | prompts/modules/04_ilanlar/{base,rule,logic,screens,authorization}.txt
+  İlanlar modülü: listings ve favorites koleksiyonları, ilan CRUD (aç,
+  düzenle, iptal, sil), Keşfet canlı akış + Türkçe duyarlı arama + 4 hızlı
+  filtre + kategori süzme, ilan detayı, İlanlarım (Açık/Geçmiş), Favorilerim,
+  alt menüde pembe + (İlan ver), moderatör/admin gizle/göster (admin_logs).
+  Süre dolumu Cloud Functions olmadan: sahibi İlanlarım'ı açınca 'expired'.
+  firestore.rules'a listings + favorites eklendi. Aşama 3'te not edilen hata
+  düzeltildi: seçili FilterChip yazısı siyahtı, chipTheme.labelStyle rengi
+  WidgetStateColor ile seçiliyken beyaz yapıldı.

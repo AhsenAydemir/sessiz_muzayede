@@ -92,7 +92,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   categoryId   str
   skillId      str
   maxCredits   int   1–40
-  expiresAt    ts    oluşturmadan 1–30 gün sonra
+  expiresAt    ts    oluşturmadan 1–30 gün sonra (rules: en fazla 31 gün)
   status       str   "open" | "in_agreement" | "completed" | "cancelled" | "expired"
   isHidden     bool  moderatör gizlediyse true
   agreementId  str?  in_agreement olunca dolu
@@ -286,8 +286,9 @@ T5 Admin kararı (Aşama 10): T3 veya T4'ün admin sürümü + disputes.status=r
 ## 3. SORGULAR
 
   İlan akışı: listings where status=="open" && isHidden==false
-              [&& categoryId==X] orderBy createdAt desc limit 30
-  İlanlarım:  listings where ownerId==uid orderBy createdAt desc
+              (kategori, arama ve sıralama istemcide; indeks gerekmez)
+  İlanlarım:  listings where ownerId==uid (sıralama istemcide)
+  Favoriler:  favorites where uid==uid (sıralama istemcide)
   Tekliflerim: bids where createdBy==uid orderBy updatedAt desc
   İlana gelen: bids where listingId==X && requesterId==uid orderBy credits asc
   Doğrudan gelen talepler: bids where type=="direct" && providerId==uid orderBy createdAt desc
@@ -311,9 +312,8 @@ providerId == uid filtresi içerir).
 
 ## 4. BİLEŞİK İNDEKSLER (firestore.indexes.json veya hata mesajındaki link)
 
-  listings: status ASC, isHidden ASC, createdAt DESC
-  listings: status ASC, isHidden ASC, categoryId ASC, createdAt DESC
-  listings: ownerId ASC, createdAt DESC
+  (Aşama 4: listings sorguları sadece eşitlik filtresi kullanır, sıralama
+  istemcide yapılır; bu yüzden listings için bileşik indeks GEREKMEZ.)
   bids: createdBy ASC, updatedAt DESC
   bids: listingId ASC, requesterId ASC, credits ASC
   bids: type ASC, providerId ASC, createdAt DESC

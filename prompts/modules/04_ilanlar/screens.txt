@@ -1,0 +1,66 @@
+################################################################################
+# AŞAMA 4 — İLANLAR | screens.txt
+################################################################################
+
+WIDGET'LAR
+  ListingCard({listing, onTap, isMine, showStatus}): NeoBox beyaz; üstte
+    kategori TagChip (accentAt(order) rengi) + beceri TagChip + sağda kalan
+    süre ya da durum çipi; başlık titleLarge; altta avatar + sahip adı (ya da
+    'Senin ilanın'), CreditPill(maxCredits), kalp butonu (kendi ilanında yok).
+  ListingStatusChip: open limon 'Açık', in_agreement mavi, completed nane,
+    diğerleri beyaz; süresi geçmiş open → 'Süresi doldu'.
+
+1. ExploreScreen (/) — AppBar 'Selam {ad}', CreditBadge, kalp (Favorilerim).
+   Başlık 'Bildiğini ver,\nbilmediğini al.' 38pt; SearchField (canlı);
+   yatay FilterChip satırı; seçili kategori InputChip; filtre yokken
+   'Kategoriler' ızgarası (genişlik > 560 → 3 sütun); 'Açık ilanlar' ya da
+   '{n} ilan bulundu' + 'Temizle'; ListingCard listesi.
+   Boş: 'Henüz açık ilan yok' / 'Bu aramaya uyan ilan yok'; Sana uygun +
+   beceri yoksa "Profil > Becerilerim'den beceri ekle" yönlendirmesi.
+   Hata: ErrorView('İlanlar yüklenemedi. Bağlantını kontrol et.').
+
+2. ListingDetailScreen (/listings/:id) — renkli NeoBox başlık kutusu
+   (kategori ikonu + adı + durum çipi + başlık; gizliyse italik not);
+   CreditPill, beceri, kalan süre, bitiş tarihi; açıklama; sahip kartı →
+   herkese açık profil.
+   Sahibi: 'Gelen teklifler' (Aşama 5 SnackBar), 'İlanı düzenle',
+     'İlanı iptal et' (onay), 'İlanı sil' (onay, sadece canDelete).
+   Diğerleri: 'Favori'/'Favoride' + 'Teklif ver' (açık değilse
+     'Teklife kapalı', pasif).
+   Moderatör/admin: 'İlanı gizle' / 'İlanı tekrar göster' kartı (onay).
+   Yok/izin yok: EmptyState 'Bu ilan artık yayında değil' (+ favorideyse
+     'Favorilerden çıkar').
+
+3. ListingFormScreen (/listings/new, /listings/:id/edit) — 'İlan ver' /
+   'İlanı düzenle'. Başlık, açıklama (5 satır), Kategori, Beceri dropdown,
+   kredi stepper (- / sayı / +), teklif süresi ChoiceChip'leri, bitiş tarihi
+   önizlemesi, 'İlanı yayınla' / 'Değişiklikleri kaydet'. maxWidth 480.
+
+4. MyListingsScreen (/my-listings) — TabBar Açık / Geçmiş; FAB 'İlan ver';
+   ListingCard(showStatus: true). Boş durumlar her sekmede ayrı.
+
+5. FavoritesScreen (/favorites) — kart listesi (başlık, eklenme tarihi,
+   dolu kalp ile çıkar). Boş: 'Favorin yok'.
+
+ALT MENÜ: Keşfet, Anlaşmalar, pembe + 'İlan ver', Mesajlar, Profil.
+PROFİL MENÜSÜ: Profili düzenle, İlanlarım, Favorilerim, Becerilerim, ...
+
+TEST SENARYOLARI
+  T4.1 Yeni ilan: geçerli form → 'İlan yayınlandı.', detay açılır, Keşfet'te
+       en üstte görünür.
+  T4.2 Doğrulama: 4 karakterlik başlık → 'En az 5 karakter'; kategori seçmeden
+       → 'Kategori seç'.
+  T4.3 Arama: 'python' ve 'PYTHON' aynı sonucu verir; 'ıstanbul' ↔ 'Istanbul'.
+  T4.4 Filtre: '3 krediye kadar' seçilince 5 kredilik ilan kaybolur; tekrar
+       basınca geri gelir. Seçili çip yazısı okunur (beyaz).
+  T4.5 Kategori kartı → sadece o kategori; InputChip x ile kalkar.
+  T4.6 Favori: kalbe bas → Favorilerim'de görünür; tekrar bas → kalkar.
+  T4.7 Düzenle: başlığı değiştir → detayda yeni başlık.
+  T4.8 İptal → Keşfet'ten kalkar, İlanlarım > Geçmiş'te 'İptal edildi';
+       'İlanı sil' görünür, silince listeden gider.
+  T4.9 Başka kullanıcı: kendi olmayan ilanda düzenle/sil yok; 'Teklif ver' var.
+  T4.10 Moderatör gizler → normal kullanıcının Keşfet'inden kalkar, detay
+       linki 'Bu ilan artık yayında değil'; sahibi hâlâ görür; admin_logs'ta
+       hide_listing kaydı.
+  T4.11 Rules: Console Rules Playground'da başka uid ile listings update →
+       reddedilir.
