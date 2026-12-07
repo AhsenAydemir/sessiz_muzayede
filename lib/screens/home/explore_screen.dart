@@ -5,117 +5,279 @@ import 'package:provider/provider.dart';
 import '../../core/constants/category_icons.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/text_search.dart';
+import '../../models/listing.dart';
 import '../../models/skill_category.dart';
+import '../../models/user_skill.dart';
 import '../../providers/catalog_provider.dart';
+import '../../providers/listing_provider.dart';
 import '../../providers/session_provider.dart';
-import '../../widgets/app_snackbar.dart';
+import '../../providers/user_skill_provider.dart';
 import '../../widgets/credit_badge.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/error_view.dart';
+import '../../widgets/listing_card.dart';
 import '../../widgets/neo_box.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/square_icon_button.dart';
 
-/// Keşfet: büyük başlık, arama, filtre çipleri, renkli kategori ızgarası.
-/// İlan akışı Aşama 4'te bu ekrana eklenir.
-class ExploreScreen extends StatelessWidget {
+/// Hızlı filtreler. Aynı anda biri seçili olabilir (ya da hiçbiri).
+enum ExploreFilter {
+  forYou('Sana uygun'),
+  fresh('Yeni'),
+  cheap('3 krediye kadar'),
+  endingSoon('Yakında biten');
+
+  const ExploreFilter(this.label);
+  final String label;
+}
+
+/// Keşfet: başlık, arama, filtre çipleri, kategoriler ve canlı ilan akışı.
+class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
-  void _soon(BuildContext context) {
-    showAppSnackBar(context, 'İlan arama ve filtre Aşama 4\'te açılacak.');
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
+  final _searchController = TextEditingController();
+  late final Stream<List<Listing>> _listings;
+  late final Stream<List<UserSkill>> _mySkills;
+
+  String _query = '';
+  ExploreFilter? _filter;
+  String? _categoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = context.read<SessionProvider>().uid ?? '';
+    _listings = context.read<ListingProvider>().watchOpenListings();
+    _mySkills = context.read<UserSkillProvider>().watchSkillsOf(uid);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _isFiltering =>
+      _query.trim().isNotEmpty || _filter != null || _categoryId != null;
+
+  void _clearAll() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _filter = null;
+      _categoryId = null;
+    });
+  }
+
+  /// Arama + filtre + kategori uygulanmış liste (süresi geçenler hariç).
+  List<Listing> _apply(List<Listing> all, List<UserSkill> mySkills, String? uid) {
+    final catalog = context.read<CatalogProvider>();
+    final now = DateTime.now();
+    final mySkillIds = mySkills.map((s) => s.skillId).toSet();
+    final myCategoryIds = mySkills.map((s) => s.categoryId).toSet();
+
+    return all.where((l) {
+      if (l.isPastDeadline) return false;
+      if (_categoryId != null && l.categoryId != _categoryId) return false;
+      switch (_filter) {
+        case ExploreFilter.forYou:
+          // Becerilerine uyan ve senin olmayan ilanlar
+          if (l.ownerId == uid) return false;
+          if (!mySkillIds.contains(l.skillId) &&
+              !myCategoryIds.contains(l.categoryId)) {
+            return false;
+          }
+        case ExploreFilter.fresh:
+          if (now.difference(l.createdAt ?? now).inDays >= 3) return false;
+        case ExploreFilter.cheap:
+          if (l.maxCredits > 3) return false;
+        case ExploreFilter.endingSoon:
+          if (l.expiresAt.difference(now).inHours > 48) return false;
+        case null:
+          break;
+      }
+      if (_query.trim().isEmpty) return true;
+      final text = [
+        l.title,
+        l.description,
+        l.ownerName,
+        catalog.categoryById(l.categoryId)?.name ?? '',
+        catalog.skillById(l.skillId)?.name ?? '',
+      ].join(' ');
+      return matchesQuery(text, _query);
+    }).toList()
+      ..sort((a, b) {
+        // Yakında biten filtresinde bitişe göre, diğerlerinde yeniye göre
+        if (_filter == ExploreFilter.endingSoon) {
+          return a.expiresAt.compareTo(b.expiresAt);
+        }
+        return (b.createdAt ?? now).compareTo(a.createdAt ?? now);
+      });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = context.watch<SessionProvider>().appUser?.displayName ?? '';
-    final firstName = name.split(' ').first;
+    final session = context.watch<SessionProvider>();
+    final firstName = (session.appUser?.displayName ?? '').split(' ').first;
     final catalog = context.watch<CatalogProvider>();
+    final selectedCategory =
+        _categoryId == null ? null : catalog.categoryById(_categoryId!);
 
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 68,
-        title: Text(firstName.isEmpty ? 'Selam' : 'Selam $firstName',
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
+        title: Text(
+          firstName.isEmpty ? 'Selam' : 'Selam $firstName',
+          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
+        ),
         actions: [
           const CreditBadge(),
           SquareIconButton(
-            icon: Icons.settings_outlined,
-            tooltip: 'Ayarlar',
-            onPressed: () => context.push(RoutePaths.settings),
+            icon: Icons.favorite_border,
+            tooltip: 'Favorilerim',
+            onPressed: () => context.push(RoutePaths.favorites),
           ),
           const SizedBox(width: AppSpacing.sm),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md + 4, 0, AppSpacing.md + 4, AppSpacing.xl),
-            children: [
-              Text('Bildiğini ver,\nbilmediğini al.',
-                  style: theme.textTheme.headlineLarge?.copyWith(fontSize: 38)),
-              const SizedBox(height: AppSpacing.lg),
-              SearchField(
-                readOnly: true,
-                onTap: () => _soon(context),
-                onFilterTap: () => _soon(context),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _FilterChips(onTap: () => _soon(context)),
-              const SizedBox(height: AppSpacing.lg),
-              const SectionTitle(title: 'Kategoriler'),
-              if (catalog.isLoading)
-                const Padding(
-                  padding: EdgeInsets.all(AppSpacing.lg),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (catalog.activeCategories.isEmpty)
-                const EmptyState(
-                  icon: Icons.category_outlined,
-                  title: 'Henüz kategori yok',
-                  message: 'Admin panelinden katalog eklenince burada görünür.',
-                )
-              else
-                _CategoryGrid(
-                  categories: catalog.activeCategories,
-                  onTap: (_) => _soon(context),
+      body: StreamBuilder<List<UserSkill>>(
+        stream: _mySkills,
+        builder: (context, skillSnap) {
+          return StreamBuilder<List<Listing>>(
+            stream: _listings,
+            builder: (context, snapshot) {
+              final mySkills = skillSnap.data ?? const <UserSkill>[];
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md + 4, 0, AppSpacing.md + 4, AppSpacing.xl),
+                    children: [
+                      Text('Bildiğini ver,\nbilmediğini al.',
+                          style: theme.textTheme.headlineLarge?.copyWith(fontSize: 38)),
+                      const SizedBox(height: AppSpacing.lg),
+                      SearchField(
+                        controller: _searchController,
+                        onChanged: (v) => setState(() => _query = v),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _FilterChips(
+                        selected: _filter,
+                        onSelected: (f) =>
+                            setState(() => _filter = _filter == f ? null : f),
+                      ),
+                      if (selectedCategory != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: InputChip(
+                            label: Text(selectedCategory.name),
+                            avatar: Icon(CategoryIcons.of(selectedCategory.icon), size: 18),
+                            onDeleted: () => setState(() => _categoryId = null),
+                            deleteButtonTooltipMessage: 'Kategori filtresini kaldır',
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.lg),
+                      if (!_isFiltering) ...[
+                        const SectionTitle(title: 'Kategoriler'),
+                        _CategoryArea(
+                          onTap: (c) => setState(() => _categoryId = c.id),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      ..._buildListings(context, snapshot, mySkills, session.uid),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
+              );
+            },
+          );
+        },
       ),
     );
+  }
+
+  List<Widget> _buildListings(
+    BuildContext context,
+    AsyncSnapshot<List<Listing>> snapshot,
+    List<UserSkill> mySkills,
+    String? uid,
+  ) {
+    if (snapshot.hasError) {
+      return [const ErrorView(message: 'İlanlar yüklenemedi. Bağlantını kontrol et.')];
+    }
+    if (!snapshot.hasData) {
+      return [
+        const Padding(
+          padding: EdgeInsets.all(AppSpacing.xl),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ];
+    }
+    final results = _apply(snapshot.data!, mySkills, uid);
+    final title = _isFiltering ? '${results.length} ilan bulundu' : 'Açık ilanlar';
+    final widgets = <Widget>[
+      SectionTitle(
+        title: title,
+        action: _isFiltering
+            ? TextButton(onPressed: _clearAll, child: const Text('Temizle'))
+            : null,
+      ),
+    ];
+    if (results.isEmpty) {
+      widgets.add(EmptyState(
+        icon: Icons.search_off_rounded,
+        title: _isFiltering ? 'Bu aramaya uyan ilan yok' : 'Henüz açık ilan yok',
+        message: _filter == ExploreFilter.forYou && mySkills.isEmpty
+            ? 'Sana uygun ilanları görmek için önce Profil > Becerilerim\'den beceri ekle.'
+            : 'İhtiyacın olan bir şey varsa ortadaki + ile ilk ilanı sen aç.',
+      ));
+      return widgets;
+    }
+    for (final l in results) {
+      widgets
+        ..add(ListingCard(
+          listing: l,
+          isMine: l.ownerId == uid,
+          onTap: () => context.push(RoutePaths.listingDetailPath(l.id)),
+        ))
+        ..add(const SizedBox(height: AppSpacing.md - 2));
+    }
+    return widgets;
   }
 }
 
 class _FilterChips extends StatelessWidget {
-  const _FilterChips({required this.onTap});
+  const _FilterChips({required this.selected, required this.onSelected});
 
-  final VoidCallback onTap;
+  final ExploreFilter? selected;
+  final ValueChanged<ExploreFilter> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    const chips = <(String, bool)>[
-      ('Sana uygun', true),
-      ('Yeni', false),
-      ('3 krediye kadar', false),
-      ('Yakında biten', false),
-    ];
     return SizedBox(
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: chips.length,
+        itemCount: ExploreFilter.values.length,
         separatorBuilder: (context, index) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
-          final (label, selected) = chips[index];
+          final f = ExploreFilter.values[index];
           return FilterChip(
-            selected: selected,
+            selected: selected == f,
             showCheckmark: false,
-            label: Text(label),
-            onSelected: (_) => onTap(),
+            label: Text(f.label),
+            onSelected: (_) => onSelected(f),
           );
         },
       ),
@@ -123,16 +285,29 @@ class _FilterChips extends StatelessWidget {
   }
 }
 
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid({required this.categories, required this.onTap});
+class _CategoryArea extends StatelessWidget {
+  const _CategoryArea({required this.onTap});
 
-  final List<SkillCategory> categories;
   final ValueChanged<SkillCategory> onTap;
 
   @override
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
+    if (catalog.isLoading) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (catalog.activeCategories.isEmpty) {
+      return const EmptyState(
+        icon: Icons.category_outlined,
+        title: 'Henüz kategori yok',
+        message: 'Admin panelinden katalog eklenince burada görünür.',
+      );
+    }
     final theme = Theme.of(context);
+    final categories = catalog.activeCategories;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Responsive: geniş ekranda 3 sütun
@@ -143,37 +318,31 @@ class _CategoryGrid extends StatelessWidget {
           spacing: gap,
           runSpacing: gap,
           children: [
-            for (var i = 0; i < categories.length; i++)
+            for (final c in categories)
               SizedBox(
                 width: itemWidth,
                 child: NeoBox(
-                  // Her kategori sırayla bir vurgu rengi alır
-                  color: AppColors.accentAt(categories[i].order),
+                  color: AppColors.accentAt(c.order),
                   shadow: 3,
                   radius: AppRadius.md,
                   padding: const EdgeInsets.all(AppSpacing.md - 2),
-                  onTap: () => onTap(categories[i]),
+                  onTap: () => onTap(c),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(CategoryIcons.of(categories[i].icon),
-                          color: AppColors.ink, size: 26),
+                      Icon(CategoryIcons.of(c.icon), color: AppColors.ink, size: 26),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        categories[i].name,
+                        c.name,
                         style: theme.textTheme.titleMedium
                             ?.copyWith(color: AppColors.ink, height: 1.1),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        catalog
-                            .skillsOf(categories[i].id)
-                            .map((s) => s.name)
-                            .join(', '),
+                        catalog.skillsOf(c.id).map((s) => s.name).join(', '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: AppColors.ink),
+                        style: theme.textTheme.bodySmall?.copyWith(color: AppColors.ink),
                       ),
                     ],
                   ),

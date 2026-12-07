@@ -11,6 +11,10 @@ import '../../screens/auth/register_screen.dart';
 import '../../screens/chats/chat_list_screen.dart';
 import '../../screens/home/explore_screen.dart';
 import '../../screens/home/home_shell.dart';
+import '../../screens/listings/favorites_screen.dart';
+import '../../screens/listings/listing_detail_screen.dart';
+import '../../screens/listings/listing_form_screen.dart';
+import '../../screens/listings/my_listings_screen.dart';
 import '../../screens/moderator/moderator_home_screen.dart';
 import '../../screens/not_found_screen.dart';
 import '../../screens/profile/edit_profile_screen.dart';
@@ -112,6 +116,28 @@ GoRouter createRouter(SessionProvider session) {
         path: RoutePaths.serviceEdit,
         builder: (context, state) =>
             ServiceFormScreen(serviceId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: RoutePaths.listingNew,
+        builder: (context, state) => const ListingFormScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.listingDetail,
+        builder: (context, state) =>
+            ListingDetailScreen(listingId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.listingEdit,
+        builder: (context, state) =>
+            ListingFormScreen(listingId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: RoutePaths.myListings,
+        builder: (context, state) => const MyListingsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.favorites,
+        builder: (context, state) => const FavoritesScreen(),
       ),
       GoRoute(
         path: RoutePaths.publicProfile,

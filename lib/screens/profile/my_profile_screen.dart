@@ -285,6 +285,16 @@ class _MenuCard extends StatelessWidget {
               onTap: () => context.push(RoutePaths.editProfile),
             ),
             _MenuTile(
+              icon: Icons.campaign_outlined,
+              title: 'İlanlarım',
+              onTap: () => context.push(RoutePaths.myListings),
+            ),
+            _MenuTile(
+              icon: Icons.favorite_border,
+              title: 'Favorilerim',
+              onTap: () => context.push(RoutePaths.favorites),
+            ),
+            _MenuTile(
               icon: Icons.psychology_outlined,
               title: 'Becerilerim',
               onTap: () => context.push(RoutePaths.mySkills),

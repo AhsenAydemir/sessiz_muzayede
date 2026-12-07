@@ -1,24 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Alt gezinme çubuklu ana iskelet: Keşfet, Anlaşmalar, Mesajlar, Profil.
+import '../../core/router/route_paths.dart';
+import '../../core/theme/app_theme.dart';
+import '../../widgets/neo_box.dart';
+
+/// Alt gezinme çubuklu ana iskelet: Keşfet, Anlaşmalar, (+ İlan ver),
+/// Mesajlar, Profil. Ortadaki + bir sekme değil, ilan formunu açar.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.navigationShell});
 
   // go_router her sekmenin kendi geçmişini ayrı tutar
   final StatefulNavigationShell navigationShell;
 
+  // Ortadaki + butonunun gezinme çubuğundaki sırası
+  static const int _plusIndex = 2;
+
+  // Sekme sırası (0..3) → çubuktaki sıra (0..4)
+  int get _selectedIndex {
+    final branch = navigationShell.currentIndex;
+    return branch < _plusIndex ? branch : branch + 1;
+  }
+
+  void _onTap(BuildContext context, int index) {
+    if (index == _plusIndex) {
+      context.push(RoutePaths.listingNew);
+      return;
+    }
+    final branch = index < _plusIndex ? index : index - 1;
+    navigationShell.goBranch(
+      branch,
+      // Aynı sekmeye tekrar basınca sekmenin başına dön
+      initialLocation: branch == navigationShell.currentIndex,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          // Aynı sekmeye tekrar basınca sekmenin başına dön
-          initialLocation: index == navigationShell.currentIndex,
-        ),
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) => _onTap(context, index),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.explore_outlined),
@@ -29,6 +52,11 @@ class HomeShell extends StatelessWidget {
             icon: Icon(Icons.handshake_outlined),
             selectedIcon: Icon(Icons.handshake),
             label: 'Anlaşmalar',
+          ),
+          NavigationDestination(
+            icon: _PlusIcon(),
+            label: 'İlan ver',
+            tooltip: 'Yeni ilan ver',
           ),
           NavigationDestination(
             icon: Icon(Icons.chat_bubble_outline),
@@ -42,6 +70,22 @@ class HomeShell extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Pembe, kalın çerçeveli + kutusu.
+class _PlusIcon extends StatelessWidget {
+  const _PlusIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const NeoBox(
+      color: AppColors.pink,
+      radius: AppRadius.sm,
+      shadow: 2,
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Icon(Icons.add, color: AppColors.ink, size: 24),
     );
   }
 }

@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/theme/app_theme.dart';
+import '../core/utils/date_format.dart';
+import '../models/listing.dart';
+import '../providers/catalog_provider.dart';
+import '../providers/favorite_provider.dart';
+import 'app_snackbar.dart';
+import 'neo_box.dart';
+import 'service_card.dart';
+import 'status_chip.dart';
+import 'tag_chip.dart';
+import 'user_avatar.dart';
+
+/// İlan kartı: kategori etiketi, kalan süre, başlık, sahibi, kredi tavanı, favori.
+class ListingCard extends StatelessWidget {
+  const ListingCard({
+    super.key,
+    required this.listing,
+    required this.onTap,
+    this.isMine = false,
+    this.showStatus = false,
+  });
+
+  final Listing listing;
+  final VoidCallback onTap;
+  final bool isMine;
+  // İlanlarım listesinde durum rozeti gösterilir
+  final bool showStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final catalog = context.watch<CatalogProvider>();
+    final category = catalog.categoryById(listing.categoryId);
+    final skill = catalog.skillById(listing.skillId);
+    final accent = AppColors.accentAt(category?.order ?? 0);
+
+    return NeoBox(
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (category != null) TagChip(label: category.name, color: accent),
+              if (skill != null) ...[
+                const SizedBox(width: 6),
+                Flexible(child: TagChip(label: skill.name)),
+              ],
+              const Spacer(),
+              if (showStatus)
+                ListingStatusChip(
+                  status: listing.status,
+                  isPastDeadline: listing.isPastDeadline,
+                )
+              else
+                Text(
+                  formatTimeLeft(listing.expiresAt),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md - 4),
+          Text(
+            listing.title,
+            style: theme.textTheme.titleLarge?.copyWith(height: 1.15),
+          ),
+          const SizedBox(height: AppSpacing.md - 4),
+          Row(
+            children: [
+              UserAvatar(name: listing.ownerName, radius: 14),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  isMine ? 'Senin ilanın' : listing.ownerName,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              CreditPill(credits: listing.maxCredits),
+              if (!isMine) _FavoriteButton(listing: listing),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FavoriteButton extends StatelessWidget {
+  const _FavoriteButton({required this.listing});
+
+  final Listing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final favorites = context.watch<FavoriteProvider>();
+    final isFav = favorites.isFavorite(listing.id);
+    return IconButton(
+      tooltip: isFav ? 'Favorilerden çıkar' : 'Favorilere ekle',
+      icon: Icon(
+        isFav ? Icons.favorite : Icons.favorite_border,
+        color: isFav ? AppColors.ink : null,
+      ),
+      onPressed: () async {
+        final error = await favorites.toggle(listing);
+        if (error != null && context.mounted) {
+          showAppSnackBar(context, error, isError: true);
+        }
+      },
+    );
+  }
+}

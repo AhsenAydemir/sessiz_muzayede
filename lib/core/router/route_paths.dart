@@ -22,6 +22,13 @@ class RoutePaths {
   static const String publicProfile = '/users/:uid';
   static const String settings = '/settings';
 
+  // İlanlar ('new' yolu ':id' yolundan önce tanımlanır)
+  static const String listingNew = '/listings/new';
+  static const String listingDetail = '/listings/:id';
+  static const String listingEdit = '/listings/:id/edit';
+  static const String myListings = '/my-listings';
+  static const String favorites = '/favorites';
+
   static const String moderator = '/moderator';
   static const String admin = '/admin';
   static const String adminCatalog = '/admin/catalog';
@@ -29,6 +36,8 @@ class RoutePaths {
   // Parametreli yol üreticileri
   static String serviceEditPath(String id) => '/profile/services/$id/edit';
   static String publicProfilePath(String uid) => '/users/$uid';
+  static String listingDetailPath(String id) => '/listings/$id';
+  static String listingEditPath(String id) => '/listings/$id/edit';
 
   // Giriş yapmamış kullanıcının girebildiği yollar
   static const Set<String> authRoutes = {login, register, forgotPassword};

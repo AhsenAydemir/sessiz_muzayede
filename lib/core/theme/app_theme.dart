@@ -233,7 +233,14 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        labelStyle: textTheme.labelLarge?.copyWith(color: ink),
+        // Seçili çipte zemin koyu → yazı açık (Aşama 3 hatası düzeltildi)
+        labelStyle: textTheme.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? (isDark ? AppColors.ink : Colors.white)
+                : ink,
+          ),
+        ),
         secondaryLabelStyle: textTheme.labelLarge?.copyWith(
           color: isDark ? AppColors.ink : Colors.white,
         ),

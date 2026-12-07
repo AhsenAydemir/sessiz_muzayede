@@ -1,0 +1,86 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../core/constants/app_enums.dart';
+
+/// listings/{id}: kullanıcının ihtiyaç ilanı. Teklifler gizli (Aşama 5).
+class Listing {
+  Listing({
+    required this.id,
+    required this.ownerId,
+    required this.ownerName,
+    required this.title,
+    required this.description,
+    required this.categoryId,
+    required this.skillId,
+    required this.maxCredits,
+    required this.expiresAt,
+    this.status = ListingStatus.open,
+    this.isHidden = false,
+    this.agreementId,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  final String id;
+  final String ownerId;
+  final String ownerName;
+  final String title;
+  final String description;
+  final String categoryId;
+  final String skillId;
+  // Ödenecek en fazla kredi (1 kredi = 1 saat)
+  final int maxCredits;
+  final DateTime expiresAt;
+  final ListingStatus status;
+  final bool isHidden;
+  final String? agreementId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  /// Durumu "açık" ama bitiş tarihi geçmiş.
+  bool get isPastDeadline =>
+      status == ListingStatus.open && expiresAt.isBefore(DateTime.now());
+
+  /// Teklif alabilir mi?
+  bool get isOpenNow => status == ListingStatus.open && !isPastDeadline && !isHidden;
+
+  /// Sahibi silebilir mi? (rules ile aynı koşul)
+  bool get canDelete =>
+      (status == ListingStatus.cancelled || status == ListingStatus.expired) &&
+      agreementId == null;
+
+  factory Listing.fromMap(String id, Map<String, dynamic> map) {
+    return Listing(
+      id: id,
+      ownerId: map['ownerId'] as String? ?? '',
+      ownerName: map['ownerName'] as String? ?? '',
+      title: map['title'] as String? ?? '',
+      description: map['description'] as String? ?? '',
+      categoryId: map['categoryId'] as String? ?? '',
+      skillId: map['skillId'] as String? ?? '',
+      maxCredits: (map['maxCredits'] as num?)?.toInt() ?? 1,
+      expiresAt: (map['expiresAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      status: ListingStatus.fromValue(map['status'] as String?),
+      isHidden: map['isHidden'] as bool? ?? false,
+      agreementId: map['agreementId'] as String?,
+      createdAt: (map['createdAt'] as Timestamp?)?.toDate(),
+      updatedAt: (map['updatedAt'] as Timestamp?)?.toDate(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'ownerId': ownerId,
+      'ownerName': ownerName,
+      'title': title,
+      'description': description,
+      'categoryId': categoryId,
+      'skillId': skillId,
+      'maxCredits': maxCredits,
+      'expiresAt': Timestamp.fromDate(expiresAt),
+      'status': status.value,
+      'isHidden': isHidden,
+      'agreementId': agreementId,
+    };
+  }
+}

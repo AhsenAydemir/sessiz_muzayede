@@ -7,6 +7,8 @@ import 'app.dart';
 import 'firebase_options.dart';
 import 'providers/auth_form_provider.dart';
 import 'providers/catalog_provider.dart';
+import 'providers/favorite_provider.dart';
+import 'providers/listing_provider.dart';
 import 'providers/service_offer_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
@@ -14,6 +16,7 @@ import 'providers/user_skill_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'services/auth_service.dart';
 import 'services/catalog_service.dart';
+import 'services/listing_service.dart';
 import 'services/service_offer_service.dart';
 import 'services/user_service.dart';
 import 'services/wallet_service.dart';
@@ -33,6 +36,7 @@ Future<void> main() async {
         Provider<WalletService>(create: (_) => WalletService()),
         Provider<CatalogService>(create: (_) => CatalogService()),
         Provider<ServiceOfferService>(create: (_) => ServiceOfferService()),
+        Provider<ListingService>(create: (_) => ListingService()),
         // 2. Oturum ve uygulama durumu
         ChangeNotifierProvider<SessionProvider>(
           create: (context) => SessionProvider(
@@ -56,6 +60,9 @@ Future<void> main() async {
           create: (context) =>
               ServiceOfferProvider(context.read<ServiceOfferService>()),
         ),
+        ChangeNotifierProvider<ListingProvider>(
+          create: (context) => ListingProvider(context.read<ListingService>()),
+        ),
         // 3. Oturuma bağlı: uid değişince cüzdanı yeniden dinler
         ChangeNotifierProxyProvider<SessionProvider, WalletProvider>(
           create: (context) => WalletProvider(context.read<WalletService>()),
@@ -66,6 +73,12 @@ Future<void> main() async {
           create: (context) => CatalogProvider(context.read<CatalogService>()),
           update: (context, session, catalog) =>
               catalog!..bind(session.isProfileReady),
+        ),
+        // Favoriler: kullanıcının favori ilan id'leri canlı tutulur
+        ChangeNotifierProxyProvider<SessionProvider, FavoriteProvider>(
+          create: (context) => FavoriteProvider(context.read<ListingService>()),
+          update: (context, session, favorites) =>
+              favorites!..bindUser(session.isProfileReady ? session.uid : null),
         ),
       ],
       child: const SessizMuzayedeApp(),
