@@ -39,3 +39,37 @@ class ListingStatusChip extends StatelessWidget {
     );
   }
 }
+
+/// Teklif durumu rozeti: Bekliyor sarı, Karşı teklif turuncu,
+/// Kabul edildi nane, Reddedildi / Geri çekildi beyaz.
+class BidStatusChip extends StatelessWidget {
+  const BidStatusChip({super.key, required this.status});
+
+  final BidStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = switch (status) {
+      BidStatus.pending => AppColors.yellow,
+      BidStatus.countered => AppColors.orange,
+      BidStatus.accepted => AppColors.mint,
+      _ => Colors.white,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.ink, width: 1.5),
+      ),
+      child: Text(
+        status.label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ),
+      ),
+    );
+  }
+}

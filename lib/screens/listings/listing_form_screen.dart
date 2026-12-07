@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_enums.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
@@ -12,6 +11,7 @@ import '../../providers/catalog_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/credit_stepper.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/primary_button.dart';
@@ -248,7 +248,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                     : (v) => setState(() => _skillId = v),
               ),
               const SizedBox(height: AppSpacing.lg),
-              _CreditStepper(
+              CreditStepper(
+                title: 'En fazla ödeyeceğin kredi',
+                hint: '1 kredi 1 saat demek. Kredi, anlaşma olunca bloke edilir.',
                 value: _maxCredits,
                 onChanged: (v) => setState(() => _maxCredits = v),
               ),
@@ -292,54 +294,6 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// - / + ile 1–40 arası en fazla kredi.
-class _CreditStepper extends StatelessWidget {
-  const _CreditStepper({required this.value, required this.onChanged});
-
-  final int value;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('En fazla ödeyeceğin kredi', style: theme.textTheme.titleSmall),
-              Text(
-                '1 kredi 1 saat demek. Kredi, anlaşma olunca bloke edilir.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-        IconButton.outlined(
-          tooltip: 'Azalt',
-          onPressed: value > AppConstants.minCredits ? () => onChanged(value - 1) : null,
-          icon: const Icon(Icons.remove),
-        ),
-        SizedBox(
-          width: 72,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall,
-          ),
-        ),
-        IconButton.outlined(
-          tooltip: 'Artır',
-          onPressed: value < AppConstants.maxCredits ? () => onChanged(value + 1) : null,
-          icon: const Icon(Icons.add),
-        ),
-      ],
     );
   }
 }

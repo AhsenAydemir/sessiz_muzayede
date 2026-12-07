@@ -5,6 +5,8 @@ import '../../screens/admin/admin_catalog_screen.dart';
 import '../../screens/admin/admin_home_screen.dart';
 import '../../screens/agreements/agreements_screen.dart';
 import '../../screens/auth/banned_screen.dart';
+import '../../screens/bids/listing_bids_screen.dart';
+import '../../screens/bids/my_bids_screen.dart';
 import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
@@ -130,6 +132,15 @@ GoRouter createRouter(SessionProvider session) {
         path: RoutePaths.listingEdit,
         builder: (context, state) =>
             ListingFormScreen(listingId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: RoutePaths.listingBids,
+        builder: (context, state) =>
+            ListingBidsScreen(listingId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.myBids,
+        builder: (context, state) => const MyBidsScreen(),
       ),
       GoRoute(
         path: RoutePaths.myListings,

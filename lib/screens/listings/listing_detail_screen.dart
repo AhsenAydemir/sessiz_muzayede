@@ -7,13 +7,17 @@ import '../../core/constants/category_icons.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
+import '../../models/bid.dart';
 import '../../models/listing.dart';
+import '../../providers/bid_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/favorite_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/bid_tile.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/credit_offer_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
@@ -257,8 +261,7 @@ class _OwnerActions extends StatelessWidget {
       children: [
         if (listing.status == ListingStatus.open) ...[
           FilledButton.icon(
-            onPressed: () => showAppSnackBar(
-                context, 'Gelen teklifler Aşama 5\'te burada listelenecek.'),
+            onPressed: () => context.push(RoutePaths.listingBidsPath(listing.id)),
             icon: const Icon(Icons.inbox_outlined),
             label: const Text('Gelen teklifler'),
           ),
@@ -290,45 +293,105 @@ class _OwnerActions extends StatelessWidget {
   }
 }
 
-/// Diğer kullanıcılar: favori + teklif ver.
-class _VisitorActions extends StatelessWidget {
+/// Diğer kullanıcılar: favori + teklif ver; teklif verdiyse durumu.
+class _VisitorActions extends StatefulWidget {
   const _VisitorActions({required this.listing});
 
   final Listing listing;
 
   @override
+  State<_VisitorActions> createState() => _VisitorActionsState();
+}
+
+class _VisitorActionsState extends State<_VisitorActions> {
+  late final Stream<Bid?> _myBid;
+  late final String _uid;
+
+  @override
+  void initState() {
+    super.initState();
+    _uid = context.read<SessionProvider>().uid ?? '';
+    _myBid = context.read<BidProvider>().watchMyListingBid(widget.listing.id, _uid);
+  }
+
+  Future<void> _placeBid(Bid? existing) async {
+    final session = context.read<SessionProvider>();
+    final provider = context.read<BidProvider>();
+    final listing = widget.listing;
+    final ok = await showCreditOfferSheet(
+      context,
+      title: existing == null ? 'Teklif ver' : 'Yeniden teklif ver',
+      subtitle: 'En fazla ${listing.maxCredits} kredi. Teklifini sadece '
+          '${listing.ownerName} görür.',
+      submitLabel: 'Teklifi gönder',
+      initialCredits: existing?.credits ?? listing.maxCredits,
+      maxCredits: listing.maxCredits,
+      messageHint: 'Neden uygunsun? Deneyimin, ne zaman müsait olduğun...',
+      onSubmit: (credits, message) => provider.placeListingBid(
+        listing: listing,
+        providerId: _uid,
+        providerName: session.appUser?.displayName ?? '',
+        credits: credits,
+        message: message,
+        existing: existing,
+      ),
+    );
+    if (ok && mounted) showAppSnackBar(context, 'Teklifin gönderildi.');
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final listing = widget.listing;
     final favorites = context.watch<FavoriteProvider>();
     final isFav = favorites.isFavorite(listing.id);
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-            onPressed: () async {
-              final error = await favorites.toggle(listing);
-              if (error != null && context.mounted) {
-                showAppSnackBar(context, error, isError: true);
-              }
-            },
-            icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
-            label: Text(isFav ? 'Favoride' : 'Favori'),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          flex: 2,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-            onPressed: listing.isOpenNow
-                ? () => showAppSnackBar(
-                    context, 'Teklif verme Aşama 5\'te açılacak.')
-                : null,
-            icon: const Icon(Icons.gavel_rounded),
-            label: Text(listing.isOpenNow ? 'Teklif ver' : 'Teklife kapalı'),
-          ),
-        ),
-      ],
+    return StreamBuilder<Bid?>(
+      stream: _myBid,
+      builder: (context, snapshot) {
+        final bid = snapshot.data;
+        // Geri çekilmiş teklif yenilenebilir; diğer durumlarda kart gösterilir
+        final canBid = listing.isOpenNow &&
+            (bid == null || bid.status == BidStatus.withdrawn);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (bid != null && bid.status != BidStatus.withdrawn) ...[
+              Text('Teklifin', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              BidTile(bid: bid, viewerUid: _uid, maxCredits: listing.maxCredits),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
+                    onPressed: () async {
+                      final error = await favorites.toggle(listing);
+                      if (error != null && context.mounted) {
+                        showAppSnackBar(context, error, isError: true);
+                      }
+                    },
+                    icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
+                    label: Text(isFav ? 'Favoride' : 'Favori'),
+                  ),
+                ),
+                if (bid == null || bid.status == BidStatus.withdrawn) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+                      onPressed: canBid ? () => _placeBid(bid) : null,
+                      icon: const Icon(Icons.gavel_rounded),
+                      label: Text(canBid ? 'Teklif ver' : 'Teklife kapalı'),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

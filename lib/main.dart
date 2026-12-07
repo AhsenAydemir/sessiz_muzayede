@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'app.dart';
 import 'firebase_options.dart';
 import 'providers/auth_form_provider.dart';
+import 'providers/bid_provider.dart';
 import 'providers/catalog_provider.dart';
 import 'providers/favorite_provider.dart';
 import 'providers/listing_provider.dart';
@@ -15,6 +16,7 @@ import 'providers/settings_provider.dart';
 import 'providers/user_skill_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'services/auth_service.dart';
+import 'services/bid_service.dart';
 import 'services/catalog_service.dart';
 import 'services/listing_service.dart';
 import 'services/service_offer_service.dart';
@@ -37,6 +39,7 @@ Future<void> main() async {
         Provider<CatalogService>(create: (_) => CatalogService()),
         Provider<ServiceOfferService>(create: (_) => ServiceOfferService()),
         Provider<ListingService>(create: (_) => ListingService()),
+        Provider<BidService>(create: (_) => BidService()),
         // 2. Oturum ve uygulama durumu
         ChangeNotifierProvider<SessionProvider>(
           create: (context) => SessionProvider(
@@ -62,6 +65,9 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider<ListingProvider>(
           create: (context) => ListingProvider(context.read<ListingService>()),
+        ),
+        ChangeNotifierProvider<BidProvider>(
+          create: (context) => BidProvider(context.read<BidService>()),
         ),
         // 3. Oturuma bağlı: uid değişince cüzdanı yeniden dinler
         ChangeNotifierProxyProvider<SessionProvider, WalletProvider>(

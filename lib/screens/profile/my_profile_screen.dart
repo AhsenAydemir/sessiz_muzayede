@@ -290,6 +290,11 @@ class _MenuCard extends StatelessWidget {
               onTap: () => context.push(RoutePaths.myListings),
             ),
             _MenuTile(
+              icon: Icons.gavel_rounded,
+              title: 'Teklifler ve talepler',
+              onTap: () => context.push(RoutePaths.myBids),
+            ),
+            _MenuTile(
               icon: Icons.favorite_border,
               title: 'Favorilerim',
               onTap: () => context.push(RoutePaths.favorites),

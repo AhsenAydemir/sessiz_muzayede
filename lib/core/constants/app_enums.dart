@@ -61,8 +61,9 @@ enum BidStatus {
 
 /// Anlaşma durumu.
 enum AgreementStatus {
-  active('active', 'Devam ediyor'),
-  delivered('delivered', 'Teslim edildi'),
+  active('active', 'Görüşme bekliyor'),
+  inSession('in_session', 'Görüşmede'),
+  delivered('delivered', 'Görüşme bitti'),
   completed('completed', 'Tamamlandı'),
   cancelled('cancelled', 'İptal'),
   disputed('disputed', 'Uyuşmazlık');

@@ -26,6 +26,8 @@ class RoutePaths {
   static const String listingNew = '/listings/new';
   static const String listingDetail = '/listings/:id';
   static const String listingEdit = '/listings/:id/edit';
+  static const String listingBids = '/listings/:id/bids';
+  static const String myBids = '/bids';
   static const String myListings = '/my-listings';
   static const String favorites = '/favorites';
 
@@ -38,6 +40,7 @@ class RoutePaths {
   static String publicProfilePath(String uid) => '/users/$uid';
   static String listingDetailPath(String id) => '/listings/$id';
   static String listingEditPath(String id) => '/listings/$id/edit';
+  static String listingBidsPath(String id) => '/listings/$id/bids';
 
   // Giriş yapmamış kullanıcının girebildiği yollar
   static const Set<String> authRoutes = {login, register, forgotPassword};

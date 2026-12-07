@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_enums.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/app_user.dart';
 import '../../models/service_offer.dart';
 import '../../models/user_skill.dart';
+import '../../providers/bid_provider.dart';
 import '../../providers/service_offer_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/user_skill_provider.dart';
+import '../../providers/wallet_provider.dart';
 import '../../services/user_service.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/credit_offer_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/level_chip.dart';
@@ -52,10 +56,35 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     });
   }
 
-  void _request(ServiceOffer service) {
-    // Doğrudan talep (direct bid) Aşama 5'te bağlanır
-    showAppSnackBar(context,
-        '"${service.title}" için krediyle talep Aşama 5\'te açılacak.');
+  /// Doğrudan talep: hizmeti krediyle iste. Bakiye yeterli olmalı.
+  Future<void> _request(ServiceOffer service) async {
+    final session = context.read<SessionProvider>();
+    final balance = context.read<WalletProvider>().wallet?.balance ?? 0;
+    final provider = context.read<BidProvider>();
+    if (balance < 1) {
+      showAppSnackBar(context, 'Kullanılabilir kredin yok.', isError: true);
+      return;
+    }
+    final ok = await showCreditOfferSheet(
+      context,
+      title: 'Krediyle talep et',
+      subtitle: '"${service.title}" için ${service.ownerName} '
+          '${service.credits} kredi istiyor. Kullanılabilir kredin: $balance.',
+      submitLabel: 'Talebi gönder',
+      initialCredits: service.credits,
+      maxCredits: balance.clamp(1, AppConstants.maxCredits),
+      messageHint: 'Ne zaman, online mı yüz yüze mi?',
+      onSubmit: (credits, message) => provider.placeDirectRequest(
+        service: service,
+        requesterId: session.uid!,
+        requesterName: session.appUser?.displayName ?? '',
+        credits: credits,
+        message: message,
+      ),
+    );
+    if (ok && mounted) {
+      showAppSnackBar(context, 'Talebin gönderildi. Teklifler > Gönderdiklerim\'de.');
+    }
   }
 
   void _message(ServiceOffer service) {
