@@ -114,23 +114,23 @@ D1. İlan (listings.status):
       in_agreement → completed  (bağlı anlaşma completed olunca)
       in_agreement → open       (bağlı anlaşma teslimattan önce iptal olunca)
       in_agreement → cancelled  (admin uyuşmazlıkta iade kararı verince)
-D2. Teklif (bids.status):
-      pending → accepted    (ödeyen taraf kabul eder; anlaşma oluşur)
-      pending → rejected    (ödeyen taraf reddeder)
-      pending → countered   (ilan sahibi karşı teklif yapar; sadece listing tipi)
-      pending → withdrawn   (teklifi oluşturan geri çeker)
-      countered → pending   (teklif sahibi karşı teklifi kabul edip tutarı günceller)
-      countered → withdrawn (teklif sahibi vazgeçer)
-      countered → rejected  (ilan sahibi vazgeçer)
-    Bir teklif kabul edilince aynı ilanın diğer pending/countered teklifleri
-    rejected yapılır.
-D3. Anlaşma (agreements.status):
-      active → delivered    (hizmet veren teslimat bildirir; providerApproved=true)
-      active → cancelled    (taraflardan biri, teslimattan önce; kredi iade)
-      active → disputed     (taraflardan biri uyuşmazlık açar)
-      delivered → completed (hizmet alan onaylar; requesterApproved=true; aktarım)
-      delivered → active    (hizmet alan revizyon ister; providerApproved=false)
-      delivered → disputed  (taraflardan biri uyuşmazlık açar)
+D2. Teklif (bids.status): gönderen = createdBy, alan = diğer taraf.
+      pending → accepted    (alan taraf kabul eder; anlaşma oluşur — Aşama 6)
+      pending → rejected    (alan taraf reddeder)
+      pending → countered   (alan taraf karşı teklif yapar; tutar farklı)
+      pending → pending     (gönderen tutarı/mesajı düzenler)
+      pending → withdrawn   (gönderen geri çeker)
+      countered → pending   (gönderen karşı teklifi kabul eder; tutar = karşı teklif)
+      countered → withdrawn (gönderen vazgeçer)
+      withdrawn → pending   (gönderen yeniden teklif verir; ilan hâlâ açık olmalı)
+    Teklifler silinmez. Bir teklif kabul edilince aynı ilanın diğer
+    pending/countered teklifleri rejected yapılır (Aşama 6).
+D3. Anlaşma (agreements.status) — görüşme modeli (karar 2026-12-07):
+      active → in_session   (iki taraf da "Hazırım"; sessionEndsAt yazılır)
+      active → cancelled    (taraflardan biri, görüşme başlamadan; kredi iade)
+      in_session → delivered (sessionEndsAt geçti ya da biri "Erken bitir")
+      delivered → completed (iki taraf da onaylar; aktarım)
+      active | in_session | delivered → disputed (taraflardan biri)
       disputed → completed  (admin aktarım kararı)
       disputed → cancelled  (admin iade kararı)
 D4. Uyuşmazlık (disputes.status): open → in_review (moderatör) →

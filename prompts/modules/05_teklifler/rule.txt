@@ -1,0 +1,23 @@
+################################################################################
+# AŞAMA 5 — TEKLİFLER | rule.txt
+################################################################################
+
+R1  Gönderen (createdBy): listing → teklif veren (provider); direct → talep
+    eden (requester). Alan taraf: diğeri.
+R2  Kendi ilanına teklif, kendi hizmetine talep yok (istemci + rules).
+R3  İlan teklifi: ilan open, gizli değil, süresi geçmemiş, credits ≤
+    maxCredits. Kişi başı ilan başına tek teklif (deterministik id).
+R4  Doğrudan talep: hizmet aktif, talep edenin kullanılabilir bakiyesi ≥
+    credits. Kredi bu aşamada BLOKE EDİLMEZ (blokaj kabulde, Aşama 6).
+R5  credits ve counterCredits 1–40 tam sayı; mesaj ≤ 500 karakter.
+R6  Karşı teklif tutarı mevcut tekliften farklı olmalı; her karşı teklif
+    aynı batch'te counter_offers'a yazılır.
+R7  Karşı teklifi kabul: credits = counterCredits, karşı teklif alanları
+    null, durum tekrar pending (son söz alan tarafta).
+R8  Teklif silinmez; geri çekilir. Reddedilen teklif yenilenemez,
+    geri çekilen yenilenebilir.
+R9  Okuma: sadece taraflar ve yetkililer. Sorgular her zaman
+    requesterId/providerId/createdBy == uid filtresi içerir.
+R10 Kompozit index yok: eşitlik filtreleri + istemcide sıralama.
+R11 Alt sayfadaki hata SnackBar değil, sayfanın içinde gösterilir
+    (SnackBar alt sayfanın arkasında kalır).

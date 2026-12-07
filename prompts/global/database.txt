@@ -154,8 +154,17 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   cancelReason str?
   createdAt    ts
   updatedAt    ts
-  deliveredAt  ts?
+  deliveredAt  ts?   (görüşme bittiği an)
   completedAt  ts?
+  --- Görüşme (karar 2026-12-07) ---
+  meetingType  str   "online" | "in_person"
+  meetingLink  str?  online: Meet/Zoom bağlantısı (https ile başlar)
+  meetingPlace str?  yüz yüze: yer
+  meetingAt    ts?   planlanan tarih/saat
+  requesterReady bool  "Hazırım"
+  providerReady  bool
+  sessionStartedAt ts?  ikisi de hazır olunca
+  sessionEndsAt    ts?  sessionStartedAt + credits × (60 dk | demo: 1 dk)
   Okuma: participants ve personel. Yazma: rules durum makinesi (rule.txt D3).
 
 ### 12) deliveries/{agreementId}           (id = agreementId)
@@ -324,3 +333,9 @@ providerId == uid filtresi içerir).
   reviews: revieweeId ASC, createdAt DESC
   reports: status ASC, createdAt DESC
   disputes: status ASC, createdAt DESC
+
+## EK: app_config/general (Aşama 6, karar 2026-12-07)
+  demoMode     bool  true → görüşmede 1 kredi = 1 dakika (sunum için)
+  updatedAt    ts
+  Okuma: giriş yapmış herkes. Yazma: sadece admin (+ admin_logs).
+  (21. koleksiyon; ≥15 şartını zaten aşıyoruz.)

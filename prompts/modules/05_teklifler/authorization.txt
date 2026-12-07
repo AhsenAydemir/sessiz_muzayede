@@ -1,0 +1,37 @@
+################################################################################
+# AŞAMA 5 — TEKLİFLER | authorization.txt
+################################################################################
+
+bids
+  read    giriş + (belge yok || requesterId/providerId/createdBy == uid ||
+          moderatör/admin)
+  create  aktif kullanıcı; alanlar tam liste; status pending; createdBy ==
+          uid; requesterId != providerId; credits 1–40; mesaj ≤ 500; karşı
+          teklif alanları null; createdAt == updatedAt == request.time; VE
+          listing: id == listingId_uid, providerId == uid, requesterId ==
+            ilanın sahibi, ilan açık/görünür/süresi geçmemiş, credits ≤ tavan
+          direct: requesterId == uid, hizmet aktif, providerId == hizmet
+            sahibi, cüzdan bakiyesi ≥ credits
+  update  updatedAt == request.time; sadece status/credits/message/counter*/
+          updatedAt değişebilir; şu geçişlerden biri:
+            alan:     pending → rejected
+            alan:     pending → countered (counterCredits 1–40, ≠ credits)
+            gönderen: pending|countered → withdrawn
+            gönderen: countered → pending (credits = counterCredits)
+            gönderen: pending|withdrawn → pending (yeni tutar; direct'te
+                      bakiye, listing'de ilan koşulları tekrar kontrol)
+  delete  YOK
+
+counter_offers
+  read    fromUid / toUid / yetkili
+  create  fromUid == uid; teklifin batch SONRASI hali countered ve
+          counterCredits == credits; toUid == gönderen; yazan, batch ÖNCESİ
+          teklifi alan taraf
+  update, delete YOK
+
+ROL TABLOSU
+  İşlem                       user      moderator  admin
+  Teklif ver / talep et       evet      evet       evet
+  Başkasının teklifini görme  taraf ise taraf+hepsi taraf+hepsi
+  Reddet / karşı teklif       alan ise  alan ise   alan ise
+  Geri çek / karşı kabul      gönderen  gönderen   gönderen

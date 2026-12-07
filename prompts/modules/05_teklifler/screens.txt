@@ -1,0 +1,54 @@
+################################################################################
+# AŞAMA 5 — TEKLİFLER | screens.txt
+################################################################################
+
+WIDGET'LAR
+  BidTile({bid, viewerUid, showTitle, maxCredits}): NeoBox; showTitle ise
+    üstte 'İlan teklifi' (mavi) / 'Doğrudan talep' (pembe) TagChip + durum,
+    başlık; karşı tarafın avatarı (dokununca profili) + adı + tarih,
+    CreditPill, durum çipi; mesaj; karşı teklif varsa turuncu kutu; sağa
+    yaslı butonlar (Wrap).
+  BidStatusChip: Bekliyor sarı, Karşı teklif turuncu, Kabul edildi nane,
+    Reddedildi / Geri çekildi beyaz.
+  CreditOfferSheet: başlık, açıklama, 'Kredi' stepper ('{n} kredi, {n}
+    saatlik görüşme demek.'), Mesaj, hata metni, gönder butonu.
+
+1. ListingDetailScreen (değişti)
+   Sahibi: 'Gelen teklifler' → /listings/:id/bids.
+   Diğerleri: teklif yoksa ya da geri çekildiyse Favori + 'Teklif ver'
+   (sheet: 'Teklif ver' / 'En fazla {n} kredi. Teklifini sadece {sahip}
+   görür.' / 'Teklifi gönder'); teklif varsa 'Teklifin' başlığı + BidTile
+   + Favori.
+
+2. ListingBidsScreen (/listings/:id/bids) — 'Gelen teklifler'. Üstte ilan
+   başlığı ve '{n} teklif, {m} tanesi yanıt bekliyor. Bu tutarları sadece
+   sen görüyorsun.'; BidTile listesi. Boş: 'Henüz teklif yok'.
+
+3. MyBidsScreen (/bids) — 'Teklifler', TabBar Gönderdiklerim / Bana gelen.
+   BidTile(showTitle: true); ilan teklifine dokununca ilan detayı.
+   Bana gelen: ilanlarıma gelen teklifler + hizmetlerime gelen talepler
+   (tek yerden yönetim). Boş: 'Henüz teklif göndermedin' / 'Sana gelen
+   teklif yok'.
+
+4. PublicProfileScreen (değişti) — 'Krediyle talep et' → sheet ('Krediyle
+   talep et' / '"{hizmet}" için {kişi} {n} kredi istiyor. Kullanılabilir
+   kredin: {b}.' / 'Talebi gönder') → SnackBar 'Talebin gönderildi.
+   Teklifler > Gönderdiklerim'de.'
+
+5. MyProfileScreen menü: + 'Teklifler ve talepler'.
+
+TEST SENARYOLARI (iki hesap gerekir: A ilan sahibi, B teklif veren)
+  T5.1 B, A'nın ilanına 2 kredi teklif verir → B detayda 'Teklifin' kartını,
+       A 'Gelen teklifler'de teklifi görür.
+  T5.2 Üçüncü kullanıcı C aynı ilana teklif verir; B, C'nin teklifini hiçbir
+       ekranda göremez (kapalı teklif).
+  T5.3 B tavandan yüksek teklif veremez (stepper izin vermez).
+  T5.4 A karşı teklif: aynı tutarı yazarsa 'Karşı teklif, gelen tekliften
+       farklı olmalı.'; farklı tutar → B'de turuncu kutu.
+  T5.5 B karşı teklifi kabul eder → teklif yeni tutarla 'Bekliyor'.
+  T5.6 B geri çeker → detayda tekrar 'Teklif ver'; yeniden verebilir.
+  T5.7 A reddeder → B'de 'Reddedildi', yeniden teklif butonu yok.
+  T5.8 B, A'nın profilindeki hizmeti talep eder → A 'Bana gelen'de görür.
+  T5.9 Bakiyesi 0 olan kullanıcı talep edemez.
+  T5.10 A kendi ilanında 'Teklif ver' görmez; kendi hizmetinde talep
+       butonu yok.

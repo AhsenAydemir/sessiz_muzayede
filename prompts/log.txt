@@ -120,3 +120,28 @@
   firestore.rules'a listings + favorites eklendi. Aşama 3'te not edilen hata
   düzeltildi: seçili FilterChip yazısı siyahtı, chipTheme.labelStyle rengi
   WidgetStateColor ile seçiliyken beyaz yapıldı.
+
+[2026-12-07 10:40] GLOBAL | functional.txt, database.txt, rule.txt (D2, D3), architecture.txt
+  Kullanıcı önerisiyle görüşme modeli kararı: uygulama içi görüntülü arama
+  yok (WebRTC/TURN ve ücretli SDK riskleri). Anlaşmada Online (dış
+  bağlantı) / Yüz yüze seçilir; iki taraf "Hazırım" deyince kredi × 1 saat
+  sayaç başlar; süre dolunca (endsAt, rules ile doğrulanır) görüşme biter;
+  sonra çift onay ve kredi aktarımı. Demo modu: 1 kredi = 1 dakika
+  (app_config/general, sadece admin). Anlaşma durumuna in_session eklendi;
+  agreements'a meetingType/Link/Place/At, requesterReady/providerReady,
+  sessionStartedAt/EndsAt alanları eklendi. Uygulama: Aşama 6 ve 9.
+
+[2026-12-07 10:55] AŞAMA 5 | prompts/modules/05_teklifler/{base,rule,logic,screens,authorization}.txt
+  Teklif modülü: bids + counter_offers, ilana kapalı teklif, profilden
+  doğrudan talep, reddet / karşı teklif / karşı teklifi kabul / geri çek /
+  düzenle / yeniden teklif. Gelen teklifler ve Teklifler (Gönderdiklerim,
+  Bana gelen) ekranları. Ortak CreditOfferSheet; stepper widget'a taşındı.
+  "Kabul et" anlaşma ile birlikte Aşama 6'da. Rules'a bids ve
+  counter_offers durum makinesi eklendi.
+
+[2026-12-07 10:45] AŞAMA 5 | lib/services/bid_service.dart, screens/bids/my_bids_screen.dart, modules/05_teklifler/{logic,screens}.txt
+  Test sonrası kullanıcı isteği: "Bana gelen" sekmesinde sadece doğrudan
+  talepler vardı, ilan teklifleri sadece ilan sayfasındaydı. Tek yerden
+  yönetim için iki sorgu (ilanlarıma gelen + hizmetlerime gelen)
+  StreamController ile birleştirildi. İlan sayfasındaki "Gelen teklifler"
+  kalıyor.

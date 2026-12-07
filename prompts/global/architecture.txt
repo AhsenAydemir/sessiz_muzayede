@@ -124,7 +124,7 @@ Yol sabitleri (RoutePaths):
   /listings/:id/edit            ListingFormScreen (düzenle)
   /listings/:id/bids            ListingBidsScreen (ilan sahibine gelen teklifler)
   /my-listings                  MyListingsScreen
-  /my-bids                      MyBidsScreen
+  /bids                         MyBidsScreen (sekmeler: Gönderdiklerim / Bana gelen)
   /favorites                    FavoritesScreen
   /agreements/:id               AgreementDetailScreen
   /agreements/:id/delivery      DeliveryScreen
@@ -141,7 +141,6 @@ Yol sabitleri (RoutePaths):
   /profile/services/new         ServiceFormScreen
   /profile/services/:id/edit    ServiceFormScreen (RoutePaths.serviceEditPath(id))
   /users/:uid                   PublicProfileScreen (hizmetler + "Krediyle talep et")
-  /requests/incoming            IncomingRequestsScreen (doğrudan talepler)
   /report                       ReportFormScreen (?type=&id=)
   /moderator                    ModeratorHomeScreen (şikâyetler + uyuşmazlıklar)
   /moderator/disputes/:id       DisputeDetailScreen
@@ -173,9 +172,10 @@ Bilinmeyen yol → NotFoundScreen (errorBuilder).
        AdminCatalogScreen
   [4]  ExploreScreen, ListingDetailScreen, ListingFormScreen, MyListingsScreen,
        FavoritesScreen
-  [5]  ListingBidsScreen, MyBidsScreen, (BidSheet, CounterOfferSheet: bottom sheet),
-       IncomingRequestsScreen
-  [6]  AgreementsScreen, AgreementDetailScreen
+  [5]  ListingBidsScreen, MyBidsScreen (Gönderdiklerim + Bana gelen sekmeleri),
+       (CreditOfferSheet: teklif / talep / karşı teklif için ortak alt sayfa)
+  [6]  AgreementsScreen, AgreementDetailScreen (görüşme: online/yüz yüze,
+       Hazırım, geri sayım, otomatik bitiş)
   [7]  ChatListScreen, ChatScreen, NotificationsScreen
   [8]  WalletScreen, TransactionHistoryScreen
   [9]  DeliveryScreen, ReviewScreen

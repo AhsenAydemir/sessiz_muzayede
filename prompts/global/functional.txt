@@ -29,29 +29,42 @@ FR-3.4 U becerilerini seviyeyle ekler, seviyesini değiştirir, siler. ✅
 FR-3.5 U sunduğu hizmetleri oluşturur, düzenler, gizler, siler. ✅
 FR-3.6 U, Keşfet'te kategorileri ızgara halinde görür. ✅
 
-## 4. İLANLAR (Aşama 4) ⏳
+## 4. İLANLAR (Aşama 4) ✅
 FR-4.1 U ihtiyaç ilanı açar (başlık, açıklama, kategori, beceri, en fazla
        kredi, bitiş tarihi).
 FR-4.2 U açık ilanları listeler; metinle arar; kategori ve krediyle süzer.
 FR-4.3 U ilan detayını görür, favoriye ekler/çıkarır.
 FR-4.4 U kendi ilanlarını listeler, açıkken düzenler/iptal eder; iptal veya
        süresi dolmuş ilanını siler.
-FR-4.5 M uygunsuz ilanı gizler/gösterir.
+FR-4.5 M uygunsuz ilanı gizler/gösterir. (FR-4.1–4.5 ✅)
 
-## 5. TEKLİFLER (Aşama 5) ⏳
-FR-5.1 U başkasının açık ilanına tek teklif verir (kredi ≤ ilan tavanı, mesaj).
+## 5. TEKLİFLER (Aşama 5) ✅ (kabul → Aşama 6)
+FR-5.1 U başkasının açık ilanına tek teklif verir (kredi ≤ ilan tavanı, mesaj);
+       bekleyen teklifini düzenler, geri çektiğini yeniler.
 FR-5.2 Teklifler gizlidir: sadece ilan sahibi ve teklif veren görür.
-FR-5.3 İlan sahibi teklifi kabul eder, reddeder ya da karşı teklif yapar.
+FR-5.3 Teklifi alan taraf reddeder ya da karşı teklif yapar (kabul Aşama 6).
 FR-5.4 Teklif veren karşı teklifi kabul eder (tutar güncellenir) ya da
        teklifini geri çeker.
-FR-5.5 U, profilindeki hizmet için "Krediyle talep et" ile doğrudan talep
-       gönderir; hizmet veren kabul/ret eder.
+FR-5.5 U, başkasının profilindeki hizmet için "Krediyle talep et" ile
+       doğrudan talep gönderir (bakiye yetmeli); hizmet veren reddeder ya
+       da karşı teklif yapar.
+FR-5.6 U, "Teklifler ve talepler" ekranında gönderdiği ve kendisine gelen
+       teklifleri durumlarıyla görür.
 
-## 6. ANLAŞMA VE KREDİ (Aşama 6, 8, 9) ⏳
+## 6. ANLAŞMA, GÖRÜŞME VE KREDİ (Aşama 6, 8, 9) ⏳
 FR-6.1 Kabul anında anlaşma oluşur ve ödeyenin kredisi bloke edilir.
-FR-6.2 Teslimattan önce iptalde bloke kredi iade edilir.
-FR-6.3 Hizmet veren teslimat bildirir; hizmet alan onaylar ya da revizyon ister.
-FR-6.4 Çift onayda bloke kredi hizmet verene aktarılır.
+FR-6.2 Görüşme başlamadan önce iptalde bloke kredi iade edilir.
+FR-6.3 Anlaşmada görüşme şekli seçilir: Online (Google Meet vb. bağlantı,
+       uygulama dışarıda açar) ya da Yüz yüze (yer + tarih/saat).
+FR-6.3a İki taraf "Hazırım" deyince görüşme başlar; süre = kredi × 1 saat.
+       Sayaç uygulamada geri sayar. Süre dolunca görüşme kendiliğinden
+       biter (Cloud Functions yok: endsAt yazılır, uygulama süre dolunca
+       durumu günceller, rules sadece endsAt geçmişse izin verir).
+       Taraflardan biri "Erken bitir" diyebilir.
+FR-6.3b Demo modu (sadece admin, Ayarlar): 1 kredi = 1 dakika; sunumda
+       sayacın bitişi gösterilebilsin diye.
+FR-6.4 Görüşme bitince iki taraf da onaylar; çift onayda bloke kredi hizmet
+       verene aktarılır. Biri itiraz ederse uyuşmazlık açılır.
 FR-6.5 U cüzdanını ve tüm kredi hareketlerini listeler.
 FR-6.6 Kredi hareketleri değiştirilemez/silinemez; bakiye negatif olamaz.
 

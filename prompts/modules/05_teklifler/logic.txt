@@ -1,0 +1,44 @@
+################################################################################
+# AŞAMA 5 — TEKLİFLER | logic.txt
+################################################################################
+
+BID MODELİ
+  receiverId = createdBy == providerId ? requesterId : providerId
+  otherName(uid) / otherId(uid): bakan kişiye göre karşı taraf.
+  isActive = pending || countered.
+
+BID SERVICE
+  watchMyListingBid(listingId, uid): doc({listingId}_{uid}); yoksa null.
+    (Rules: resource == null iken okumaya izin → "yok" cevabı alınır.)
+  watchBidsForListing(listingId, ownerId): where listingId && requesterId;
+    sırala: aktifler önce, sonra credits artan.
+  watchSentBy(uid): where createdBy == uid.
+  watchIncoming(uid): iki sorgu birleşir (StreamController, paket yok):
+    requesterId == uid && type == 'listing'  (ilanlarıma gelen teklifler)
+    providerId == uid && type == 'direct'    (hizmetlerime gelen talepler)
+    İkisi de ilk veriyi verince yayın başlar; updatedAt'e göre sıralanır.
+  placeListingBid(listing, ...): existing (geri çekilmiş) varsa update
+    (pending + yeni tutar), yoksa set (create).
+  placeDirectRequest(service, ...): otomatik id ile set.
+  editBid, withdraw, acceptCounter, reject: tek update + updatedAt.
+  counter(): WriteBatch { bids.update(countered, counterCredits,
+    counterMessage), counter_offers.set(...) }.
+
+CREDIT OFFER SHEET
+  showCreditOfferSheet(title, subtitle, submitLabel, onSubmit, initialCredits,
+  maxCredits, initialMessage, messageHint, validator) → bool.
+  CreditStepper (min 1, max = ilan tavanı / bakiye / 40) + mesaj (≤500) +
+  PrimaryButton (BidProvider.isBusy). validator hatası ya da onSubmit
+  false → hata metni sayfa içinde; başarı → pop(true).
+
+BID TILE (bakan kişiye göre butonlar)
+  Gönderen + pending:   Düzenle, Geri çek
+  Gönderen + countered: Geri çek, Karşı teklifi kabul et (onay)
+  Alan + pending:       Reddet (onay), Karşı teklif (sheet), Kabul et (Aşama 6)
+  Alan + countered:     "Karşı teklifin: X kredi. Yanıt bekleniyor."
+  İlan teklifinde üst sınır bilinmiyorsa (Teklifler ekranı) Düzenle →
+  ilan detayına gider.
+
+DOĞRUDAN TALEP
+  Bakiye < 1 → 'Kullanılabilir kredin yok.'; sheet maxCredits = bakiye
+  (en fazla 40), başlangıç = hizmetin kredisi.

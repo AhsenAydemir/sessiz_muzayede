@@ -1,0 +1,47 @@
+################################################################################
+# AŞAMA 5 — TEKLİFLER | base.txt
+################################################################################
+
+AMAÇ
+  Kapalı teklif: ilana teklif verenler birbirinin tutarını görmez, sadece
+  ilan sahibi görür. Ayrıca profillerdeki hizmetler "Krediyle talep et" ile
+  doğrudan talep edilebilir. Teklifi alan taraf reddeder ya da karşı teklif
+  verir; gönderen karşı teklifi kabul eder ya da geri çeker. "Kabul et" →
+  anlaşma + kredi blokesi Aşama 6'da bağlanır (şimdilik SnackBar).
+
+KAPSAM
+  - İlan detayında "Teklif ver" (alt sayfa), teklif verdiysem teklif kartı
+    (Düzenle / Geri çek / Karşı teklifi kabul et); geri çektiysem yeniden ver.
+  - İlan sahibi: "Gelen teklifler" ekranı (aktifler önce, ucuzdan pahalıya).
+  - Profil > "Teklifler ve talepler": Gönderdiklerim / Bana gelen sekmeleri.
+  - Herkese açık profil: hizmet kartındaki "Krediyle talep et" çalışır.
+  - Ortak CreditOfferSheet (teklif, talep, karşı teklif).
+
+KOLEKSİYONLAR (database.txt 9 ve 10)
+  bids/{id}: listing tipinde id = {listingId}_{providerId}, direct'te otomatik.
+    type, listingId?, serviceId?, title, requesterId (ödeyen), providerId
+    (hizmet veren), requesterName, providerName, createdBy (gönderen),
+    credits, message, status, counterCredits?, counterMessage?, createdAt,
+    updatedAt. Tüm alanlar her belgede vardır (boşsa null).
+  counter_offers/{autoId}: bidId, listingId?, fromUid, toUid, credits,
+    message, createdAt. Değişmez geçmiş.
+
+YENİ DOSYALAR
+  lib/models/bid.dart, counter_offer.dart
+  lib/services/bid_service.dart
+  lib/providers/bid_provider.dart
+  lib/widgets/bid_tile.dart, credit_offer_sheet.dart, credit_stepper.dart
+    (ilan formundaki stepper buraya taşındı), status_chip.dart'a BidStatusChip
+  lib/screens/bids/listing_bids_screen.dart, my_bids_screen.dart
+
+DEĞİŞEN DOSYALAR
+  listing_detail_screen (teklif alanı + Gelen teklifler), listing_form_screen
+  (CreditStepper), public_profile_screen (doğrudan talep), my_profile_screen
+  (menü), route_paths, app_router, main.dart (BidService, BidProvider),
+  app_enums (AgreementStatus'a in_session — görüşme kararı), app_constants
+  (0.5.0), firestore.rules.
+
+KARAR (2026-12-07): Uygulama içi görüntülü arama yapılmaz. Anlaşmada görüşme
+  şekli Online (dış bağlantı) / Yüz yüze seçilir; iki taraf "Hazırım" deyince
+  kredi × 1 saatlik sayaç başlar, süre dolunca görüşme biter, sonra çift onay
+  ve aktarım. Demo modunda 1 kredi = 1 dakika. Uygulama Aşama 6 ve 9'da.
