@@ -2,6 +2,7 @@ rules_version = '2';
 
 // SESSİZ MÜZAYEDE — Firestore Security Rules
 // Aşama 3: + categories, skills, user_skills, services, admin_logs.
+// Aşama 4: + listings, favorites.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -230,6 +231,84 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       // CRUD: sahibi kalıcı silebilir
       allow delete: if signedIn() && resource.data.ownerId == uid();
+    }
+
+    // ---------- listings: ihtiyaç ilanları ----------
+    function validListing(d) {
+      return d.title is string && d.title.size() >= 5 && d.title.size() <= 80
+        && d.description is string && d.description.size() >= 20 && d.description.size() <= 1000
+        && d.ownerName is string
+        && d.categoryId is string && exists(docPath('categories', d.categoryId))
+        && d.skillId is string && exists(docPath('skills', d.skillId))
+        && d.maxCredits is int && d.maxCredits >= 1 && d.maxCredits <= 40
+        && d.expiresAt is timestamp
+        && d.expiresAt > request.time
+        && d.expiresAt <= request.time + duration.value(31, 'd');
+    }
+
+    match /listings/{listingId} {
+      // Gizli ilanı sadece sahibi ve moderatör/admin görür
+      allow read: if signedIn()
+        && (resource.data.isHidden == false
+            || resource.data.ownerId == uid()
+            || isStaff());
+      allow create: if isActiveUser()
+        && hasExactly(request.resource.data,
+             ['ownerId', 'ownerName', 'title', 'description', 'categoryId', 'skillId',
+              'maxCredits', 'expiresAt', 'status', 'isHidden', 'agreementId',
+              'createdAt', 'updatedAt'])
+        && request.resource.data.ownerId == uid()
+        && validListing(request.resource.data)
+        && request.resource.data.status == 'open'
+        && request.resource.data.isHidden == false
+        && request.resource.data.agreementId == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if request.resource.data.updatedAt == request.time && (
+        // 1) Sahibi açık ilanın içeriğini düzenler
+        (isActiveUser()
+          && resource.data.ownerId == uid()
+          && resource.data.status == 'open'
+          && onlyChanged(['ownerName', 'title', 'description', 'categoryId', 'skillId',
+                          'maxCredits', 'expiresAt', 'updatedAt'])
+          && validListing(request.resource.data))
+        // 2) Sahibi açık ilanı iptal eder
+        || (signedIn()
+          && resource.data.ownerId == uid()
+          && resource.data.status == 'open'
+          && request.resource.data.status == 'cancelled'
+          && onlyChanged(['status', 'updatedAt']))
+        // 3) Süresi geçen açık ilan "süresi doldu" olur
+        || (signedIn()
+          && resource.data.ownerId == uid()
+          && resource.data.status == 'open'
+          && resource.data.expiresAt < request.time
+          && request.resource.data.status == 'expired'
+          && onlyChanged(['status', 'updatedAt']))
+        // 4) Moderatör/admin gizler ya da gösterir
+        || (isStaff()
+          && request.resource.data.isHidden is bool
+          && onlyChanged(['isHidden', 'updatedAt']))
+      );
+      // CRUD: sahibi sadece iptal/süresi dolmuş ve anlaşmasız ilanı siler
+      allow delete: if signedIn()
+        && resource.data.ownerId == uid()
+        && resource.data.status in ['cancelled', 'expired']
+        && resource.data.agreementId == null;
+    }
+
+    // ---------- favorites: {uid}_{listingId} ----------
+    match /favorites/{favoriteId} {
+      allow read: if signedIn() && resource.data.uid == uid();
+      allow create: if isActiveUser()
+        && favoriteId == uid() + '_' + request.resource.data.listingId
+        && hasExactly(request.resource.data, ['uid', 'listingId', 'listingTitle', 'createdAt'])
+        && request.resource.data.uid == uid()
+        && request.resource.data.listingTitle is string
+        && exists(docPath('listings', request.resource.data.listingId))
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == uid();
     }
 
     // ---------- admin_logs: denetim kaydı ----------
