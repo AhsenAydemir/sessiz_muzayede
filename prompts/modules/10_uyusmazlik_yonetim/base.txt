@@ -1,0 +1,39 @@
+################################################################################
+# AŞAMA 10 — UYUŞMAZLIK, ŞİKÂYET, MODERATÖR VE ADMİN | base.txt
+################################################################################
+
+AMAÇ
+  Güven ve yönetim katmanı: taraflar görüşmede sorun olursa "Sorun var"
+  der, kredi karar verilene kadar bloke kalır; moderatör inceler, admin
+  iade ya da aktarım kararı verir. Kullanıcılar ilan ve kullanıcı şikâyet
+  eder; personel çözer/reddeder. Admin kullanıcı rollerini ve askıyı
+  yönetir, istatistikleri ve işlem kayıtlarını görür.
+
+KAPSAM
+  - "Sorun var" (görüşmede ve görüşme bittikten sonra) → DisputeSheet.
+  - Anlaşma disputed: turuncu bilgi kutusu + "Uyuşmazlığı gör".
+  - DisputeDetailScreen (/disputes/:id): taraflar okur; moderatör
+    "İncelemeye al" (not); admin "iade et" / "aktar" (karar notu).
+  - Şikâyet: ilan detayında "İlanı şikâyet et", profilde "Kullanıcıyı
+    şikâyet et" → ReportSheet.
+  - ModeratorHomeScreen: Şikâyetler / Uyuşmazlıklar sekmeleri.
+  - AdminHomeScreen menüsü: İstatistikler, Kullanıcılar, Şikâyetler ve
+    uyuşmazlıklar, Katalog, İşlem kayıtları.
+  - AdminUsersScreen, AdminStatsScreen (count/sum), AdminLogsScreen.
+  - Bildirimler: dispute_opened (karşı tarafa), dispute_resolved (iki tarafa).
+
+YENİ DOSYALAR
+  models/dispute.dart, report.dart, admin_log.dart
+  services/moderation_service.dart, admin_service.dart (+ AdminStats)
+  providers/moderation_provider.dart, admin_provider.dart
+  widgets/dispute_sheet.dart, report_sheet.dart
+  screens/moderation/dispute_detail_screen.dart
+  screens/admin/admin_users_screen.dart, admin_stats_screen.dart,
+    admin_logs_screen.dart
+
+DEĞİŞEN DOSYALAR
+  app_enums (DisputeReason, ReportReason, ReportTarget), app_notification
+  (disputeOpened, disputeResolved), moderator_home_screen (yeniden),
+  admin_home_screen (yeniden), agreement_detail_screen (Sorun var, disputed),
+  listing_detail_screen ve public_profile_screen (şikâyet), route_paths/
+  app_router, main.dart, app_constants (1.0.0-rc), firestore.rules.

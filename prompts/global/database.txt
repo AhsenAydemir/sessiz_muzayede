@@ -242,13 +242,16 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   resolutionNote str?
   createdAt    ts
   updatedAt    ts
-  Okuma: participants ve personel. Oluşturma: taraflardan biri. Güncelleme:
-  moderatör (in_review + not), admin (resolved_*).
+  Okuma: participants ve personel. Oluşturma: taraflardan biri, anlaşma
+  in_session ya da delivered iken, aynı transaction'da anlaşma "disputed".
+  Güncelleme: personel (open → in_review + not), admin (resolved_* + karar
+  notu; aynı transaction'da T5).
 
 ### 18) reports/{id}                       (otomatik id) — şikâyetler
   reporterId   str
   targetType   str   "listing" | "user" | "service" | "review"
   targetId     str
+  targetTitle  str   ≤120, listede gösterilecek ilan başlığı / kullanıcı adı
   reason       str   "spam" | "abuse" | "fraud" | "inappropriate" | "other"
   details      str   0–500
   status       str   "open" | "resolved" | "dismissed"
@@ -300,8 +303,15 @@ T4 Tamamlama (Aşama 9): delivered iken taraflar sırayla onaylar. İkinci onay
    provider) + wallets/{requesterId} (blocked-=X) + wallets/{providerId}
    (balance+=X) + listings.status=completed (listing tipi). İki cüzdanın
    lastTxId'si = aktarım id'si.
-T5 Admin kararı (Aşama 10): T3 veya T4'ün admin sürümü + disputes.status=resolved_*
-   + admin_logs create.
+T5 Admin kararı (Aşama 10): anlaşma disputed iken tek transaction:
+   disputes.status=resolved_refund|resolved_transfer (+resolvedBy, resolutionNote)
+   + iade: agreements cancelled (cancelledBy=admin) + {id}_refund + ödeyen
+     cüzdanı balance+=X, blocked-=X + ilan cancelled
+   + aktarım: agreements completed + {id}_transfer + ödeyen blocked-=X,
+     hizmet veren balance+=X + ilan completed
+   + admin_logs (dispute_refund | dispute_transfer).
+T6 Uyuşmazlık açma (Aşama 10): agreements in_session|delivered → disputed +
+   disputes/{agreementId} create (tek transaction). Kredi bloke kalır.
 
 ## 3. SORGULAR
 
@@ -321,8 +331,10 @@ T5 Admin kararı (Aşama 10): T3 veya T4'ün admin sürümü + disputes.status=r
   Hizmetler:  services where ownerId==uid (sıralama istemcide, indeks gerekmez)
   Beceriler:  user_skills where uid==X (skillName'e göre istemcide sıralanır)
   Değerlendirmeler: reviews where revieweeId==X (sıralama ve ortalama istemcide)
-  Şikâyetler: reports where status=="open" orderBy createdAt desc
-  Uyuşmazlıklar: disputes where status in ["open","in_review"] orderBy createdAt desc
+  Şikâyetler: reports where status=="open" (sıralama istemcide)
+  İstatistik: count() aggregate (admin; belge indirilmez); kredi toplamı
+              wallets okunup istemcide toplanır
+  Uyuşmazlıklar: disputes where status in ["open","in_review"] (sıralama istemcide)
   Loglar:     admin_logs orderBy createdAt desc limit 100
   Kategoriler: categories orderBy order ; Beceriler: skills (tamamı okunur,
               kategoriye göre istemcide süzülür; küçük tablo)

@@ -1,0 +1,54 @@
+################################################################################
+# AŞAMA 10 — UYUŞMAZLIK VE YÖNETİM | screens.txt
+################################################################################
+
+DisputeSheet: 'Sorun bildir', '{n} kredi karar verilene kadar bloke kalır...',
+  sebep ChoiceChip'leri (Görüşme yapılmadı, Beklentimi karşılamadı, Karşı
+  taraf yanıt vermiyor, Diğer), 'Ne oldu?' (20–1000), 'Sorunu bildir'.
+ReportSheet: '{İlan|Kullanıcı} şikâyet et', hedef adı, sebep çipleri (Spam
+  ya da reklam, Hakaret ya da taciz, Dolandırıcılık, Uygunsuz içerik,
+  Diğer), 'Açıklama (isteğe bağlı)', 'Şikâyeti gönder' → SnackBar
+  'Şikâyetin moderatörlere iletildi. Teşekkürler.'
+
+AgreementDetailScreen: görüşme kutusunda ve 'Görüşme bitti' kutusunda
+  'Sorun var'. disputed: turuncu 'Uyuşmazlık inceleniyor' + 'Uyuşmazlığı gör'.
+
+DisputeDetailScreen (/disputes/:id): durum rengiyle NeoBox (açık turuncu,
+  inceleniyor sarı, sonuçlandı nane), başlık, CreditPill, 'Kredi bloke
+  bekliyor' / 'Karar verildi'; Sebep, Açıklama, Açılış, Moderatör notu,
+  Karar notu; 'Anlaşmayı aç'. Personel: 'İncelemeye al' (not diyaloğu);
+  admin: '{n} krediyi ödeyene iade et', '{n} krediyi hizmet verene aktar'
+  (karar notu diyaloğu); moderatöre 'Kredi kararını yönetici verir.'
+
+ModeratorHomeScreen (/moderator): TabBar Şikâyetler / Uyuşmazlıklar.
+  Şikâyet kartı: '{tür}: {ad}', sebep + tarih, açıklama, 'İncele' (ilan/
+  profil), 'Reddet', 'Çözüldü' (onay). Uyuşmazlık: başlık, durum + sebep +
+  tarih, CreditPill → detay. Boş durumlar ayrı.
+
+AdminHomeScreen (/admin): kartlar İstatistikler, Kullanıcılar, Şikâyetler ve
+  uyuşmazlıklar, Katalog yönetimi, İşlem kayıtları.
+AdminUsersScreen (/admin/users): arama ('Ad ya da e-posta ara'), liste (ad,
+  e-posta, rol, 'Askıda'); dokun → alt sayfa: SegmentedButton rol,
+  'Askıya al' switch, 'Profili aç', 'Kaydet' (değişiklik yoksa pasif).
+  Kendisi '(sen)', dokunulamaz.
+AdminStatsScreen (/admin/stats): 'Yenile'; gruplar Kullanıcılar, İlanlar,
+  Anlaşmalar (Toplam, Süren, Tamamlanan, İptal, Uyuşmazlıkta), Kredi
+  (Harcanabilir toplam, Bloke toplam), Topluluk (Değerlendirme, Açık
+  şikâyet); renkli NeoBox kutular, geniş ekranda 3 sütun.
+AdminLogsScreen (/admin/logs): Türkçe işlem adı, ayrıntı, rol + tarih.
+
+TEST SENARYOLARI (A ödeyen, B hizmet veren, Ahsen admin)
+  T10.1 Görüşmesi bitmiş anlaşmada B 'Sorun var' → anlaşma 'Uyuşmazlık',
+        A'ya bildirim; cüzdanda kredi hâlâ bloke.
+  T10.2 Moderatör/admin panelinde uyuşmazlık görünür; 'İncelemeye al' →
+        durum 'İnceleniyor'; İşlem kayıtlarında görünür.
+  T10.3 Admin 'iade et' → A'nın kredisi geri gelir, anlaşma iptal; iki
+        tarafa bildirim. (Ayrı denemede 'aktar' → B'ye geçer.)
+  T10.4 B, A'nın ilanını şikâyet eder → Şikâyetler sekmesinde; 'İncele'
+        ilanı açar; 'Çözüldü' → listeden kalkar, kayıt düşer.
+  T10.5 Admin Deneme'yi askıya alır → Deneme giriş yapınca askı ekranı;
+        askı kaldırılınca normal.
+  T10.6 Admin bir kullanıcıyı moderatör yapar → o kullanıcıda profilde
+        'Moderatör paneli' görünür, kredi karar butonları görünmez.
+  T10.7 İstatistikler sayıları mantıklı (ör. toplam anlaşma = süren +
+        tamamlanan + iptal + uyuşmazlık).

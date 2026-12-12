@@ -141,9 +141,9 @@ Yol sabitleri (RoutePaths):
   /profile/services/new         ServiceFormScreen
   /profile/services/:id/edit    ServiceFormScreen (RoutePaths.serviceEditPath(id))
   /users/:uid                   PublicProfileScreen (hizmetler + "Krediyle talep et")
-  /report                       ReportFormScreen (?type=&id=)
+  (Şikâyet: ayrı ekran yerine ReportSheet alt sayfası; ilan detayı ve profil)
   /moderator                    ModeratorHomeScreen (şikâyetler + uyuşmazlıklar)
-  /moderator/disputes/:id       DisputeDetailScreen
+  /disputes/:id                 DisputeDetailScreen (taraflar + personel)
   /admin                        AdminHomeScreen (özet + menü)
   /admin/users                  AdminUsersScreen (rol, ban)
   /admin/catalog                AdminCatalogScreen (kategori + beceri)

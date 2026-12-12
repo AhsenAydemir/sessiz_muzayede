@@ -53,6 +53,8 @@ A15. Navigasyon yalnızca go_router ile: context.go / context.push / context.pop
     Navigator.push kullanılmaz (dialog ve bottom sheet hariç).
 A16. Liste/children içinde null olabilen tek widget eklenirken
     `if (w != null) w!` yerine Dart 3.8 null-aware eleman `?w` kullanılır.
+A17. Parametre adları tür adlarıyla çakışmaz (ör. fold içinde `sum` değil
+    `acc`); lint: avoid_types_as_parameter_names.
 
 ## B. ROL VE GÜVENLİK KURALLARI
 

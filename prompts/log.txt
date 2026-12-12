@@ -189,3 +189,21 @@
   hizmet verenin bakiyesi +X, ilan tamamlandı), değerlendirme (1–5 yıldız,
   yorum; profilde ortalama). deliveries koleksiyonu görüşme modeli nedeniyle
   kaldırıldı. "Sorun var" Aşama 10'da uyuşmazlığa bağlanacak.
+
+[2026-12-12 14:12] GLOBAL | global/rule.txt (A17), lib/models/review.dart
+  flutter analyze uyarısı (avoid_types_as_parameter_names): fold
+  parametresi `sum` → `acc`. Kural A17 olarak eklendi.
+
+[2026-12-12 19:30] AŞAMA 10 | prompts/modules/10_uyusmazlik_yonetim/*, global/{database,functional,architecture}.txt
+  Uyuşmazlık (T6 açma, moderatör inceleme, admin T5 iade/aktarım kararı),
+  şikâyet (ilan ve kullanıcı; ReportSheet), moderatör paneli (Şikâyetler /
+  Uyuşmazlıklar), admin paneli (İstatistikler count/sum aggregate,
+  Kullanıcılar rol/askı, İşlem kayıtları). Rules: disputes, reports,
+  anlaşma/ilan/cüzdan için admin karar geçişleri. Ayrı ReportFormScreen
+  yerine alt sayfa; dispute detay yolu /disputes/:id (taraflar da görür).
+
+[2026-12-12 18:30] AŞAMA 10 | lib/services/admin_service.dart, screens/admin/admin_stats_screen.dart, modules/10_uyusmazlik_yonetim/{logic,rule}.txt
+  Test: İstatistikler ekranı genel hata verdi. Her sayım ayrı denenip hata
+  ayrıntısı ekranda gösterildi → sadece "Kredi toplamı" (wallets sum()
+  aggregate) failed-precondition. Toplam artık cüzdanlar okunup istemcide
+  hesaplanıyor; count() sorguları değişmedi.

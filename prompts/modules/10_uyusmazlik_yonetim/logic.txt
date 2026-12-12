@@ -1,0 +1,27 @@
+################################################################################
+# AŞAMA 10 — UYUŞMAZLIK VE YÖNETİM | logic.txt
+################################################################################
+
+ModerationService
+  watchActiveDisputes(): status whereIn [open, in_review], eskiden yeniye.
+  openDispute(agreement, uid, reason, details) — T6 transaction: anlaşmayı
+    oku (in_session/delivered değilse hata) → agreement disputed +
+    disputes/{id} set (participants, credits, title anlaşmadan).
+  reviewDispute(dispute, staffId, staffRole, note): batch {dispute
+    in_review + reviewedBy + moderatorNote, admin_logs dispute_review}.
+  resolveDispute(dispute, adminId, refund, note) — T5 transaction (bkz.
+    database.txt). cancelReason sabit: 'Uyuşmazlık kararıyla iade edildi'.
+  watchOpenReports(), createReport(...), handleReport(report, staffId,
+    staffRole, resolved) → batch {report, admin_logs report_resolve|dismiss}.
+
+AdminService
+  watchUsers() (ada göre sıralı), updateUser(user, role, isBanned, adminId)
+  → batch {users update, admin_logs role_change / ban / unban},
+  watchLogs() orderBy createdAt desc limit 100,
+  fetchStats(): Future.wait ile 10 count() (her biri ayrı try; hata →
+  null + errors listesi) + kredi toplamı: wallets.get() ve istemcide toplama
+  (sum() aggregate failed-precondition verdi) → AdminStats (ongoingAgreements = toplam − tamamlanan −
+  iptal − uyuşmazlık).
+
+Provider'lar: ModerationProvider (+ bildirim), AdminProvider. İşlemler
+  isBusy/errorMessage; personel rolü session.role.value ile log'a yazılır.

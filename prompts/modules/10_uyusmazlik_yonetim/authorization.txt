@@ -1,0 +1,45 @@
+################################################################################
+# AŞAMA 10 — UYUŞMAZLIK VE YÖNETİM | authorization.txt
+################################################################################
+
+disputes/{agreementId}
+  read    taraf ya da personel (belge yoksa da okunabilir: "yok" cevabı)
+  create  aktif kullanıcı; 15 alan tam; anlaşma (işlem SONRASI) disputed ve
+          tarafıyım; openedBy ben, againstUid karşı taraf; participants,
+          credits, title anlaşmayla aynı; sebep listeden; açıklama 20–1000;
+          status open; not/karar alanları null
+  update  personel: open → in_review, reviewedBy ben, not 5–1000
+          admin: open|in_review → resolved_refund|resolved_transfer,
+          resolvedBy ben, karar notu 5–1000; anlaşma (işlem sonrası)
+          cancelled|completed
+  delete  YOK
+
+agreements update (yeni)
+  8) taraf: in_session|delivered → disputed (aynı işlemde dispute var)
+  9) admin: disputed → cancelled (+refund hareketi, dispute resolved_refund)
+     ya da completed (+transfer hareketi, dispute resolved_transfer)
+
+wallets / credit_transactions (değişen)
+  Hareketi yapan anlaşmanın tarafı YA DA admin olabilir (T5).
+
+listings update (yeni)
+  8) admin: in_agreement → cancelled|completed (anlaşmayla aynı durum)
+
+reports
+  read    şikâyet eden ya da personel
+  create  aktif kullanıcı; 10 alan tam; reporterId ben; hedef ben değilim;
+          tür ve sebep listeden; başlık ≤ 120; açıklama ≤ 500; status open
+  update  personel: open → resolved|dismissed, handledBy ben
+  delete  şikâyet eden, açıkken
+
+users update (değişmedi): admin başkasının rol/isBanned alanı.
+admin_logs: personel yazar (actorRole == kendi rolü), sadece admin okur.
+
+ROL TABLOSU
+  İşlem                          user   moderator  admin
+  Sorun var / şikâyet et         evet   evet       evet
+  Şikâyet çöz/reddet             -      evet       evet
+  Uyuşmazlığı incelemeye al      -      evet       evet
+  Kredi kararı (iade/aktarım)    -      -          evet
+  Rol / askı yönetimi            -      -          evet
+  İstatistik, işlem kayıtları    -      -          evet

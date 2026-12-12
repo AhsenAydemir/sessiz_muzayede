@@ -1,0 +1,23 @@
+################################################################################
+# AŞAMA 10 — UYUŞMAZLIK VE YÖNETİM | rule.txt
+################################################################################
+
+R1  Uyuşmazlık sadece in_session ya da delivered anlaşmada açılır (görüşme
+    öncesi sorun = iptal + iade). Açılınca anlaşma disputed, kredi bloke.
+R2  Uyuşmazlık id'si = anlaşma id'si → anlaşma başına tek uyuşmazlık.
+    Sebep listeden, açıklama 20–1000.
+R3  Moderatör kredi kararı veremez; sadece incelemeye alır ve not düşer.
+R4  Kredi kararı sadece admin: iade → anlaşma cancelled + refund, ilan
+    cancelled; aktarım → anlaşma completed + transfer, ilan completed.
+    Hepsi + admin_logs tek transaction (T5). Karar notu 5–1000.
+R5  Şikâyet: kendini şikâyet edemez; sebep listeden; açıklama ≤ 500.
+    Personel çözer ya da reddeder (+ admin_logs). Şikâyet eden açıkken
+    geri çekebilir.
+R6  Admin kendi rolünü ve askısını değiştiremez. Rol/askı değişikliği +
+    admin_logs aynı batch. Askıdaki kullanıcı hiçbir yazma işlemi yapamaz
+    (isActiveUser) ve BannedScreen'e yönlenir.
+R7  Sayılar count() aggregate ile sunucuda hesaplanır (belge indirilmez).
+    Kredi toplamı cüzdanlar okunup istemcide toplanır (sum() aggregate bu
+    projede failed-precondition verdi). Alınamayan sayı '–' gösterilir,
+    hata ekranın altında listelenir.
+R8  Personel kullanıcıların mesajlarını okuyamaz.

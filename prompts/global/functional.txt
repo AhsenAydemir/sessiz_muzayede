@@ -77,7 +77,7 @@ FR-7.2 U uygulama içi bildirimleri canlı alır (zil rozeti), okundu
 FR-8.1 Tamamlanan anlaşmada taraflar birbirini 1–5 yıldız + yorumla bir kez
        değerlendirir; ortalama profilde görünür.
 
-## 9. GÜVENLİK VE YÖNETİM (Aşama 10) ⏳
+## 9. GÜVENLİK VE YÖNETİM (Aşama 10) ✅
 FR-9.1 U anlaşmada uyuşmazlık açar; kredi bloke kalır.
 FR-9.2 M uyuşmazlığı inceler, not düşer; A iade ya da aktarım kararı verir.
 FR-9.3 U ilan/kullanıcı/hizmet/yorum şikâyet eder; M çözer ya da reddeder.
