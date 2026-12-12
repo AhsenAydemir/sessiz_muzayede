@@ -261,6 +261,78 @@ class AgreementService {
     }
   }
 
+  // ---------- T4: Çift onay + aktarım ----------
+
+  /// "Görüşme gerçekleşti, onaylıyorum". Karşı taraf daha önce onayladıysa
+  /// tek transaction'da: anlaşma completed, aktarım hareketi, ödeyenin
+  /// blokesi -X, hizmet verenin bakiyesi +X, ilan tamamlandı.
+  /// Dönen değer: anlaşma tamamlandıysa true.
+  Future<bool> approve({required String id, required String uid}) async {
+    var completed = false;
+    try {
+      await _db.runTransaction((tx) async {
+        final snap = await tx.get(_agreements.doc(id));
+        final data = snap.data();
+        if (data == null) throw const AppException('Anlaşma bulunamadı.');
+        final a = Agreement.fromMap(snap.id, data);
+        if (a.status != AgreementStatus.delivered) {
+          throw const AppException('Onay sadece görüşme bittikten sonra verilir.');
+        }
+        final isRequester = a.isRequester(uid);
+        final mine = isRequester ? 'requesterApproved' : 'providerApproved';
+        final otherApproved = isRequester ? a.providerApproved : a.requesterApproved;
+        final now = FieldValue.serverTimestamp();
+        if (!otherApproved) {
+          tx.update(snap.reference, {mine: true, 'updatedAt': now});
+          completed = false;
+          return;
+        }
+        final transferId = '${a.id}_transfer';
+        tx.update(snap.reference, {
+          mine: true,
+          'status': AgreementStatus.completed.value,
+          'completedAt': now,
+          'updatedAt': now,
+        });
+        tx.set(_txs.doc(transferId), {
+          'type': TxType.transfer.value,
+          'amount': a.credits,
+          'fromUid': a.requesterId,
+          'toUid': a.providerId,
+          'agreementId': a.id,
+          'participants': a.participants,
+          'description': 'Aktarım: ${a.title}',
+          'createdBy': uid,
+          'createdAt': now,
+        });
+        // Ödeyenin blokesi düşer (bakiye zaten kabulde düşmüştü)
+        tx.update(_wallets.doc(a.requesterId), {
+          'blocked': FieldValue.increment(-a.credits),
+          'lastTxId': transferId,
+          'updatedAt': now,
+        });
+        // Hizmet verenin harcanabilir kredisi artar
+        tx.update(_wallets.doc(a.providerId), {
+          'balance': FieldValue.increment(a.credits),
+          'lastTxId': transferId,
+          'updatedAt': now,
+        });
+        if (a.type == BidType.listing && a.listingId != null) {
+          tx.update(_listings.doc(a.listingId), {
+            'status': ListingStatus.completed.value,
+            'updatedAt': now,
+          });
+        }
+        completed = true;
+      });
+      return completed;
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
   // ---------- T3: İptal + iade ----------
 
   /// Görüşme başlamadan iptal. Tek transaction'da: anlaşma cancelled,

@@ -8,14 +8,18 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/utils/link_opener.dart';
 import '../../models/agreement.dart';
+import '../../models/review.dart';
 import '../../providers/agreement_provider.dart';
 import '../../providers/chat_provider.dart';
+import '../../providers/review_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/review_list.dart';
+import '../../widgets/review_sheet.dart';
 import '../../widgets/service_card.dart';
 import '../../widgets/session_countdown.dart';
 import '../../widgets/status_chip.dart';
@@ -207,17 +211,9 @@ class _Content extends StatelessWidget {
           _MeetingCard(agreement: a, editable: false),
         ];
       case AgreementStatus.delivered:
-        return [
-          _InfoBox(
-            color: AppColors.mint,
-            icon: Icons.check_circle_outline,
-            title: 'Görüşme bitti',
-            message: a.deliveredAt == null
-                ? 'İki tarafın onayı ve kredi aktarımı bir sonraki adımda.'
-                : '${formatDateTime(a.deliveredAt)} tarihinde bitti. İki tarafın '
-                    'onayı ve kredi aktarımı bir sonraki adımda.',
-          ),
-        ];
+        return [_ApproveSection(agreement: a, uid: uid)];
+      case AgreementStatus.completed:
+        return [_CompletedSection(agreement: a, uid: uid)];
       case AgreementStatus.cancelled:
         final by = a.cancelledBy == null ? '' : a.nameOf(a.cancelledBy!);
         return [
@@ -228,7 +224,6 @@ class _Content extends StatelessWidget {
             message: (a.cancelReason ?? '').isEmpty ? null : 'Sebep: ${a.cancelReason}',
           ),
         ];
-      case AgreementStatus.completed:
       case AgreementStatus.disputed:
         return const [];
     }
@@ -486,6 +481,165 @@ class _SessionBox extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Görüşme bitti: iki taraf da onaylar, ikinci onayda kredi aktarılır.
+class _ApproveSection extends StatelessWidget {
+  const _ApproveSection({required this.agreement, required this.uid});
+
+  final Agreement agreement;
+  final String uid;
+
+  Future<void> _approve(BuildContext context) async {
+    final a = agreement;
+    final otherApproved =
+        a.isRequester(uid) ? a.providerApproved : a.requesterApproved;
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Görüşmeyi onayla',
+      message: otherApproved
+          ? 'Onaylarsan ${a.credits} kredi ${a.providerName} adlı kişiye '
+              'aktarılır. Bu işlem geri alınamaz.'
+          : 'Görüşmenin gerçekleştiğini onaylıyorsun. Karşı taraf da '
+              'onaylayınca ${a.credits} kredi ${a.providerName} adlı kişiye aktarılır.',
+      confirmLabel: 'Onayla',
+    );
+    if (!ok || !context.mounted) return;
+    final provider = context.read<AgreementProvider>();
+    final done = await provider.approve(a, uid);
+    if (!context.mounted) return;
+    showAppSnackBar(
+      context,
+      done
+          ? (otherApproved ? 'Anlaşma tamamlandı, kredi aktarıldı.' : 'Onayın kaydedildi.')
+          : (provider.errorMessage ?? 'Onaylanamadı.'),
+      isError: !done,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final a = agreement;
+    final busy = context.watch<AgreementProvider>().isBusy;
+    final iApproved = a.isRequester(uid) ? a.requesterApproved : a.providerApproved;
+    Widget row(String name, bool approved) => Row(
+          children: [
+            Icon(approved ? Icons.check_circle : Icons.schedule,
+                color: approved ? Colors.green.shade700 : AppColors.ink, size: 20),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text('$name: ${approved ? 'onayladı' : 'onay bekleniyor'}',
+                  style: const TextStyle(color: AppColors.ink)),
+            ),
+          ],
+        );
+    return NeoBox(
+      color: AppColors.mint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Görüşme bitti',
+              style: theme.textTheme.titleMedium?.copyWith(color: AppColors.ink)),
+          if (a.deliveredAt != null)
+            Text('${formatDateTime(a.deliveredAt)} tarihinde bitti.',
+                style: const TextStyle(color: AppColors.ink)),
+          const SizedBox(height: AppSpacing.md),
+          row(a.requesterName, a.requesterApproved),
+          const SizedBox(height: AppSpacing.xs),
+          row(a.providerName, a.providerApproved),
+          const SizedBox(height: AppSpacing.md),
+          if (!iApproved)
+            FilledButton.icon(
+              onPressed: busy ? null : () => _approve(context),
+              icon: const Icon(Icons.verified_outlined),
+              label: const Text('Görüşme gerçekleşti, onaylıyorum'),
+            )
+          else
+            const Text('Onayını verdin. Karşı tarafın onayı bekleniyor.',
+                style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600)),
+          const SizedBox(height: AppSpacing.sm),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.ink),
+            onPressed: () => showAppSnackBar(
+                context, 'Sorun bildirme (uyuşmazlık) bir sonraki adımda açılacak.'),
+            child: const Text('Sorun var'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tamamlandı: aktarım bilgisi + değerlendirme.
+class _CompletedSection extends StatefulWidget {
+  const _CompletedSection({required this.agreement, required this.uid});
+
+  final Agreement agreement;
+  final String uid;
+
+  @override
+  State<_CompletedSection> createState() => _CompletedSectionState();
+}
+
+class _CompletedSectionState extends State<_CompletedSection> {
+  late final Stream<Review?> _myReview;
+
+  @override
+  void initState() {
+    super.initState();
+    _myReview = context
+        .read<ReviewProvider>()
+        .watchMyReview(widget.agreement.id, widget.uid);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.agreement;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _InfoBox(
+          color: AppColors.mint,
+          icon: Icons.celebration_outlined,
+          title: 'Anlaşma tamamlandı',
+          message: a.completedAt == null
+              ? null
+              : '${formatDateTime(a.completedAt)} tarihinde ${a.credits} kredi aktarıldı.',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        StreamBuilder<Review?>(
+          stream: _myReview,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData && snapshot.connectionState != ConnectionState.active) {
+              return const SizedBox.shrink();
+            }
+            final review = snapshot.data;
+            if (review != null) {
+              return Card(
+                child: ListTile(
+                  leading: StarRow(rating: review.rating.toDouble()),
+                  title: const Text('Değerlendirmen'),
+                  subtitle: review.comment.isEmpty ? null : Text(review.comment),
+                ),
+              );
+            }
+            return FilledButton.icon(
+              onPressed: () async {
+                final ok = await showReviewSheet(context,
+                    agreement: a, reviewerId: widget.uid);
+                if (ok && context.mounted) {
+                  showAppSnackBar(context, 'Değerlendirmen kaydedildi.');
+                }
+              },
+              icon: const Icon(Icons.star_outline_rounded),
+              label: Text('${a.otherName(widget.uid)} adlı kişiyi değerlendir'),
+            );
+          },
+        ),
+      ],
     );
   }
 }

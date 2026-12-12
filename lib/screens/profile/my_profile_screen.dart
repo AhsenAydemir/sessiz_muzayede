@@ -207,6 +207,7 @@ class _WalletCard extends StatelessWidget {
     }
 
     return NeoBox(
+      onTap: () => context.push(RoutePaths.wallet),
       color: AppColors.lime,
       shadow: 5,
       padding: const EdgeInsets.all(AppSpacing.lg - 4),
@@ -217,10 +218,14 @@ class _WalletCard extends StatelessWidget {
             children: [
               Icon(Icons.account_balance_wallet_outlined, color: ink),
               SizedBox(width: AppSpacing.sm),
-              Text(
-                'Cüzdanım',
-                style: TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 16),
+              Expanded(
+                child: Text(
+                  'Cüzdanım',
+                  style: TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 16),
+                ),
               ),
+              Text('Hareketler', style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
+              Icon(Icons.chevron_right, color: ink),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

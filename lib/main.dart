@@ -14,6 +14,7 @@ import 'providers/favorite_provider.dart';
 import 'providers/listing_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/service_offer_provider.dart';
+import 'providers/review_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/user_skill_provider.dart';
@@ -25,6 +26,7 @@ import 'services/catalog_service.dart';
 import 'services/chat_service.dart';
 import 'services/listing_service.dart';
 import 'services/notification_service.dart';
+import 'services/review_service.dart';
 import 'services/service_offer_service.dart';
 import 'services/user_service.dart';
 import 'services/wallet_service.dart';
@@ -48,6 +50,7 @@ Future<void> main() async {
         Provider<BidService>(create: (_) => BidService()),
         Provider<AgreementService>(create: (_) => AgreementService()),
         Provider<ChatService>(create: (_) => ChatService()),
+        Provider<ReviewService>(create: (_) => ReviewService()),
         Provider<NotificationService>(create: (_) => NotificationService()),
         // 2. Oturum ve uygulama durumu
         ChangeNotifierProvider<SessionProvider>(
@@ -84,6 +87,12 @@ Future<void> main() async {
         ChangeNotifierProvider<AgreementProvider>(
           create: (context) => AgreementProvider(
             context.read<AgreementService>(),
+            context.read<NotificationService>(),
+          ),
+        ),
+        ChangeNotifierProvider<ReviewProvider>(
+          create: (context) => ReviewProvider(
+            context.read<ReviewService>(),
             context.read<NotificationService>(),
           ),
         ),

@@ -8,10 +8,12 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/app_user.dart';
+import '../../models/review.dart';
 import '../../models/service_offer.dart';
 import '../../models/user_skill.dart';
 import '../../providers/bid_provider.dart';
 import '../../providers/chat_provider.dart';
+import '../../providers/review_provider.dart';
 import '../../providers/service_offer_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/user_skill_provider.dart';
@@ -24,6 +26,7 @@ import '../../widgets/error_view.dart';
 import '../../widgets/level_chip.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/review_list.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/service_card.dart';
 import '../../widgets/tag_chip.dart';
@@ -43,6 +46,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   late Future<AppUser?> _userFuture;
   late final Stream<List<UserSkill>> _skills;
   late final Stream<List<ServiceOffer>> _services;
+  late final Stream<List<Review>> _reviews;
 
   @override
   void initState() {
@@ -51,6 +55,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     _userFuture = context.read<UserService>().fetchUser(widget.uid);
     _skills = context.read<UserSkillProvider>().watchSkillsOf(widget.uid);
     _services = context.read<ServiceOfferProvider>().watchServicesOf(widget.uid);
+    _reviews = context.read<ReviewProvider>().watchReviewsOf(widget.uid);
   }
 
   void _retry() {
@@ -154,6 +159,43 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     isMe: isMe,
                     onRequest: _request,
                     onMessage: _message,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const SectionTitle(
+                    title: 'Değerlendirmeler',
+                    icon: Icons.star_outline_rounded,
+                  ),
+                  StreamBuilder<List<Review>>(
+                    stream: _reviews,
+                    builder: (context, snap) {
+                      if (snap.hasError) {
+                        return const ErrorView(message: 'Değerlendirmeler yüklenemedi.');
+                      }
+                      if (!snap.hasData) return const LoadingView();
+                      final reviews = snap.data!;
+                      final summary = RatingSummary.of(reviews);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (summary.count > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                              child: Row(
+                                children: [
+                                  StarRow(rating: summary.average, size: 22),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(
+                                    '${summary.average.toStringAsFixed(1)} '
+                                    '(${summary.count} değerlendirme)',
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ReviewList(reviews: reviews),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),

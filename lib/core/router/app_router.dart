@@ -30,6 +30,7 @@ import '../../screens/profile/public_profile_screen.dart';
 import '../../screens/profile/service_form_screen.dart';
 import '../../screens/settings/settings_screen.dart';
 import '../../screens/splash_screen.dart';
+import '../../screens/wallet/wallet_screen.dart';
 import 'route_paths.dart';
 
 /// Rol bazlı yönlendirme. Session her değiştiğinde redirect yeniden çalışır.
@@ -150,6 +151,10 @@ GoRouter createRouter(SessionProvider session) {
         path: RoutePaths.chat,
         builder: (context, state) =>
             ChatScreen(conversationId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.wallet,
+        builder: (context, state) => const WalletScreen(),
       ),
       GoRoute(
         path: RoutePaths.notifications,

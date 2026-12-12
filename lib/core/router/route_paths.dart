@@ -32,6 +32,7 @@ class RoutePaths {
   static const String agreementDetail = '/agreement/:id';
   static const String chat = '/chat/:id';
   static const String notifications = '/notifications';
+  static const String wallet = '/wallet';
   static const String myListings = '/my-listings';
   static const String favorites = '/favorites';
 

@@ -93,6 +93,28 @@ class AgreementProvider extends ChangeNotifier {
 
   Future<bool> endSession(String id) => _run(() => _service.endSession(id));
 
+  /// Görüşme sonrası onay. İkinci onayda kredi aktarılır.
+  Future<bool> approve(Agreement a, String uid) async {
+    var completed = false;
+    final ok = await _run(() async {
+      completed = await _service.approve(id: a.id, uid: uid);
+    });
+    if (ok) {
+      await _notifications.send(
+        toUid: a.otherId(uid),
+        fromUid: uid,
+        type: completed ? NotificationTypes.agreementCompleted : NotificationTypes.system,
+        title: completed ? 'Anlaşma tamamlandı' : 'Görüşme onaylandı',
+        body: completed
+            ? '"${a.title}": ${a.credits} kredi ${a.providerName} adlı kişiye '
+                'aktarıldı. Değerlendirme yazabilirsin.'
+            : '${a.nameOf(uid)} "${a.title}" görüşmesini onayladı. Sıra sende.',
+        route: '/agreement/${a.id}',
+      );
+    }
+    return ok;
+  }
+
   /// Süresi dolan görüşmeyi sessizce bitirir (sayaç sıfırlanınca ya da
   /// liste açılınca). Cloud Functions olmadığı için işi uygulama yapar.
   Future<void> endIfOver(Agreement a) async {

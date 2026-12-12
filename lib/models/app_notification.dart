@@ -52,5 +52,7 @@ class NotificationTypes {
   static const String agreementCancelled = 'agreement_cancelled';
   static const String meetingPlanned = 'meeting_planned';
   static const String messageNew = 'message_new';
+  static const String agreementCompleted = 'agreement_completed';
+  static const String reviewNew = 'review_new';
   static const String system = 'system';
 }
