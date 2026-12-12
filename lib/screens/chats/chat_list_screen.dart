@@ -50,7 +50,7 @@ class ChatListScreen extends StatelessWidget {
                 final unread = c.isUnreadFor(uid);
                 final mine = c.lastSenderId == uid;
                 return ListTile(
-                  leading: UserAvatar(name: c.otherName(uid)),
+                  leading: UserAvatar(name: c.otherName(uid), uid: c.otherId(uid)),
                   title: Text(
                     c.otherName(uid),
                     style: TextStyle(
@@ -83,11 +83,19 @@ class ChatListScreen extends StatelessWidget {
       }
     }
     return Scaffold(
-      appBar: AppBar(
+      body: NestedScrollView(
+        // Üst çubuk sayfayla birlikte kayar (ana sekmelerde ortak davranış)
+        floatHeaderSlivers: true,
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverAppBar(
+            floating: true,
+            snap: true,
         title: const Text('Mesajlar'),
         actions: const [CreditBadge(), NotificationBell(), SizedBox(width: AppSpacing.xs)],
+          ),
+        ],
+        body: body,
       ),
-      body: body,
     );
   }
 }

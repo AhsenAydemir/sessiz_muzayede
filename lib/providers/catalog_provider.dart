@@ -121,6 +121,16 @@ class CatalogProvider extends ChangeNotifier {
     return _run(() => _service.seedDefaults(actorId));
   }
 
+  /// Kataloğu yeni geniş listeye göre günceller. Başarılıysa
+  /// (eklenen kategori, eklenen beceri), değilse null.
+  Future<(int, int)?> upgradeCatalog(String actorId) async {
+    (int, int)? result;
+    final ok = await _run(() async {
+      result = await _service.upgradeCatalog(actorId);
+    });
+    return ok ? result : null;
+  }
+
   Future<bool> _run(Future<void> Function() action) async {
     _isBusy = true;
     _errorMessage = null;

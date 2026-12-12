@@ -8,6 +8,7 @@ import '../../models/skill_category.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
@@ -16,6 +17,28 @@ import '../../widgets/loading_view.dart';
 class AdminCatalogScreen extends StatelessWidget {
   const AdminCatalogScreen({super.key});
 
+  /// Geniş kataloğu mevcut kayıtların üstüne ekler (silmeden).
+  Future<void> _upgrade(BuildContext context) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Kataloğu güncelle',
+      message: 'Yeni kategoriler ve beceriler eklenir, eski adlar yenilenir, '
+          'listede olmayan eski kategoriler pasif olur. Hiçbir kayıt silinmez.',
+      confirmLabel: 'Güncelle',
+    );
+    if (!ok || !context.mounted) return;
+    final catalog = context.read<CatalogProvider>();
+    final result = await catalog.upgradeCatalog(context.read<SessionProvider>().uid!);
+    if (!context.mounted) return;
+    showAppSnackBar(
+      context,
+      result == null
+          ? (catalog.errorMessage ?? 'Güncellenemedi.')
+          : 'Katalog güncellendi: ${result.$1} yeni kategori, ${result.$2} yeni beceri.',
+      isError: result == null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -23,6 +46,13 @@ class AdminCatalogScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Katalog yönetimi'),
+          actions: [
+            IconButton(
+              tooltip: 'Kataloğu güncelle',
+              icon: const Icon(Icons.sync),
+              onPressed: () => _upgrade(context),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [Tab(text: 'Kategoriler'), Tab(text: 'Beceriler')],
           ),

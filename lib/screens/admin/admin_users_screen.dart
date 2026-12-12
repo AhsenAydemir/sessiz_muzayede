@@ -79,7 +79,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                         final u = users[index];
                         final isMe = u.id == myUid;
                         return ListTile(
-                          leading: UserAvatar(name: u.displayName),
+                          leading: UserAvatar(name: u.displayName, uid: u.id),
                           title: Text(isMe ? '${u.displayName} (sen)' : u.displayName,
                               style: const TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(u.email),

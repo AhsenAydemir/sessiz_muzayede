@@ -47,6 +47,7 @@ class AgreementCard extends StatelessWidget {
     final theme = Theme.of(context);
     final a = agreement;
     final payer = a.isRequester(viewerUid);
+    final onLime = a.status == AgreementStatus.inSession ? AppColors.ink : null;
     return NeoBox(
       onTap: onTap,
       color: a.status == AgreementStatus.inSession ? AppColors.lime : null,
@@ -54,15 +55,30 @@ class AgreementCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Karşı taraf solda: fotoğraf + ad + rol; sağda durum
           Row(
             children: [
+              UserAvatar(
+                name: a.otherName(viewerUid),
+                uid: a.otherId(viewerUid),
+                radius: 18,
+              ),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  payer ? 'Hizmet alıyorsun' : 'Hizmet veriyorsun',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: a.status == AgreementStatus.inSession ? AppColors.ink : null,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      a.otherName(viewerUid),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w700, color: onLime),
+                    ),
+                    Text(
+                      payer ? 'Hizmet alıyorsun' : 'Hizmet veriyorsun',
+                      style: theme.textTheme.bodySmall?.copyWith(color: onLime),
+                    ),
+                  ],
                 ),
               ),
               AgreementStatusChip(status: a.status),
@@ -73,37 +89,21 @@ class AgreementCard extends StatelessWidget {
             a.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: a.status == AgreementStatus.inSession ? AppColors.ink : null,
-            ),
+            style: theme.textTheme.titleLarge?.copyWith(color: onLime),
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              UserAvatar(name: a.otherName(viewerUid), radius: 14),
-              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  a.otherName(viewerUid),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: a.status == AgreementStatus.inSession ? AppColors.ink : null,
+                  _hint(),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: onLime ?? theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
               CreditPill(credits: a.credits),
             ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            _hint(),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: a.status == AgreementStatus.inSession
-                  ? AppColors.ink
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
           ),
         ],
       ),

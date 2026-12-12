@@ -70,7 +70,7 @@ class BidTile extends StatelessWidget {
               InkWell(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 onTap: () => context.push(RoutePaths.publicProfilePath(otherId)),
-                child: UserAvatar(name: otherName, radius: 18),
+                child: UserAvatar(name: otherName, uid: otherId, radius: 18),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(

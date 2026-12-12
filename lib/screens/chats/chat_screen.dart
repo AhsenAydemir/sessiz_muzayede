@@ -13,6 +13,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/user_avatar.dart';
 
 /// Birebir sohbet: canlı mesajlar, altta yazma kutusu.
 class ChatScreen extends StatefulWidget {
@@ -86,9 +87,20 @@ class _ChatScreenState extends State<ChatScreen> {
         }
         return Scaffold(
           appBar: AppBar(
+            titleSpacing: 0,
+            // Karşı tarafın fotoğrafı + adı; dokununca profili
             title: InkWell(
               onTap: () => context.push(RoutePaths.publicProfilePath(c.otherId(_uid))),
-              child: Text(c.otherName(_uid)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  UserAvatar(name: c.otherName(_uid), uid: c.otherId(_uid), radius: 18),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Text(c.otherName(_uid), overflow: TextOverflow.ellipsis),
+                  ),
+                ],
+              ),
             ),
           ),
           body: Column(

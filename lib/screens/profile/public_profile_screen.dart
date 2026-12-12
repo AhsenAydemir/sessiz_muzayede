@@ -8,11 +8,13 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/app_user.dart';
+import '../../models/listing.dart';
 import '../../models/review.dart';
 import '../../models/service_offer.dart';
 import '../../models/user_skill.dart';
 import '../../providers/bid_provider.dart';
 import '../../providers/chat_provider.dart';
+import '../../providers/listing_provider.dart';
 import '../../providers/review_provider.dart';
 import '../../providers/service_offer_provider.dart';
 import '../../providers/session_provider.dart';
@@ -24,6 +26,7 @@ import '../../widgets/credit_offer_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/level_chip.dart';
+import '../../widgets/listing_card.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
 import '../../widgets/report_sheet.dart';
@@ -48,6 +51,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   late final Stream<List<UserSkill>> _skills;
   late final Stream<List<ServiceOffer>> _services;
   late final Stream<List<Review>> _reviews;
+  late final Stream<List<Listing>> _listings;
 
   @override
   void initState() {
@@ -57,6 +61,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     _skills = context.read<UserSkillProvider>().watchSkillsOf(widget.uid);
     _services = context.read<ServiceOfferProvider>().watchServicesOf(widget.uid);
     _reviews = context.read<ReviewProvider>().watchReviewsOf(widget.uid);
+    _listings = context.read<ListingProvider>().watchPublicListingsOf(widget.uid);
   }
 
   void _retry() {
@@ -145,8 +150,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                 children: [
                   _Header(user: user),
                   const SizedBox(height: AppSpacing.lg),
-                  const SectionTitle(
-                    title: 'Becerileri',
+                  // Takas mantığı: önce verebildikleri, sonra aradıkları
+                  SectionTitle(
+                    title: isMe ? 'Verebildiklerim' : 'Verebildikleri',
                     icon: Icons.sell_outlined,
                   ),
                   _SkillsSection(stream: _skills),
@@ -160,6 +166,40 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     isMe: isMe,
                     onRequest: _request,
                     onMessage: _message,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  SectionTitle(
+                    title: isMe ? 'Aradıklarım' : 'Aradıkları',
+                    icon: Icons.search,
+                  ),
+                  StreamBuilder<List<Listing>>(
+                    stream: _listings,
+                    builder: (context, snap) {
+                      if (snap.hasError) {
+                        return const ErrorView(message: 'İlanlar yüklenemedi.');
+                      }
+                      if (!snap.hasData) return const LoadingView();
+                      final listings = snap.data!;
+                      if (listings.isEmpty) {
+                        return EmptyState(
+                          icon: Icons.search_off_rounded,
+                          title: isMe ? 'Açık ilanın yok' : 'Açık ilanı yok',
+                          message: 'Açık ilanlar, öğrenmek ya da yaptırmak istenenleri gösterir.',
+                        );
+                      }
+                      return Column(
+                        children: [
+                          for (final l in listings) ...[
+                            ListingCard(
+                              listing: l,
+                              isMine: isMe,
+                              onTap: () => context.push(RoutePaths.listingDetailPath(l.id)),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   const SectionTitle(
@@ -241,7 +281,7 @@ class _Header extends StatelessWidget {
           AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.lg),
       child: Column(
         children: [
-          UserAvatar(name: user.displayName, radius: 52),
+          UserAvatar(name: user.displayName, uid: user.id, radius: 52),
           const SizedBox(height: AppSpacing.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

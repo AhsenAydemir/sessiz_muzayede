@@ -22,13 +22,15 @@ import '../../widgets/notification_bell.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/square_icon_button.dart';
+import '../../widgets/user_avatar.dart';
 
 /// Hızlı filtreler. Aynı anda biri seçili olabilir (ya da hiçbiri).
 enum ExploreFilter {
   forYou('Sana uygun'),
   fresh('Yeni'),
   cheap('3 krediye kadar'),
-  endingSoon('Yakında biten');
+  // Teklif süresi 48 saatten az kalan açık ilanlar
+  lastDays('Son 2 gün');
 
   const ExploreFilter(this.label);
   final String label;
@@ -99,7 +101,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           if (now.difference(l.createdAt ?? now).inDays >= 3) return false;
         case ExploreFilter.cheap:
           if (l.maxCredits > 3) return false;
-        case ExploreFilter.endingSoon:
+        case ExploreFilter.lastDays:
           if (l.expiresAt.difference(now).inHours > 48) return false;
         case null:
           break;
@@ -115,8 +117,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       return matchesQuery(text, _query);
     }).toList()
       ..sort((a, b) {
-        // Yakında biten filtresinde bitişe göre, diğerlerinde yeniye göre
-        if (_filter == ExploreFilter.endingSoon) {
+        // "Son 2 gün" filtresinde bitişe göre, diğerlerinde yeniye göre
+        if (_filter == ExploreFilter.lastDays) {
           return a.expiresAt.compareTo(b.expiresAt);
         }
         return (b.createdAt ?? now).compareTo(a.createdAt ?? now);
@@ -127,29 +129,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final session = context.watch<SessionProvider>();
-    final firstName = (session.appUser?.displayName ?? '').split(' ').first;
     final catalog = context.watch<CatalogProvider>();
     final selectedCategory =
         _categoryId == null ? null : catalog.categoryById(_categoryId!);
 
+    final user = session.appUser;
+    final name = user?.displayName ?? '';
+
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 68,
-        title: Text(
-          firstName.isEmpty ? 'Selam' : 'Selam $firstName',
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
-        ),
-        actions: [
-          const CreditBadge(),
-          const NotificationBell(),
-          SquareIconButton(
-            icon: Icons.favorite_border,
-            tooltip: 'Favorilerim',
-            onPressed: () => context.push(RoutePaths.favorites),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
       body: StreamBuilder<List<UserSkill>>(
         stream: _mySkills,
         builder: (context, skillSnap) {
@@ -157,50 +144,94 @@ class _ExploreScreenState extends State<ExploreScreen> {
             stream: _listings,
             builder: (context, snapshot) {
               final mySkills = skillSnap.data ?? const <UserSkill>[];
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.md + 4, 0, AppSpacing.md + 4, AppSpacing.xl),
-                    children: [
-                      Text('Bildiğini ver,\nbilmediğini al.',
-                          style: theme.textTheme.headlineLarge?.copyWith(fontSize: 38)),
-                      const SizedBox(height: AppSpacing.lg),
-                      SearchField(
-                        controller: _searchController,
-                        onChanged: (v) => setState(() => _query = v),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      _FilterChips(
-                        selected: _filter,
-                        onSelected: (f) =>
-                            setState(() => _filter = _filter == f ? null : f),
-                      ),
-                      if (selectedCategory != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: InputChip(
-                            label: Text(selectedCategory.name),
-                            avatar: Icon(CategoryIcons.of(selectedCategory.icon), size: 18),
-                            onDeleted: () => setState(() => _categoryId = null),
-                            deleteButtonTooltipMessage: 'Kategori filtresini kaldır',
+              // Üst çubuk sayfayla birlikte kayar (aşağı kaydırınca gizlenir,
+              // yukarı kaydırınca geri gelir)
+              return CustomScrollView(
+                slivers: [
+                  SliverAppBar(
+                    floating: true,
+                    snap: true,
+                    toolbarHeight: 68,
+                    titleSpacing: AppSpacing.md + 4,
+                    title: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        UserAvatar(name: name, uid: session.uid, radius: 18),
+                        const SizedBox(width: AppSpacing.sm + 2),
+                        Flexible(
+                          child: Text(
+                            name,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.lg),
-                      if (!_isFiltering) ...[
-                        const SectionTitle(title: 'Kategoriler'),
-                        _CategoryArea(
-                          onTap: (c) => setState(() => _categoryId = c.id),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
-                      ..._buildListings(context, snapshot, mySkills, session.uid),
+                    ),
+                    actions: [
+                      const CreditBadge(),
+                      const NotificationBell(),
+                      SquareIconButton(
+                        icon: Icons.favorite_border,
+                        tooltip: 'Favorilerim',
+                        onPressed: () => context.push(RoutePaths.favorites),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
                     ],
                   ),
-                ),
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md + 4, 0, AppSpacing.md + 4, AppSpacing.xl),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text('Yeteneğini\nsahnede göster!',
+                                  style: theme.textTheme.headlineLarge
+                                      ?.copyWith(fontSize: 38)),
+                              const SizedBox(height: AppSpacing.lg),
+                              SearchField(
+                                controller: _searchController,
+                                onChanged: (v) => setState(() => _query = v),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              _FilterChips(
+                                selected: _filter,
+                                onSelected: (f) =>
+                                    setState(() => _filter = _filter == f ? null : f),
+                              ),
+                              if (selectedCategory != null) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: InputChip(
+                                    label: Text(selectedCategory.name),
+                                    avatar: Icon(CategoryIcons.of(selectedCategory.icon),
+                                        size: 18),
+                                    onDeleted: () => setState(() => _categoryId = null),
+                                    deleteButtonTooltipMessage: 'Kategori filtresini kaldır',
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.lg),
+                              if (!_isFiltering) ...[
+                                const SectionTitle(title: 'Kategoriler'),
+                                _CategoryArea(
+                                  onTap: (c) => setState(() => _categoryId = c.id),
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                              ],
+                              ..._buildListings(context, snapshot, mySkills, session.uid),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
           );
@@ -292,6 +323,9 @@ class _CategoryArea extends StatelessWidget {
 
   final ValueChanged<SkillCategory> onTap;
 
+  // Tüm kutular aynı yükseklikte (uzun adlar simetriyi bozmasın)
+  static const double _tileHeight = 128;
+
   @override
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
@@ -323,6 +357,7 @@ class _CategoryArea extends StatelessWidget {
             for (final c in categories)
               SizedBox(
                 width: itemWidth,
+                height: _tileHeight,
                 child: NeoBox(
                   color: AppColors.accentAt(c.order),
                   shadow: 3,
@@ -336,15 +371,19 @@ class _CategoryArea extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         c.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium
                             ?.copyWith(color: AppColors.ink, height: 1.1),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        catalog.skillsOf(c.id).map((s) => s.name).join(', '),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: AppColors.ink),
+                      Expanded(
+                        child: Text(
+                          catalog.skillsOf(c.id).map((s) => s.name).join(', '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.ink),
+                        ),
                       ),
                     ],
                   ),

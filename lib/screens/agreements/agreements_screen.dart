@@ -38,11 +38,18 @@ class _AgreementsScreenState extends State<AgreementsScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
+      body: NestedScrollView(
+        // Üst çubuk sayfayla birlikte kayar (ana sekmelerde ortak davranış)
+        floatHeaderSlivers: true,
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverAppBar(
+            floating: true,
+            snap: true,
           title: const Text('Anlaşmalar'),
           actions: const [CreditBadge(), NotificationBell(), SizedBox(width: AppSpacing.xs)],
           bottom: const TabBar(tabs: [Tab(text: 'Süren'), Tab(text: 'Biten')]),
-        ),
+          ),
+        ],
         body: StreamBuilder<List<Agreement>>(
           stream: _stream,
           builder: (context, snapshot) {
@@ -83,6 +90,7 @@ class _AgreementsScreenState extends State<AgreementsScreen> {
           },
         ),
       ),
+    ),
     );
   }
 }

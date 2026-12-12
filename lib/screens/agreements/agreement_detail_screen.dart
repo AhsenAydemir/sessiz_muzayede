@@ -266,7 +266,7 @@ class _PartyTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        leading: UserAvatar(name: name),
+        leading: UserAvatar(name: name, uid: uid),
         title: Text(isMe ? '$name (sen)' : name,
             style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(label),

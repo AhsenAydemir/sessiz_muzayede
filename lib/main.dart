@@ -7,6 +7,7 @@ import 'app.dart';
 import 'firebase_options.dart';
 import 'providers/admin_provider.dart';
 import 'providers/agreement_provider.dart';
+import 'providers/avatar_provider.dart';
 import 'providers/auth_form_provider.dart';
 import 'providers/bid_provider.dart';
 import 'providers/catalog_provider.dart';
@@ -23,6 +24,7 @@ import 'providers/user_skill_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'services/admin_service.dart';
 import 'services/agreement_service.dart';
+import 'services/avatar_service.dart';
 import 'services/auth_service.dart';
 import 'services/bid_service.dart';
 import 'services/catalog_service.dart';
@@ -57,6 +59,7 @@ Future<void> main() async {
         Provider<ReviewService>(create: (_) => ReviewService()),
         Provider<ModerationService>(create: (_) => ModerationService()),
         Provider<AdminService>(create: (_) => AdminService()),
+        Provider<AvatarService>(create: (_) => AvatarService()),
         Provider<NotificationService>(create: (_) => NotificationService()),
         // 2. Oturum ve uygulama durumu
         ChangeNotifierProvider<SessionProvider>(
@@ -107,6 +110,9 @@ Future<void> main() async {
             context.read<ModerationService>(),
             context.read<NotificationService>(),
           ),
+        ),
+        ChangeNotifierProvider<AvatarProvider>(
+          create: (context) => AvatarProvider(context.read<AvatarService>()),
         ),
         ChangeNotifierProvider<AdminProvider>(
           create: (context) => AdminProvider(context.read<AdminService>()),

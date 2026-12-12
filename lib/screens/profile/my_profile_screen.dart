@@ -7,9 +7,11 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/app_user.dart';
+import '../../providers/avatar_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/wallet_provider.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/app_snackbar.dart';
 import '../../widgets/credit_badge.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/loading_view.dart';
@@ -27,7 +29,13 @@ class MyProfileScreen extends StatelessWidget {
     final user = session.appUser;
 
     return Scaffold(
-      appBar: AppBar(
+      body: NestedScrollView(
+        // Üst çubuk sayfayla birlikte kayar (ana sekmelerde ortak davranış)
+        floatHeaderSlivers: true,
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverAppBar(
+            floating: true,
+            snap: true,
         toolbarHeight: 72,
         title: const Text('Profil'),
         actions: [
@@ -40,8 +48,9 @@ class MyProfileScreen extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
         ],
-      ),
-      body: user == null
+          ),
+        ],
+        body: user == null
           ? const LoadingView()
           : Center(
               child: ConstrainedBox(
@@ -69,6 +78,7 @@ class MyProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
+      ),
     );
   }
 }
@@ -92,7 +102,7 @@ class _ProfileHero extends StatelessWidget {
         children: [
           Row(
             children: [
-              UserAvatar(name: user.displayName, radius: 34),
+              _EditableAvatar(name: user.displayName, uid: user.id),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -370,6 +380,91 @@ class _MenuTile extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
       onTap: onTap,
+    );
+  }
+}
+
+/// Profil fotoğrafı: dokununca galeriden seç ya da kaldır.
+class _EditableAvatar extends StatelessWidget {
+  const _EditableAvatar({required this.name, required this.uid});
+
+  final String name;
+  final String uid;
+
+  Future<void> _openSheet(BuildContext context) async {
+    final avatars = context.read<AvatarProvider>();
+    final hasPhoto = avatars.photoOf(uid) != null;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Kamerayla çek'),
+              onTap: () => Navigator.of(sheetContext).pop('camera'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Galeriden seç'),
+              onTap: () => Navigator.of(sheetContext).pop('gallery'),
+            ),
+            if (hasPhoto)
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                title: const Text('Fotoğrafı kaldır'),
+                onTap: () => Navigator.of(sheetContext).pop('remove'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !context.mounted) return;
+    final error = action == 'remove'
+        ? await avatars.remove(uid)
+        : await avatars.pickAndSave(uid, fromCamera: action == 'camera');
+    if (!context.mounted) return;
+    if (error != null) {
+      showAppSnackBar(context, error, isError: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = context.watch<AvatarProvider>().isBusy;
+    return Semantics(
+      button: true,
+      label: 'Profil fotoğrafını değiştir',
+      child: GestureDetector(
+        onTap: busy ? null : () => _openSheet(context),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            UserAvatar(name: name, uid: uid, radius: 34),
+            Positioned(
+              right: -4,
+              bottom: -4,
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: AppColors.yellow,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.ink, width: 2),
+                ),
+                child: busy
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.ink),
+                      )
+                    : const Icon(Icons.photo_camera, size: 14, color: AppColors.ink),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

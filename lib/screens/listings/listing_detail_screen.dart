@@ -186,7 +186,7 @@ class _Content extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             Card(
               child: ListTile(
-                leading: UserAvatar(name: listing.ownerName),
+                leading: UserAvatar(name: listing.ownerName, uid: listing.ownerId),
                 title: Text(isMine ? 'Senin ilanın' : listing.ownerName,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text('${formatDate(listing.createdAt)} tarihinde açıldı'),

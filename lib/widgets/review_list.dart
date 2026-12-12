@@ -58,7 +58,7 @@ class ReviewList extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      UserAvatar(name: r.reviewerName, radius: 16),
+                      UserAvatar(name: r.reviewerName, uid: r.reviewerId, radius: 16),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(r.reviewerName,

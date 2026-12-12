@@ -37,33 +37,39 @@ class ListingCard extends StatelessWidget {
     final skill = catalog.skillById(listing.skillId);
     final accent = AppColors.accentAt(category?.order ?? 0);
 
+    final timeOrStatus = showStatus
+        ? ListingStatusChip(
+            status: listing.status,
+            isPastDeadline: listing.isPastDeadline,
+          )
+        : Text(
+            formatTimeLeft(listing.expiresAt),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          );
+
     return NeoBox(
       onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.md + 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // İlan sahibi solda: fotoğraf + ad, sağda kalan süre / durum
           Row(
             children: [
-              if (category != null) TagChip(label: category.name, color: accent),
-              if (skill != null) ...[
-                const SizedBox(width: 6),
-                Flexible(child: TagChip(label: skill.name)),
-              ],
-              const Spacer(),
-              if (showStatus)
-                ListingStatusChip(
-                  status: listing.status,
-                  isPastDeadline: listing.isPastDeadline,
-                )
-              else
-                Text(
-                  formatTimeLeft(listing.expiresAt),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
+              UserAvatar(name: listing.ownerName, uid: listing.ownerId, radius: 18),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  isMine ? 'Senin ilanın' : listing.ownerName,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              timeOrStatus,
             ],
           ),
           const SizedBox(height: AppSpacing.md - 4),
@@ -74,15 +80,17 @@ class ListingCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md - 4),
           Row(
             children: [
-              UserAvatar(name: listing.ownerName, radius: 14),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  isMine ? 'Senin ilanın' : listing.ownerName,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+              Flexible(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (category != null) TagChip(label: category.name, color: accent),
+                    if (skill != null) TagChip(label: skill.name),
+                  ],
                 ),
               ),
+              const SizedBox(width: AppSpacing.sm),
               CreditPill(credits: listing.maxCredits),
               if (!isMine) _FavoriteButton(listing: listing),
             ],

@@ -46,6 +46,17 @@ class ListingService {
         .map(_sortedNewestFirst);
   }
 
+  /// Bir kullanıcının herkese görünen açık ilanları (profilde "Aradıkları").
+  /// isHidden == false filtresi rules'un okuma koşulunu garanti eder.
+  Stream<List<Listing>> watchPublicListingsOf(String uid) {
+    return _listings
+        .where('ownerId', isEqualTo: uid)
+        .where('status', isEqualTo: ListingStatus.open.value)
+        .where('isHidden', isEqualTo: false)
+        .snapshots()
+        .map((snap) => _sortedNewestFirst(snap).where((l) => !l.isPastDeadline).toList());
+  }
+
   /// Belge yoksa null yayar; gizlenmiş ilanda (izin yok) hata verir.
   Stream<Listing?> watchListing(String id) {
     return _listings.doc(id).snapshots().map((snap) {

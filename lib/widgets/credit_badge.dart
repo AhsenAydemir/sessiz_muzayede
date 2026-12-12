@@ -15,7 +15,7 @@ class CreditBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final balance = context.watch<WalletProvider>().wallet?.balance;
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.md),
+      padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: Tooltip(
         message: 'Cüzdanı aç (1 kredi = 1 saat)',
         child: NeoBox(

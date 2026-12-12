@@ -53,7 +53,8 @@ class HomeShell extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.handshake_outlined),
             selectedIcon: Icon(Icons.handshake),
-            label: 'Anlaşmalar',
+            // Kısa etiket: dar ekranda tek satır kalsın
+            label: 'Anlaşma',
           ),
           NavigationDestination(
             icon: _PlusIcon(),

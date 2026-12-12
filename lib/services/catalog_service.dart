@@ -183,6 +183,92 @@ class CatalogService {
     }
   }
 
+  /// Mevcut kataloğu yeni listeye göre günceller (silmeden):
+  /// - Kategori adı (ya da eski adı, aliases) eşleşirse ad/ikon/sıra güncellenir,
+  ///   yoksa yeni kategori açılır.
+  /// - Beceri adı herhangi bir kategoride varsa yeni kategorisine taşınır,
+  ///   yoksa eklenir.
+  /// - Listede olmayan eski kategoriler pasif yapılır (eski ilanlar bozulmaz).
+  /// Dönen değer: (eklenen kategori, eklenen beceri).
+  Future<(int, int)> upgradeCatalog(String actorId) async {
+    try {
+      final catSnap = await _categories.get();
+      final skillSnap = await _skills.get();
+      String key(String s) => s.trim().toLowerCase();
+      final catsByName = {for (final d in catSnap.docs) key('${d.data()['name']}'): d.reference};
+      final skillsByName = {for (final d in skillSnap.docs) key('${d.data()['name']}'): d};
+      final usedCategoryIds = <String>{};
+      var addedCats = 0;
+      var addedSkills = 0;
+
+      for (var i = 0; i < defaultCatalog.length; i++) {
+        final item = defaultCatalog[i];
+        final batch = _db.batch();
+        DocumentReference<Map<String, dynamic>>? ref = catsByName[key(item.name)];
+        for (final alias in item.aliases) {
+          ref ??= catsByName[key(alias)];
+        }
+        if (ref == null) {
+          ref = _categories.doc();
+          batch.set(ref, {
+            'name': item.name,
+            'icon': item.icon,
+            'order': i + 1,
+            'isActive': true,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+          addedCats++;
+        } else {
+          batch.update(ref, {
+            'name': item.name,
+            'icon': item.icon,
+            'order': i + 1,
+            'isActive': true,
+          });
+        }
+        usedCategoryIds.add(ref.id);
+        for (final skillName in item.skills) {
+          final existing = skillsByName[key(skillName)];
+          if (existing == null) {
+            final skillRef = _skills.doc();
+            batch.set(skillRef, {
+              'name': skillName,
+              'categoryId': ref.id,
+              'isActive': true,
+              'createdAt': FieldValue.serverTimestamp(),
+            });
+            addedSkills++;
+          } else if (existing.data()['categoryId'] != ref.id ||
+              existing.data()['isActive'] != true) {
+            batch.update(existing.reference, {'categoryId': ref.id, 'isActive': true});
+          }
+        }
+        await batch.commit();
+      }
+
+      // Yeni listede karşılığı olmayan eski kategoriler pasif
+      final leftovers = catSnap.docs.where((d) => !usedCategoryIds.contains(d.id)).toList();
+      if (leftovers.isNotEmpty) {
+        final batch = _db.batch();
+        for (final d in leftovers) {
+          batch.update(d.reference, {'isActive': false});
+        }
+        await batch.commit();
+      }
+
+      await _adminLogs.add(_log(
+        actorId: actorId,
+        action: 'catalog_seed',
+        targetType: 'catalog',
+        targetId: '-',
+        details: 'Katalog güncellendi: $addedCats yeni kategori, $addedSkills yeni beceri',
+      ));
+      return (addedCats, addedSkills);
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
   // ---------- Kullanıcı becerileri ----------
 
   Future<void> addUserSkill({

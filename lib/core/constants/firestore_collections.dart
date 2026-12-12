@@ -23,4 +23,6 @@ class FirestoreCollections {
   static const String reports = 'reports';
   static const String adminLogs = 'admin_logs';
   static const String favorites = 'favorites';
+  // Profil fotoğrafı (küçük JPEG, base64). Storage Blaze istediği için Firestore'da.
+  static const String avatars = 'avatars';
 }
