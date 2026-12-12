@@ -57,3 +57,14 @@ PAKET
   - İlan ve anlaşma kartlarında sahibinin/karşı tarafın fotoğrafı solda,
     kartın en üstünde (sosyal kart düzeni): avatar r18 + ad + sağda süre /
     durum; altta başlık; en altta etiketler + kredi (+ favori).
+
+4. TUR (kod taraması, 2026-12-12)
+  - Arayüz metinlerinde kalan orta nokta (·) ve ok (→) kaldırıldı (Ayarlar >
+    Hakkında, Katalog listesi alt başlığı, rol değişikliği log metni).
+  - Modül 01, 02, 03, 03b'de test senaryosu yoktu → eklendi.
+  - docs/test_senaryolari.md: tüm modüllerin senaryoları tek tabloda
+    (81 senaryo, Sonuç sütunu). Son test turu bu tabloyla yapılır.
+  - Açıkta kalan "Aşama X'te açılacak" metni yok (taraması temiz).
+  - Ana StreamBuilder'larda hata/boş/yükleniyor durumları var; yalnızca
+    ikincil akışlar (ör. kendi teklifim, kendi değerlendirmem) hatada
+    varsayılan görünüme düşer.

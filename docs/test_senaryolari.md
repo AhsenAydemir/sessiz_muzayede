@@ -1,0 +1,153 @@
+# Test senaryoları
+
+Sessiz Müzayede'nin elle test senaryoları. Kaynak: her modülün `prompts/modules/<modül>/screens.txt` dosyası. Testler gerçek Android cihazda (G510) ve iki hesapla (A ve B) yapılır; admin işlemleri için admin rolündeki hesap kullanılır.
+
+Sonuç sütunu: ✅ geçti, ❌ hata (not düşülür).
+Toplam 81 senaryo.
+
+## Kurulum
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T1.1 | flutter analyze → 'No issues found!'. | |
+| T1.2 | Uygulama açılır: Splash → oturum yoksa Giriş ekranı. | |
+| T1.3 | Ayarlar'da tema Açık / Koyu / Sistem seçilince anında değişir. | |
+| T1.4 | Var olmayan bir yol → 'Sayfa bulunamadı' ekranı, 'Ana sayfaya dön'. | |
+| T1.5 | Firestore kuralları yayınlıyken giriş yapmadan veri okunamaz. | |
+
+## Kimlik ve profil
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T2.1 | Kayıt (ad, e-posta, şifre ≥ 6) → Keşfet açılır; cüzdanda 3 kredi, hareketlerde 'Hoş geldin kredisi +3'. | |
+| T2.2 | Aynı e-postayla ikinci kayıt → 'Bu e-posta ile zaten bir hesap var.' | |
+| T2.3 | Yanlış şifreyle giriş → Türkçe hata mesajı, uygulama çökmez. | |
+| T2.4 | 'Şifremi unuttum' → e-posta gönderildi mesajı. | |
+| T2.5 | Profili düzenle (ad, şehir, hakkında) → profil ve herkese açık profilde güncel. | |
+| T2.6 | Çıkış yap → onay diyaloğu → Giriş ekranı; geri tuşu uygulamaya döndürmez. | |
+| T2.7 | Askıya alınmış kullanıcı giriş yapınca askı ekranını görür. | |
+
+## Katalog ve hizmetler
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T3.1 | Admin, katalog boşken 'Örnek kataloğu yükle' → kategoriler Keşfet'te. | |
+| T3.2 | Admin yeni kategori ekler, pasif yapar → Keşfet'ten kalkar, silinmez. | |
+| T3.3 | Aynı adla ikinci kategori → 'Bu isimde bir kategori zaten var.' | |
+| T3.4 | Kullanıcı Becerilerim'e beceri + seviye ekler, seviyeyi değiştirir, siler (onaylı). | |
+| T3.5 | Hizmetlerim: hizmet ekle (başlık, açıklama, kredi), düzenle, pasif yap, sil (onaylı). | |
+| T3.6 | Başka kullanıcının profilinde beceriler ve aktif hizmetler görünür; kendi profilinde 'Krediyle talep et' görünmez. | |
+| T3.7 | Admin olmayan kullanıcı /admin yoluna gidemez (yönlendirilir). | |
+
+## Tasarım
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T3b.1 | Tüm ekranlarda lila zemin, 2 px çerçeveli kutular, bulanıksız gölge, Space Grotesk yazı tipi. | |
+| T3b.2 | Koyu temada yazılar okunur (çerçeveli renkli kutularda yazı koyu). | |
+| T3b.3 | Seçili filtre çipinin yazısı okunur (koyu zeminde açık yazı). | |
+| T3b.4 | Geniş ekranda (tablet/yatay) içerik 720 px'te ortalanır. | |
+
+## İlanlar
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T4.1 | Yeni ilan: geçerli form → 'İlan yayınlandı.', detay açılır, Keşfet'te en üstte görünür. | |
+| T4.2 | Doğrulama: 4 karakterlik başlık → 'En az 5 karakter'; kategori seçmeden → 'Kategori seç'. | |
+| T4.3 | Arama: 'python' ve 'PYTHON' aynı sonucu verir; 'ıstanbul' ↔ 'Istanbul'. | |
+| T4.4 | Filtre: '3 krediye kadar' seçilince 5 kredilik ilan kaybolur; tekrar basınca geri gelir. Seçili çip yazısı okunur (beyaz). | |
+| T4.5 | Kategori kartı → sadece o kategori; InputChip x ile kalkar. | |
+| T4.6 | Favori: kalbe bas → Favorilerim'de görünür; tekrar bas → kalkar. | |
+| T4.7 | Düzenle: başlığı değiştir → detayda yeni başlık. | |
+| T4.8 | İptal → Keşfet'ten kalkar, İlanlarım > Geçmiş'te 'İptal edildi'; 'İlanı sil' görünür, silince listeden gider. | |
+| T4.9 | Başka kullanıcı: kendi olmayan ilanda düzenle/sil yok; 'Teklif ver' var. | |
+| T4.10 | Moderatör gizler → normal kullanıcının Keşfet'inden kalkar, detay linki 'Bu ilan artık yayında değil'; sahibi hâlâ görür; admin_logs'ta hide_listing kaydı. | |
+| T4.11 | Rules: Console Rules Playground'da başka uid ile listings update → reddedilir. | |
+
+## Teklifler
+*iki hesap gerekir: A ilan sahibi, B teklif veren*
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T5.1 | B, A'nın ilanına 2 kredi teklif verir → B detayda 'Teklifin' kartını, A 'Gelen teklifler'de teklifi görür. | |
+| T5.2 | Üçüncü kullanıcı C aynı ilana teklif verir; B, C'nin teklifini hiçbir ekranda göremez (kapalı teklif). | |
+| T5.3 | B tavandan yüksek teklif veremez (stepper izin vermez). | |
+| T5.4 | A karşı teklif: aynı tutarı yazarsa 'Karşı teklif, gelen tekliften farklı olmalı.'; farklı tutar → B'de turuncu kutu. | |
+| T5.5 | B karşı teklifi kabul eder → teklif yeni tutarla 'Bekliyor'. | |
+| T5.6 | B geri çeker → detayda tekrar 'Teklif ver'; yeniden verebilir. | |
+| T5.7 | A reddeder → B'de 'Reddedildi', yeniden teklif butonu yok. | |
+| T5.8 | B, A'nın profilindeki hizmeti talep eder → A 'Bana gelen'de görür. | |
+| T5.9 | Bakiyesi 0 olan kullanıcı talep edemez. | |
+| T5.10 | A kendi ilanında 'Teklif ver' görmez; kendi hizmetinde talep butonu yok. | |
+
+## Anlaşma ve görüşme
+*A ilan sahibi, B teklif veren*
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T6.1 | A, B'nin teklifini kabul eder → A'nın cüzdanında kullanılabilir kredi düşer, bloke artar; ilan Keşfet'ten kalkar ('Anlaşmada'). | |
+| T6.2 | Aynı ilana C'nin teklifi varsa otomatik 'Reddedildi' olur. | |
+| T6.3 | A'nın kredisi yetmezse 'Kredin yetmiyor...' ve kabul olmaz. | |
+| T6.4 | Görüşmeyi planla: 'meet.google.com' (https yok) → hata; doğru bağlantı → kart; 'Bağlantıyı aç' Meet/tarayıcıyı açar. | |
+| T6.5 | A 'Hazırım' → B'de A 'Hazır'; B 'Hazırım' → ikisinde de sayaç. | |
+| T6.6 | 'Görüşmeyi erken bitir' → 'Görüşme bitti'. | |
+| T6.7 | Yeni anlaşmada iptal (sebep yaz) → kredi iade, ilan tekrar açık. | |
+| T6.8 | Görüşme başladıktan sonra iptal butonu görünmez. | |
+| T6.9 | Doğrudan talepte hizmet veren 'Kabul et' → talep edenin kredisi bloke olur. | |
+
+## Mesajlaşma ve bildirimler
+*A ve B hesapları*
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T7.1 | B, A'nın profilinde 'Mesaj' → sohbet açılır; 'Merhaba' gönder. | |
+| T7.2 | A'da Mesajlar sekmesinde rozet 1; sohbet kalın; açınca rozet kalkar. | |
+| T7.3 | A cevap yazar → B'de canlı görünür (sayfa yenilemeden). | |
+| T7.4 | B, A'nın ilanına teklif verir → A'da zilde rozet; bildirime dokununca 'Gelen teklifler' açılır, rozet azalır. | |
+| T7.5 | A karşı teklif / ret / kabul → B'de ilgili bildirim. | |
+| T7.6 | 'Tümünü okundu yap' → rozet 0. Bildirimi sola kaydır → silinir. | |
+| T7.7 | Anlaşma detayında 'mesajlaş' → aynı sohbet açılır (yeni sohbet değil). | |
+
+## Cüzdan
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T8.1 | Yeni kullanıcı: tek satır 'Hoş geldin kredisi +3'. | |
+| T8.2 | Teklif kabulünden sonra ödeyende 'Bloke edildi −X'. | |
+| T8.3 | İptal sonrası 'İade edildi +X', harcanabilir kredi geri gelir. | |
+| T8.4 | Kredi rozetine ve profil kartına dokununca cüzdan açılır. | |
+
+## Onay, aktarım ve değerlendirme
+*A ödeyen, B hizmet veren; görüşmesi bitmiş anlaşma*
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T9.1 | B onaylar → A'da 'B: onayladı'; A'ya bildirim. | |
+| T9.2 | A onaylar → 'Anlaşma tamamlandı'; A'nın blokesi −X, B'nin harcanabilir kredisi +X; iki cüzdanda da aktarım satırı. | |
+| T9.3 | İlan 'Tamamlandı' olur (İlanlarım > Geçmiş). | |
+| T9.4 | A değerlendirir (4 yıldız) → B'nin profilinde görünür, B'ye bildirim. | |
+| T9.5 | Aynı anlaşmada ikinci değerlendirme butonu görünmez. | |
+
+## Uyuşmazlık, şikâyet ve yönetim
+*A ödeyen, B hizmet veren, Ahsen admin*
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T10.1 | Görüşmesi bitmiş anlaşmada B 'Sorun var' → anlaşma 'Uyuşmazlık', A'ya bildirim; cüzdanda kredi hâlâ bloke. | |
+| T10.2 | Moderatör/admin panelinde uyuşmazlık görünür; 'İncelemeye al' → durum 'İnceleniyor'; İşlem kayıtlarında görünür. | |
+| T10.3 | Admin 'iade et' → A'nın kredisi geri gelir, anlaşma iptal; iki tarafa bildirim. (Ayrı denemede 'aktar' → B'ye geçer.) | |
+| T10.4 | B, A'nın ilanını şikâyet eder → Şikâyetler sekmesinde; 'İncele' ilanı açar; 'Çözüldü' → listeden kalkar, kayıt düşer. | |
+| T10.5 | Admin Deneme'yi askıya alır → Deneme giriş yapınca askı ekranı; askı kaldırılınca normal. | |
+| T10.6 | Admin bir kullanıcıyı moderatör yapar → o kullanıcıda profilde 'Moderatör paneli' görünür, kredi karar butonları görünmez. | |
+| T10.7 | İstatistikler sayıları mantıklı (ör. toplam anlaşma = süren + tamamlanan + iptal + uyuşmazlık). | |
+
+## Test ve cila
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T11.1 | Alt menüde 'Anlaşma' tek satır, ikon hizalı. | |
+| T11.2 | Admin 'Kataloğu güncelle' → Keşfet'te Matematik, Fizik... görünür; eski 'Eğitim & Ders' görünmez; eski ilanlar açılır. | |
+| T11.3 | Profil fotoğrafı seç → profil, ilan kartı, teklif, sohbet listesinde fotoğraf görünür; kaldır → baş harfler. | |
+| T11.4 | Başkasının profilinde açık ilanları 'Aradıkları' altında. | |
+| T11.5 | 'Son 2 gün' sadece 48 saatten az kalan açık ilanları gösterir. | |
+

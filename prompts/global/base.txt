@@ -108,7 +108,7 @@ dependencies (pubspec.lock):
   image_picker: 1.2.4
   flutter_localizations: sdk: flutter
 
-Yazılma tarihi: 2026-12-12 19:42
+Yazılma tarihi: 2026-12-12 20:23
 # <<< SURUMLER_BITIS
 
 Yapay zekâ bu projeyi yeniden üretirken yukarıdaki sürümleri kullanmalıdır.

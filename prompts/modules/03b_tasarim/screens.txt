@@ -31,3 +31,10 @@ PublicProfileScreen: _Header = NeoBox(blue, gölge 5, padding üst 32): avatar
 AuthScaffold: sola yaslı AppLogo(56, lime, çerçeve 2.5, gölge), lg, başlık
   headlineLarge, sm, alt başlık bodyLarge muted, lg, NeoBox(gölge 5,
   padding 20, form).
+
+TEST SENARYOLARI
+  T3b.1 Tüm ekranlarda lila zemin, 2 px çerçeveli kutular, bulanıksız gölge,
+        Space Grotesk yazı tipi.
+  T3b.2 Koyu temada yazılar okunur (çerçeveli renkli kutularda yazı koyu).
+  T3b.3 Seçili filtre çipinin yazısı okunur (koyu zeminde açık yazı).
+  T3b.4 Geniş ekranda (tablet/yatay) içerik 720 px'te ortalanır.

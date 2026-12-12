@@ -115,4 +115,16 @@ ORTAK WIDGET'LAR
     onay 'Şifre sıfırlama' / '$email adresine şifre sıfırlama bağlantısı
     gönderilsin mi?' / 'Gönder' → SnackBar 'Bağlantı gönderildi.'), 'Çıkış yap'
     (confirmSignOut); lg; _SectionTitle('Hakkında'), Card > ListTile(info_outline,
-    'Sessiz Müzayede', 'Sürüm 0.2.0 · Yetenek takası uygulaması').
+    'Sessiz Müzayede', 'Sürüm {appVersion}, yetenek takası uygulaması').
+
+TEST SENARYOLARI
+  T2.1 Kayıt (ad, e-posta, şifre ≥ 6) → Keşfet açılır; cüzdanda 3 kredi,
+       hareketlerde 'Hoş geldin kredisi +3'.
+  T2.2 Aynı e-postayla ikinci kayıt → 'Bu e-posta ile zaten bir hesap var.'
+  T2.3 Yanlış şifreyle giriş → Türkçe hata mesajı, uygulama çökmez.
+  T2.4 'Şifremi unuttum' → e-posta gönderildi mesajı.
+  T2.5 Profili düzenle (ad, şehir, hakkında) → profil ve herkese açık
+       profilde güncel.
+  T2.6 Çıkış yap → onay diyaloğu → Giriş ekranı; geri tuşu uygulamaya
+       döndürmez.
+  T2.7 Askıya alınmış kullanıcı giriş yapınca askı ekranını görür.

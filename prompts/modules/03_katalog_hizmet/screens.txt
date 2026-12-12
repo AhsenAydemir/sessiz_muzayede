@@ -93,3 +93,15 @@ WIDGET'LAR
    (heroTag add_skill) → _SkillDialog ('Yeni beceri' / 'Beceriyi düzenle',
    'Ad', 'Kategori', 'Aktif'; aynı isim → 'Bu kategoride aynı isimde beceri
    var.').
+
+TEST SENARYOLARI
+  T3.1 Admin, katalog boşken 'Örnek kataloğu yükle' → kategoriler Keşfet'te.
+  T3.2 Admin yeni kategori ekler, pasif yapar → Keşfet'ten kalkar, silinmez.
+  T3.3 Aynı adla ikinci kategori → 'Bu isimde bir kategori zaten var.'
+  T3.4 Kullanıcı Becerilerim'e beceri + seviye ekler, seviyeyi değiştirir,
+       siler (onaylı).
+  T3.5 Hizmetlerim: hizmet ekle (başlık, açıklama, kredi), düzenle, pasif
+       yap, sil (onaylı).
+  T3.6 Başka kullanıcının profilinde beceriler ve aktif hizmetler görünür;
+       kendi profilinde 'Krediyle talep et' görünmez.
+  T3.7 Admin olmayan kullanıcı /admin yoluna gidemez (yönlendirilir).

@@ -232,3 +232,9 @@
   Kullanıcı: profil üst çubuğu sabit, Keşfet kayıyor; tutarlı olsun. Karar:
   ana sekmelerde kayan çubuk, iç sayfalarda sabit. Sohbet başlığına avatar;
   ilan/anlaşma kartlarında kişinin fotoğrafı solda üstte.
+
+[2026-12-12 20:30] AŞAMA 11 (4. tur, kod taraması) | modules/{01,02,03,03b}/screens.txt, modules/11_test_cila/base.txt, docs/test_senaryolari.md
+  Kullanıcı isteği: tekrar tekrar düzeltme olmasın, Aşama 11 eksiksiz
+  bitsin. Kod taraması: UI metinlerinde orta nokta/ok temizlendi; ilk
+  modüllere eksik test senaryoları eklendi; tüm senaryolar
+  docs/test_senaryolari.md'de toplandı (81). Son test turu bu tabloyla.
