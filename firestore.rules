@@ -4,6 +4,7 @@ rules_version = '2';
 // Aşama 3: + categories, skills, user_skills, services, admin_logs.
 // Aşama 4: + listings, favorites.
 // Aşama 5: + bids, counter_offers.
+// Aşama 6: + agreements, cüzdan bloke/iade, bloke/iade hareketleri.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -111,8 +112,35 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && getAfter(docPath('credit_transactions', userId + '_welcome')).data.toUid == userId;
 
-      // Bloke / iade / aktarım Aşama 6 ve 9'da açılır
-      allow update, delete: if false;
+      // Bloke (kabul) ve iade (iptal): cüzdan sadece aynı işlemde yazılan
+      // kredi hareketiyle birlikte ve tam o tutar kadar değişir.
+      allow update: if signedIn()
+        && onlyChanged(['balance', 'blocked', 'lastTxId', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.balance >= 0
+        && request.resource.data.blocked >= 0
+        && !exists(docPath('credit_transactions', request.resource.data.lastTxId))
+        && walletMoveOk(userId,
+             getAfter(docPath('credit_transactions', request.resource.data.lastTxId)).data);
+      // Aktarım (Aşama 9) ve admin kararları (Aşama 10) sonra eklenir
+      allow delete: if false;
+    }
+
+    // Bloke: balance -X, blocked +X. İade: blocked -X, balance +X.
+    // Hareket anlaşmaya bağlı olmalı ve işlemi yapan anlaşmanın tarafı olmalı.
+    function walletMoveOk(userId, t) {
+      let a = getAfter(docPath('agreements', t.agreementId)).data;
+      let d = request.resource.data;
+      let r = resource.data;
+      return uid() in a.participants
+        && a.requesterId == userId
+        && t.amount == a.credits
+        && ((t.type == 'block' && a.status == 'active'
+              && d.balance == r.balance - t.amount
+              && d.blocked == r.blocked + t.amount)
+          || (t.type == 'refund' && a.status == 'cancelled'
+              && d.balance == r.balance + t.amount
+              && d.blocked == r.blocked - t.amount));
     }
 
     // ---------- credit_transactions ----------
@@ -134,9 +162,30 @@ service cloud.firestore {
         && existsAfter(docPath('users', uid()));
     }
 
+    // Bloke ({agreementId}_block) ve iade ({agreementId}_refund) hareketleri
+    function isAgreementTx(txId) {
+      let t = request.resource.data;
+      let a = getAfter(docPath('agreements', t.agreementId)).data;
+      return hasExactly(t, ['type', 'amount', 'fromUid', 'toUid', 'agreementId',
+                            'participants', 'description', 'createdBy', 'createdAt'])
+        && uid() in a.participants
+        && t.createdBy == uid()
+        && t.createdAt == request.time
+        && t.description is string
+        && t.amount == a.credits
+        && t.participants == a.participants
+        && getAfter(docPath('wallets', a.requesterId)).data.lastTxId == txId
+        && ((t.type == 'block' && txId == t.agreementId + '_block'
+              && a.status == 'active'
+              && t.fromUid == a.requesterId && t.toUid == null)
+          || (t.type == 'refund' && txId == t.agreementId + '_refund'
+              && a.status == 'cancelled'
+              && t.fromUid == null && t.toUid == a.requesterId));
+    }
+
     match /credit_transactions/{txId} {
       allow read: if signedIn() && (uid() in resource.data.participants || isAdmin());
-      allow create: if signedIn() && isWelcomeTx(txId);
+      allow create: if signedIn() && (isWelcomeTx(txId) || isAgreementTx(txId));
       // Kredi hareketleri ASLA değiştirilemez ve silinemez
       allow update, delete: if false;
     }
@@ -290,6 +339,25 @@ service cloud.firestore {
         || (isStaff()
           && request.resource.data.isHidden is bool
           && onlyChanged(['isHidden', 'updatedAt']))
+        // 5) Sahibi teklifi kabul edince ilan "anlaşmada" olur
+        || (signedIn()
+          && resource.data.ownerId == uid()
+          && resource.data.status == 'open'
+          && request.resource.data.status == 'in_agreement'
+          && onlyChanged(['status', 'agreementId', 'updatedAt'])
+          && getAfter(docPath('agreements', request.resource.data.agreementId)).data.listingId
+               == listingId
+          && getAfter(docPath('agreements', request.resource.data.agreementId)).data.status
+               == 'active')
+        // 6) Anlaşma iptal edilince ilan tekrar açılır (iki taraf da yapabilir)
+        || (signedIn()
+          && resource.data.status == 'in_agreement'
+          && request.resource.data.status == 'open'
+          && request.resource.data.agreementId == null
+          && onlyChanged(['status', 'agreementId', 'updatedAt'])
+          && uid() in getAfter(docPath('agreements', resource.data.agreementId)).data.participants
+          && getAfter(docPath('agreements', resource.data.agreementId)).data.status
+               == 'cancelled')
       );
       // CRUD: sahibi sadece iptal/süresi dolmuş ve anlaşmasız ilanı siler
       allow delete: if signedIn()
@@ -394,11 +462,18 @@ service cloud.firestore {
         && onlyChanged(['status', 'credits', 'message', 'counterCredits',
                         'counterMessage', 'updatedAt'])
         && (
-          // 1) Alan taraf reddeder
+          // 1) Alan taraf reddeder (karşı teklif bekliyorken de; ör. başka
+          //    teklif kabul edilince ilanın diğer teklifleri)
           (isReceiver(resource.data)
-            && resource.data.status == 'pending'
+            && resource.data.status in ['pending', 'countered']
             && request.resource.data.status == 'rejected'
             && onlyChanged(['status', 'updatedAt']))
+          // 1b) Alan taraf kabul eder: aynı işlemde anlaşma oluşmalı
+          || (isReceiver(resource.data)
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'accepted'
+            && onlyChanged(['status', 'updatedAt'])
+            && getAfter(docPath('agreements', bidId)).data.status == 'active')
           // 2) Alan taraf karşı teklif verir (tutar farklı olmalı)
           || (isReceiver(resource.data)
             && resource.data.status == 'pending'
@@ -453,6 +528,131 @@ service cloud.firestore {
              == request.resource.data.toUid
         && isReceiver(get(docPath('bids', request.resource.data.bidId)).data);
       allow update, delete: if false;
+    }
+
+    // ---------- agreements: id = bidId ----------
+    function agreementFields() {
+      return ['type', 'bidId', 'listingId', 'serviceId', 'title', 'requesterId',
+              'providerId', 'requesterName', 'providerName', 'participants', 'credits',
+              'status', 'requesterApproved', 'providerApproved', 'cancelledBy',
+              'cancelReason', 'meetingType', 'meetingLink', 'meetingPlace', 'meetingAt',
+              'requesterReady', 'providerReady', 'sessionStartedAt', 'deliveredAt',
+              'completedAt', 'createdAt', 'updatedAt'];
+    }
+
+    function isParty(a) {
+      return signedIn() && uid() in a.participants;
+    }
+
+    // Kendi "hazır" alanım
+    function myReadyField(a) {
+      return a.requesterId == uid() ? 'requesterReady' : 'providerReady';
+    }
+
+    function otherReady(a) {
+      return a.requesterId == uid() ? a.providerReady : a.requesterReady;
+    }
+
+    function validMeeting(d) {
+      return (d.meetingType == 'online'
+                && d.meetingLink is string && d.meetingLink.matches('https://.+')
+                && d.meetingLink.size() <= 300 && d.meetingPlace == null)
+        || (d.meetingType == 'in_person'
+                && d.meetingPlace is string && d.meetingPlace.size() >= 3
+                && d.meetingPlace.size() <= 120 && d.meetingLink == null);
+    }
+
+    match /agreements/{agreementId} {
+      allow read: if signedIn()
+        && (uid() in resource.data.participants || isStaff());
+
+      // Teklif kabulü (T2): alan taraf, teklifin bilgileriyle birebir,
+      // aynı işlemde bloke hareketi yazılmalı
+      allow create: if isActiveUser()
+        && hasExactly(request.resource.data, agreementFields())
+        && bidMatches(agreementId, request.resource.data)
+        && request.resource.data.status == 'active'
+        && request.resource.data.participants
+             == [request.resource.data.requesterId, request.resource.data.providerId]
+        && request.resource.data.requesterApproved == false
+        && request.resource.data.providerApproved == false
+        && request.resource.data.requesterReady == false
+        && request.resource.data.providerReady == false
+        && request.resource.data.cancelledBy == null
+        && request.resource.data.cancelReason == null
+        && request.resource.data.meetingType == null
+        && request.resource.data.meetingLink == null
+        && request.resource.data.meetingPlace == null
+        && request.resource.data.meetingAt == null
+        && request.resource.data.sessionStartedAt == null
+        && request.resource.data.deliveredAt == null
+        && request.resource.data.completedAt == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && existsAfter(docPath('credit_transactions', agreementId + '_block'));
+
+      allow update: if isParty(resource.data)
+        && request.resource.data.updatedAt == request.time
+        && (
+          // 1) Görüşme bilgisi (sadece active); iki tarafın "hazır"ı sıfırlanır
+          (resource.data.status == 'active'
+            && onlyChanged(['meetingType', 'meetingLink', 'meetingPlace', 'meetingAt',
+                            'requesterReady', 'providerReady', 'updatedAt'])
+            && validMeeting(request.resource.data)
+            && (request.resource.data.meetingAt == null
+                || request.resource.data.meetingAt is timestamp)
+            && request.resource.data.requesterReady == false
+            && request.resource.data.providerReady == false)
+          // 2) Kendi "hazır" durumumu değiştiririm (görüşme planlıysa)
+          || (resource.data.status == 'active'
+            && resource.data.meetingType != null
+            && onlyChanged([myReadyField(resource.data), 'updatedAt'])
+            && request.resource.data[myReadyField(resource.data)] is bool
+            && !(request.resource.data[myReadyField(resource.data)] == true
+                 && otherReady(resource.data) == true))
+          // 3) Karşı taraf hazırken "hazırım" → görüşme başlar
+          || (resource.data.status == 'active'
+            && resource.data.meetingType != null
+            && otherReady(resource.data) == true
+            && request.resource.data[myReadyField(resource.data)] == true
+            && request.resource.data.status == 'in_session'
+            && request.resource.data.sessionStartedAt == request.time
+            && onlyChanged([myReadyField(resource.data), 'status',
+                            'sessionStartedAt', 'updatedAt']))
+          // 4) Görüşme biter (süre dolunca ya da erken bitir)
+          || (resource.data.status == 'in_session'
+            && request.resource.data.status == 'delivered'
+            && request.resource.data.deliveredAt == request.time
+            && onlyChanged(['status', 'deliveredAt', 'updatedAt']))
+          // 5) Görüşme başlamadan iptal (T3): aynı işlemde iade hareketi
+          || (resource.data.status == 'active'
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.cancelledBy == uid()
+            && request.resource.data.cancelReason is string
+            && request.resource.data.cancelReason.size() >= 3
+            && request.resource.data.cancelReason.size() <= 300
+            && onlyChanged(['status', 'cancelledBy', 'cancelReason', 'updatedAt'])
+            && existsAfter(docPath('credit_transactions', agreementId + '_refund')))
+        );
+      // Anlaşma kaydı silinmez
+      allow delete: if false;
+    }
+
+    // Anlaşma, kabul edilen teklifin bilgileriyle aynı olmalı
+    function bidMatches(bidId, d) {
+      let b = get(docPath('bids', bidId)).data;
+      return b.status == 'pending'
+        && isReceiver(b)
+        && d.bidId == bidId
+        && d.type == b.type
+        && d.listingId == b.listingId
+        && d.serviceId == b.serviceId
+        && d.title == b.title
+        && d.requesterId == b.requesterId
+        && d.providerId == b.providerId
+        && d.requesterName == b.requesterName
+        && d.providerName == b.providerName
+        && d.credits == b.credits;
     }
 
     // ---------- admin_logs: denetim kaydı ----------
