@@ -77,6 +77,17 @@ FR-7.2 U uygulama içi bildirimleri canlı alır (zil rozeti), okundu
 FR-8.1 Tamamlanan anlaşmada taraflar birbirini 1–5 yıldız + yorumla bir kez
        değerlendirir; ortalama profilde görünür.
 
+## 8b. PROFİL FOTOĞRAFI VE KATALOG (Aşama 11) ✅
+FR-8b.1 U galeriden profil fotoğrafı ekler, değiştirir, kaldırır; fotoğraf
+        tüm avatarlarda görünür.
+FR-8b.2 Katalog Udemy benzeri geniş: 22 kategori. Akademik dersler Udemy'nin
+        "Öğretim ve Akademik"i gibi tek kategoride, her ders ayrı beceri
+        (Matematik, Fizik, Kimya, Biyoloji, Türkçe, Edebiyat, Tarih...);
+        Yabancı Dil, Sınav Hazırlık, yazılım, tasarım, sanat, iş, yaşam ayrı.
+        A "Kataloğu güncelle" ile mevcut kataloğu silmeden genişletir.
+FR-8b.3 Herkese açık profil "Verebildikleri" ve "Aradıkları" (açık ilanlar)
+        bölümleriyle takas mantığını gösterir.
+
 ## 9. GÜVENLİK VE YÖNETİM (Aşama 10) ✅
 FR-9.1 U anlaşmada uyuşmazlık açar; kredi bloke kalır.
 FR-9.2 M uyuşmazlığı inceler, not düşer; A iade ya da aktarım kararı verir.

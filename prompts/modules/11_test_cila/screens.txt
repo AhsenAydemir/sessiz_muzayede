@@ -1,0 +1,25 @@
+################################################################################
+# AŞAMA 11 — TEST VE CİLA | screens.txt
+################################################################################
+
+Keşfet: kayan üst çubuk; sol: kullanıcının avatarı + adı; sağ: kredi
+  rozeti, zil, favoriler. Slogan 'Yeteneğini\nsahnede göster!'. Filtreler:
+  Sana uygun, Yeni, 3 krediye kadar, Son 2 gün. Kategoriler: hepsi, eşit
+  yükseklikte kutular.
+Alt menü: Keşfet, Anlaşma, [+] İlan ver, Mesajlar, Profil.
+Profil: pembe kutuda avatar + sarı kamera rozeti → alt sayfa 'Kamerayla
+  çek', 'Galeriden seç', (fotoğraf varsa) 'Fotoğrafı kaldır'.
+Herkese açık profil: 'Verebildikleri' (beceriler), 'Sunduğu hizmetler',
+  'Aradıkları' (açık ilan kartları; boş: 'Açık ilanı yok'),
+  'Değerlendirmeler'.
+Admin > Katalog yönetimi: AppBar'da senkron ikonu 'Kataloğu güncelle' →
+  onay → 'Katalog güncellendi: X yeni kategori, Y yeni beceri.'
+
+TEST SENARYOLARI
+  T11.1 Alt menüde 'Anlaşma' tek satır, ikon hizalı.
+  T11.2 Admin 'Kataloğu güncelle' → Keşfet'te Matematik, Fizik... görünür;
+        eski 'Eğitim & Ders' görünmez; eski ilanlar açılır.
+  T11.3 Profil fotoğrafı seç → profil, ilan kartı, teklif, sohbet
+        listesinde fotoğraf görünür; kaldır → baş harfler.
+  T11.4 Başkasının profilinde açık ilanları 'Aradıkları' altında.
+  T11.5 'Son 2 gün' sadece 48 saatten az kalan açık ilanları gösterir.

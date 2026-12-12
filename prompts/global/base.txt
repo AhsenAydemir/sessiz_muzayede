@@ -76,6 +76,7 @@ Paketler ELLE pubspec.yaml'a yazılmaz; proje kökünde şu komutlarla eklenir:
   flutter pub add firebase_core firebase_auth cloud_firestore provider go_router intl
   flutter pub add google_fonts          (Tasarım adımı, Space Grotesk)
   flutter pub add url_launcher          (Aşama 6, görüşme bağlantısını açmak)
+  flutter pub add image_picker          (Aşama 11, profil fotoğrafı seçmek)
 
 (Sıra önemli: flutter_localizations önce eklenir ki intl onunla uyumlu
 sürümde çözülsün.)
@@ -104,9 +105,10 @@ dependencies (pubspec.lock):
   intl: 0.20.3
   google_fonts: 9.0.0
   url_launcher: 6.3.3
+  image_picker: 1.2.4
   flutter_localizations: sdk: flutter
 
-Yazılma tarihi: 2026-12-12 18:08
+Yazılma tarihi: 2026-12-12 19:42
 # <<< SURUMLER_BITIS
 
 Yapay zekâ bu projeyi yeniden üretirken yukarıdaki sürümleri kullanmalıdır.

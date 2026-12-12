@@ -1,0 +1,21 @@
+################################################################################
+# AŞAMA 11 — TEST VE CİLA | logic.txt
+################################################################################
+
+AvatarService: fetch(uid) → Uint8List? (base64Decode; hata → null),
+  save(uid, bytes) → set {data: base64Encode, updatedAt}, remove(uid).
+AvatarProvider: önbellek Map<uid, Uint8List?>; photoOf(uid) önbellekte
+  yoksa yüklemeyi başlatır, null döner, yüklenince notifyListeners;
+  pickAndSave(uid): ImagePicker.pickImage(gallery, 256x256, kalite 70) →
+  150 KB üstü ise hata metni → kaydet + önbellek; remove(uid).
+UserAvatar(name, uid?, radius): uid varsa AvatarProvider'dan fotoğraf
+  (DecorationImage, BoxFit.cover), yoksa baş harfler.
+CatalogService.upgradeCatalog(actorId) → (yeni kategori, yeni beceri):
+  tüm kategori ve becerileri oku; defaultCatalog sırasıyla her kategori için
+  ad ya da aliases eşleşmesi → update (ad, ikon, order, aktif) / yoksa
+  create; beceri adı varsa categoryId taşı + aktif, yoksa create
+  (kategori başına batch); eşleşmeyen eski kategoriler isActive false;
+  admin_logs catalog_seed.
+ExploreScreen._CategoryArea: StatefulWidget, ilk 8, 'Tüm kategoriler (n)'.
+ListingService.watchPublicListingsOf(uid): 3 eşitlik filtresi, süresi
+  geçenler istemcide ayıklanır.

@@ -1,0 +1,15 @@
+################################################################################
+# AŞAMA 11 — TEST VE CİLA | rule.txt
+################################################################################
+
+R1  Alt menü etiketleri tek satıra sığar (kısa kelime).
+R2  Slogan ve başlıklar tümü büyük harf yazılmaz (ui_ux.txt).
+R3  Profil fotoğrafı: sadece sahibi yazar/siler; base64 ≤ 210000 karakter;
+    256 px'e küçültülür. Fotoğraf yoksa baş harfli avatar.
+R4  Katalog güncellemesi hiçbir kaydı silmez: ad/takma ad eşleşen kategori
+    güncellenir, eşleşen beceri yeni kategorisine taşınır, listede olmayan
+    eski kategori pasif olur (eski ilanlar bozulmaz).
+R5  Kategori ikon anahtarları category_icons.dart ile firestore.rules
+    validCategory listesinde aynı olmalı.
+R6  Profilde 'Aradıkları' sorgusu ownerId + status open + isHidden false
+    eşitlikleriyle yapılır (rules okuma koşulunu garanti eder).

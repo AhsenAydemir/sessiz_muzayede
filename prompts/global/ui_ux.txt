@@ -86,17 +86,31 @@ harf avatarlarıyla gösterilir.
   Dialog / alt sayfa: beyaz, 2 px çerçeve, radius 20.
 
 ## 6. EKRAN DESENLERİ
-  Keşfet: AppBar başlığı 'Selam {ad}' (titleMedium w500) + CreditBadge +
-    ayarlar; gövdede 'Bildiğini ver,\nbilmediğini al.' (headlineLarge 38),
-    SearchField, yatay FilterChip'ler, 'Kategoriler' ve renkli kategori
-    ızgarası (NeoBox, kategori order → accentAt, ikon 26 + ad + beceriler).
+  Keşfet: CustomScrollView + SliverAppBar (floating, snap: aşağı kaydırınca
+    gizlenir, yukarıda geri gelir); başlık kullanıcının avatarı (r18,
+    fotoğraf varsa fotoğraf) + adı (titleMedium w700); sağda CreditBadge
+    (sağ boşluk 4), zil, favoriler. Gövdede slogan 'Yeteneğini\nsahnede
+    göster!' (headlineLarge 38; tümü büyük harf DEĞİL), SearchField, yatay
+    FilterChip'ler (Sana uygun, Yeni, 3 krediye kadar, Son 2 gün),
+    'Kategoriler' ve TÜM kategoriler renkli ızgarada (NeoBox, order →
+    accentAt, sabit yükseklik 128: ikon 26 + ad en çok 2 satır + beceriler
+    en çok 2 satır).
+  Alt menü etiketleri tek satır: Keşfet, Anlaşma, İlan ver, Mesajlar, Profil.
+  Kaydırma: dört ana sekmede üst çubuk sayfayla kayar (floating + snap);
+    geri butonlu iç sayfalarda sabit.
+  Kartlar (ilan, anlaşma, teklif): kişinin avatarı solda üst satırda
+    (r18) + ad; sağda süre/durum; sonra başlık; en altta etiketler + kredi.
+  Avatar: profil fotoğrafı varsa çerçeveli daire içinde fotoğraf, yoksa baş
+    harfler; kendi profilinde sağ altta sarı kamera rozeti (dokun → galeri /
+    kaldır).
   Profil: pembe NeoBox üst alan (avatar r34, ad, e-posta, çerçeveli beyaz
     meta etiketleri: rol, şehir, '{tarih} tarihinden beri'), lime NeoBox
     cüzdan (iki sayı 40 w700 arasında 2 px ink ayırıcı), Card menü (çerçeveli
     ikon kutuları), OutlinedButton 'Çıkış yap'.
   Herkese açık profil: mavi NeoBox üst alan (avatar r52, ad headlineSmall,
-    şehir, '{tarih} tarihinden beri üye', bio), 'Becerileri' TagChip +
-    LevelChip, 'Sunduğu hizmetler' ServiceCard'lar; başkasının profilinde
+    şehir, '{tarih} tarihinden beri üye', bio), 'Verebildikleri' TagChip +
+    LevelChip, 'Sunduğu hizmetler' ServiceCard'lar, 'Aradıkları' (açık
+    ilanları, ListingCard), 'Değerlendirmeler'; başkasının profilinde
     alt Row: Outlined 'Mesaj' + Filled(flex 2) 'Krediyle talep et'.
   Hizmet/ilan kartı: beyaz NeoBox; solda 44 px vurgu renkli çerçeveli ikon
     kutusu, başlık, sağda CreditPill; açıklama 3 satır; TagChip'ler.

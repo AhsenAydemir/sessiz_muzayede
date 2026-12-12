@@ -55,6 +55,8 @@ A16. Liste/children içinde null olabilen tek widget eklenirken
     `if (w != null) w!` yerine Dart 3.8 null-aware eleman `?w` kullanılır.
 A17. Parametre adları tür adlarıyla çakışmaz (ör. fold içinde `sum` değil
     `acc`); lint: avoid_types_as_parameter_names.
+A18. flutter/foundation.dart import edilen dosyada dart:typed_data ayrıca
+    import edilmez (Uint8List foundation'dan gelir); lint: unnecessary_import.
 
 ## B. ROL VE GÜVENLİK KURALLARI
 

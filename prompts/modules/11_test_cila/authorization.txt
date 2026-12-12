@@ -1,0 +1,11 @@
+################################################################################
+# AŞAMA 11 — TEST VE CİLA | authorization.txt
+################################################################################
+
+avatars/{uid}
+  read    giriş yapmış herkes
+  create, update  aktif kullanıcı ve uid == ben; alanlar data + updatedAt;
+          data string, 1–210000 karakter; updatedAt == request.time
+  delete  uid == ben
+
+categories (değişen): validCategory ikon listesi 28 anahtara genişledi.

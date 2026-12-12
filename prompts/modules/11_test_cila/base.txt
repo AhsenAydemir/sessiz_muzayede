@@ -1,0 +1,59 @@
+################################################################################
+# AŞAMA 11 — TEST VE CİLA | base.txt
+################################################################################
+
+AMAÇ
+  Telefonda gezerek bulunan arayüz sorunlarını düzeltmek, eksikleri
+  tamamlamak; README, APK ve PDD provasıyla teslime hazırlamak.
+
+1. TUR (2026-12-12, kullanıcı geri bildirimi)
+  - Alt menüde 'Anlaşmalar' iki satıra taşıyordu → 'Anlaşma'.
+  - Slogan 'Bildiğini ver, bilmediğini al.' beğenilmedi → kullanıcı seçimi
+    'Yeteneğini sahnede göster!' (iki satır, normal yazım).
+  - Sol üstteki 'Selam {ad}' gereksiz → logo + uygulama adı.
+  - 'Yakında biten' filtresi bitmiş ilanı çağrıştırıyordu → 'Son 2 gün'
+    (teklif süresi 48 saatten az kalan açık ilanlar; bitmişler zaten yok).
+  - Kategoriler az ve birleşikti ('Eğitim & Ders') → Udemy benzeri 27
+    kategori; akademik dersler ayrı (Matematik, Fizik, Kimya, Biyoloji,
+    Türkçe ve Edebiyat, Sosyal Bilimler). Ana ekranda ilk 8 + 'Tüm
+    kategoriler'. Admin 'Kataloğu güncelle' (silmeden genişletir).
+  - Profil fotoğrafı yoktu → galeriden seçme (image_picker, 256 px, JPEG
+    70), avatars koleksiyonu (Storage Blaze istediği için Firestore'da).
+  - Herkese açık profilde 'Verebildikleri' + 'Aradıkları' (açık ilanları).
+
+DOSYALAR (1. tur)
+  Yeni: services/avatar_service.dart, providers/avatar_provider.dart
+  Değişen: widgets/user_avatar.dart (uid → fotoğraf), tüm UserAvatar
+  kullanımları (uid eklendi), my_profile_screen (_EditableAvatar),
+  public_profile_screen, explore_screen, home_shell, default_catalog,
+  category_icons, catalog_service/provider (upgradeCatalog),
+  admin_catalog_screen (Kataloğu güncelle), listing_service
+  (watchPublicListingsOf), firestore_collections (avatars), main.dart,
+  firestore.rules (avatars, ikon listesi).
+
+PAKET
+  flutter pub add image_picker
+
+2. TUR (2026-12-12, kullanıcı geri bildirimi)
+  - Kredi rozeti biraz sağa (sağ boşluk 16 → 4).
+  - Sol üstte logo + uygulama adı anlamsız → kullanıcının avatarı + adı.
+  - Kategori kutuları farklı yükseklikte (Sosyal Bilimler) → sabit 128.
+  - Kategoriler kısaltılmasın → hepsi gösterilir ('Tüm kategoriler' yok).
+  - Fotoğraf: 'Kamerayla çek' de olsun (ön kamera) + 'Galeriden seç'.
+  - Üst çubuk sabit kalıyordu, sayfa kaymıyor gibiydi → SliverAppBar
+    floating + snap.
+  - Fizik/Kimya/Biyoloji ayrı kategori kalabalık geldi; Udemy'de akademik
+    dersler tek üst kategoride → 'Akademik Dersler' (aliases: Matematik),
+    her ders ayrı beceri. 'Kataloğu güncelle' eski ders kategorilerini
+    pasif yapar, 'Matematik'/'Fizik' gibi becerileri yeni kategoriye taşır.
+
+3. TUR (2026-12-12, kullanıcı geri bildirimi)
+  - Profil üstü sabitti; Keşfet kayıyordu → tutarlılık: dört ana sekme
+    (Keşfet, Anlaşma, Mesajlar, Profil) üst çubuğu sayfayla kayar
+    (Keşfet CustomScrollView + SliverAppBar; diğerleri NestedScrollView +
+    floating/snap SliverAppBar). Geri butonlu iç sayfalarda çubuk sabit
+    (geri dönüş hep erişilebilir).
+  - Sohbet ekranının üstünde karşı tarafın fotoğrafı yoktu → avatar + ad.
+  - İlan ve anlaşma kartlarında sahibinin/karşı tarafın fotoğrafı solda,
+    kartın en üstünde (sosyal kart düzeni): avatar r18 + ad + sağda süre /
+    durum; altta başlık; en altta etiketler + kredi (+ favori).

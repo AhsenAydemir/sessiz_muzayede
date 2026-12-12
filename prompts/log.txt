@@ -207,3 +207,28 @@
   ayrıntısı ekranda gösterildi → sadece "Kredi toplamı" (wallets sum()
   aggregate) failed-precondition. Toplam artık cüzdanlar okunup istemcide
   hesaplanıyor; count() sorguları değişmedi.
+
+[2026-12-12 19:40] AŞAMA 11 (1. tur) | prompts/modules/11_test_cila/*, global/{ui_ux,database,functional,base}.txt
+  Kullanıcı telefonda gezip geri bildirim verdi: alt menü 'Anlaşmalar' iki
+  satır → 'Anlaşma'; slogan → 'Yeteneğini sahnede göster!' (kullanıcı
+  seçimi); 'Selam' kaldırıldı → logo + ad; 'Yakında biten' → 'Son 2 gün';
+  Udemy benzeri 27 kategori (akademik dersler ayrı) + silmeden 'Kataloğu
+  güncelle'; profil fotoğrafı (Storage Blaze istediği için avatars
+  koleksiyonunda küçük base64 JPEG, image_picker; kullanıcı onayıyla);
+  profilde 'Verebildikleri' / 'Aradıkları'.
+
+[2026-12-12 19:12] GLOBAL | global/rule.txt (A18), lib/providers/avatar_provider.dart
+  unnecessary_import: foundation zaten Uint8List sağlıyor; dart:typed_data
+  importu kaldırıldı. Kural A18.
+
+[2026-12-12 19:35] AŞAMA 11 (2. tur) | modules/11_test_cila/{base,screens}.txt, global/{ui_ux,functional}.txt
+  Kullanıcı geri bildirimi: kredi rozeti sağa; sol üstte kullanıcının
+  avatarı + adı; kategori kutuları eşit yükseklik ve hepsi görünür; kamerayla
+  çekme; kayan üst çubuk (SliverAppBar floating/snap); akademik dersler
+  Udemy gibi tek 'Akademik Dersler' kategorisinde ayrı beceriler (kullanıcı
+  onayı) → 22 kategori.
+
+[2026-12-12 19:55] AŞAMA 11 (3. tur) | modules/11_test_cila/base.txt, global/ui_ux.txt
+  Kullanıcı: profil üst çubuğu sabit, Keşfet kayıyor; tutarlı olsun. Karar:
+  ana sekmelerde kayan çubuk, iç sayfalarda sabit. Sohbet başlığına avatar;
+  ilan/anlaşma kartlarında kişinin fotoğrafı solda üstte.

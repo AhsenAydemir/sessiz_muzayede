@@ -281,6 +281,14 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   createdAt    ts
   Okuma/oluşturma/silme: sahibi.
 
+### 21) avatars/{uid}                      (Aşama 11) — profil fotoğrafı
+  data         str   base64 JPEG (galeriden 256x256'ya küçültülmüş, kalite 70;
+                     ≤ 150 KB ham, ≤ 210000 karakter)
+  updatedAt    ts
+  Okuma: giriş yapmış herkes. Oluşturma/güncelleme/silme: sadece sahibi.
+  Neden Firestore: Firebase Storage Spark planında açılmıyor (Blaze ister).
+  Ayrı koleksiyon: users belgesi küçük kalsın, listeler fotoğrafı indirmesin.
+
 ## 2. ATOMİK İŞLEMLER (runTransaction)
 
 T1 Kayıt (Aşama 2): users/{uid} create + wallets/{uid} create
