@@ -4,13 +4,16 @@ import '../core/constants/app_enums.dart';
 import '../core/utils/app_exception.dart';
 import '../models/agreement.dart';
 import '../models/bid.dart';
+import '../models/app_notification.dart';
 import '../services/agreement_service.dart';
+import '../services/notification_service.dart';
 
 /// Anlaşma işlemleri: kabul, görüşme planı, hazırım, bitir, iptal.
 class AgreementProvider extends ChangeNotifier {
-  AgreementProvider(this._service);
+  AgreementProvider(this._service, this._notifications);
 
   final AgreementService _service;
+  final NotificationService _notifications;
 
   bool _isBusy = false;
   String? _errorMessage;
@@ -30,21 +33,63 @@ class AgreementProvider extends ChangeNotifier {
     final ok = await _run(() async {
       id = await _service.accept(bid: bid, actorId: actorId);
     });
+    if (ok) {
+      await _notifications.send(
+        toUid: bid.createdBy,
+        fromUid: actorId,
+        type: NotificationTypes.bidAccepted,
+        title: 'Teklif kabul edildi',
+        body: '"${bid.title}" için anlaşma başladı. Görüşmeyi planlayın.',
+        route: '/agreement/${bid.id}',
+      );
+    }
     return ok ? id : null;
   }
 
   Future<bool> saveMeeting({
-    required String id,
+    required Agreement agreement,
+    required String actorId,
     required MeetingType type,
     String? link,
     String? place,
     DateTime? at,
-  }) =>
-      _run(() => _service.saveMeeting(
-          id: id, type: type, link: link, place: place, at: at));
+  }) async {
+    final ok = await _run(() => _service.saveMeeting(
+        id: agreement.id, type: type, link: link, place: place, at: at));
+    if (ok) {
+      await _notifications.send(
+        toUid: agreement.otherId(actorId),
+        fromUid: actorId,
+        type: NotificationTypes.meetingPlanned,
+        title: 'Görüşme planlandı',
+        body: '${agreement.nameOf(actorId)} "${agreement.title}" için '
+            '${type.label.toLowerCase()} görüşme bilgisini ekledi.',
+        route: '/agreement/${agreement.id}',
+      );
+    }
+    return ok;
+  }
 
-  Future<bool> setReady(String id, String uid, bool ready) =>
-      _run(() => _service.setReady(id: id, uid: uid, ready: ready));
+  Future<bool> setReady(Agreement agreement, String uid, bool ready) async {
+    final ok = await _run(
+        () => _service.setReady(id: agreement.id, uid: uid, ready: ready));
+    if (ok && ready) {
+      final otherReady =
+          agreement.isRequester(uid) ? agreement.providerReady : agreement.requesterReady;
+      await _notifications.send(
+        toUid: agreement.otherId(uid),
+        fromUid: uid,
+        type: NotificationTypes.system,
+        title: otherReady ? 'Görüşme başladı' : 'Karşı taraf hazır',
+        body: otherReady
+            ? '"${agreement.title}" görüşmesi başladı, sayaç çalışıyor.'
+            : '${agreement.nameOf(uid)} "${agreement.title}" görüşmesine hazır. '
+                'Sen de "Hazırım" de.',
+        route: '/agreement/${agreement.id}',
+      );
+    }
+    return ok;
+  }
 
   Future<bool> endSession(String id) => _run(() => _service.endSession(id));
 
@@ -62,8 +107,21 @@ class AgreementProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> cancel(Agreement a, String actorId, String reason) =>
-      _run(() => _service.cancel(agreement: a, actorId: actorId, reason: reason));
+  Future<bool> cancel(Agreement a, String actorId, String reason) async {
+    final ok = await _run(
+        () => _service.cancel(agreement: a, actorId: actorId, reason: reason));
+    if (ok) {
+      await _notifications.send(
+        toUid: a.otherId(actorId),
+        fromUid: actorId,
+        type: NotificationTypes.agreementCancelled,
+        title: 'Anlaşma iptal edildi',
+        body: '"${a.title}": ${reason.trim()}',
+        route: '/agreement/${a.id}',
+      );
+    }
+    return ok;
+  }
 
   Future<bool> _run(Future<void> Function() action) async {
     _isBusy = true;

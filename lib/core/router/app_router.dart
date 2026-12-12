@@ -12,6 +12,7 @@ import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/chats/chat_list_screen.dart';
+import '../../screens/chats/chat_screen.dart';
 import '../../screens/home/explore_screen.dart';
 import '../../screens/home/home_shell.dart';
 import '../../screens/listings/favorites_screen.dart';
@@ -20,6 +21,7 @@ import '../../screens/listings/listing_form_screen.dart';
 import '../../screens/listings/my_listings_screen.dart';
 import '../../screens/moderator/moderator_home_screen.dart';
 import '../../screens/not_found_screen.dart';
+import '../../screens/notifications/notifications_screen.dart';
 import '../../screens/profile/edit_profile_screen.dart';
 import '../../screens/profile/my_profile_screen.dart';
 import '../../screens/profile/my_services_screen.dart';
@@ -143,6 +145,15 @@ GoRouter createRouter(SessionProvider session) {
         path: RoutePaths.agreementDetail,
         builder: (context, state) =>
             AgreementDetailScreen(agreementId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.chat,
+        builder: (context, state) =>
+            ChatScreen(conversationId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: RoutePaths.myBids,

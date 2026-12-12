@@ -9,6 +9,7 @@ import '../../core/utils/date_format.dart';
 import '../../core/utils/link_opener.dart';
 import '../../models/agreement.dart';
 import '../../providers/agreement_provider.dart';
+import '../../providers/chat_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -138,6 +139,12 @@ class _Content extends StatelessWidget {
               ready: a.providerReady,
               showReady: a.status == AgreementStatus.active && a.meetingType != null,
             ),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              onPressed: () => _openChat(context, a, uid),
+              icon: const Icon(Icons.chat_bubble_outline),
+              label: Text('${a.otherName(uid)} ile mesajlaş'),
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               _creditText(a),
@@ -150,6 +157,24 @@ class _Content extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Gün ve saati konuşmak için karşı tarafla sohbet.
+  Future<void> _openChat(BuildContext context, Agreement a, String uid) async {
+    final chats = context.read<ChatProvider>();
+    final id = await chats.open(
+      myUid: uid,
+      myName: a.nameOf(uid),
+      otherUid: a.otherId(uid),
+      otherName: a.otherName(uid),
+    );
+    if (!context.mounted) return;
+    if (id == null) {
+      showAppSnackBar(context, chats.errorMessage ?? 'Sohbet açılamadı.',
+          isError: true);
+      return;
+    }
+    context.push(RoutePaths.chatPath(id));
   }
 
   String _creditText(Agreement a) {
@@ -357,7 +382,7 @@ class _ReadyButton extends StatelessWidget {
 
   Future<void> _toggle(BuildContext context, bool ready) async {
     final provider = context.read<AgreementProvider>();
-    final ok = await provider.setReady(agreement.id, uid, ready);
+    final ok = await provider.setReady(agreement, uid, ready);
     if (!context.mounted) return;
     if (!ok) {
       showAppSnackBar(context, provider.errorMessage ?? 'İşlem yapılamadı.',

@@ -18,6 +18,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/listing_card.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/square_icon_button.dart';
@@ -140,6 +141,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         ),
         actions: [
           const CreditBadge(),
+          const NotificationBell(),
           SquareIconButton(
             icon: Icons.favorite_border,
             tooltip: 'Favorilerim',

@@ -11,6 +11,7 @@ import '../../providers/session_provider.dart';
 import '../../providers/wallet_provider.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/credit_badge.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
 import '../../widgets/square_icon_button.dart';
@@ -31,6 +32,7 @@ class MyProfileScreen extends StatelessWidget {
         title: const Text('Profil'),
         actions: [
           const CreditBadge(),
+          const NotificationBell(),
           SquareIconButton(
             icon: Icons.settings_outlined,
             tooltip: 'Ayarlar',

@@ -9,8 +9,10 @@ import 'providers/agreement_provider.dart';
 import 'providers/auth_form_provider.dart';
 import 'providers/bid_provider.dart';
 import 'providers/catalog_provider.dart';
+import 'providers/chat_provider.dart';
 import 'providers/favorite_provider.dart';
 import 'providers/listing_provider.dart';
+import 'providers/notification_provider.dart';
 import 'providers/service_offer_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
@@ -20,7 +22,9 @@ import 'services/agreement_service.dart';
 import 'services/auth_service.dart';
 import 'services/bid_service.dart';
 import 'services/catalog_service.dart';
+import 'services/chat_service.dart';
 import 'services/listing_service.dart';
+import 'services/notification_service.dart';
 import 'services/service_offer_service.dart';
 import 'services/user_service.dart';
 import 'services/wallet_service.dart';
@@ -43,6 +47,8 @@ Future<void> main() async {
         Provider<ListingService>(create: (_) => ListingService()),
         Provider<BidService>(create: (_) => BidService()),
         Provider<AgreementService>(create: (_) => AgreementService()),
+        Provider<ChatService>(create: (_) => ChatService()),
+        Provider<NotificationService>(create: (_) => NotificationService()),
         // 2. Oturum ve uygulama durumu
         ChangeNotifierProvider<SessionProvider>(
           create: (context) => SessionProvider(
@@ -70,10 +76,16 @@ Future<void> main() async {
           create: (context) => ListingProvider(context.read<ListingService>()),
         ),
         ChangeNotifierProvider<BidProvider>(
-          create: (context) => BidProvider(context.read<BidService>()),
+          create: (context) => BidProvider(
+            context.read<BidService>(),
+            context.read<NotificationService>(),
+          ),
         ),
         ChangeNotifierProvider<AgreementProvider>(
-          create: (context) => AgreementProvider(context.read<AgreementService>()),
+          create: (context) => AgreementProvider(
+            context.read<AgreementService>(),
+            context.read<NotificationService>(),
+          ),
         ),
         // 3. Oturuma bağlı: uid değişince cüzdanı yeniden dinler
         ChangeNotifierProxyProvider<SessionProvider, WalletProvider>(
@@ -91,6 +103,17 @@ Future<void> main() async {
           create: (context) => FavoriteProvider(context.read<ListingService>()),
           update: (context, session, favorites) =>
               favorites!..bindUser(session.isProfileReady ? session.uid : null),
+        ),
+        // Sohbetler ve bildirimler: profil hazırken canlı dinlenir
+        ChangeNotifierProxyProvider<SessionProvider, ChatProvider>(
+          create: (context) => ChatProvider(context.read<ChatService>()),
+          update: (context, session, chats) =>
+              chats!..bindUser(session.isProfileReady ? session.uid : null),
+        ),
+        ChangeNotifierProxyProvider<SessionProvider, NotificationProvider>(
+          create: (context) => NotificationProvider(context.read<NotificationService>()),
+          update: (context, session, notifications) =>
+              notifications!..bindUser(session.isProfileReady ? session.uid : null),
         ),
       ],
       child: const SessizMuzayedeApp(),

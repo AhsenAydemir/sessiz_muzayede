@@ -12,6 +12,7 @@ import '../../widgets/credit_badge.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/notification_bell.dart';
 
 /// Anlaşmalar sekmesi: Süren / Biten.
 class AgreementsScreen extends StatefulWidget {
@@ -39,7 +40,7 @@ class _AgreementsScreenState extends State<AgreementsScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Anlaşmalar'),
-          actions: const [CreditBadge(), SizedBox(width: AppSpacing.sm)],
+          actions: const [CreditBadge(), NotificationBell(), SizedBox(width: AppSpacing.xs)],
           bottom: const TabBar(tabs: [Tab(text: 'Süren'), Tab(text: 'Biten')]),
         ),
         body: StreamBuilder<List<Agreement>>(

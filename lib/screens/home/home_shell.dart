@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/chat_provider.dart';
 import '../../widgets/neo_box.dart';
 
 /// Alt gezinme çubuklu ana iskelet: Keşfet, Anlaşmalar, (+ İlan ver),
@@ -59,8 +61,8 @@ class HomeShell extends StatelessWidget {
             tooltip: 'Yeni ilan ver',
           ),
           NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline),
-            selectedIcon: Icon(Icons.chat_bubble),
+            icon: _ChatIcon(selected: false),
+            selectedIcon: _ChatIcon(selected: true),
             label: 'Mesajlar',
           ),
           NavigationDestination(
@@ -86,6 +88,23 @@ class _PlusIcon extends StatelessWidget {
       shadow: 2,
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Icon(Icons.add, color: AppColors.ink, size: 24),
+    );
+  }
+}
+
+/// Mesajlar ikonu; okunmamış sohbet sayısı rozette.
+class _ChatIcon extends StatelessWidget {
+  const _ChatIcon({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = context.watch<ChatProvider>().unreadCount;
+    return Badge(
+      isLabelVisible: count > 0,
+      label: Text('$count'),
+      child: Icon(selected ? Icons.chat_bubble : Icons.chat_bubble_outline),
     );
   }
 }

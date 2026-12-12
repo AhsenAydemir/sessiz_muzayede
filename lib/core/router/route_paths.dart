@@ -30,6 +30,8 @@ class RoutePaths {
   static const String myBids = '/bids';
   // Anlaşma detayı sekme dışında açılır (alt menü gizli)
   static const String agreementDetail = '/agreement/:id';
+  static const String chat = '/chat/:id';
+  static const String notifications = '/notifications';
   static const String myListings = '/my-listings';
   static const String favorites = '/favorites';
 
@@ -44,6 +46,7 @@ class RoutePaths {
   static String listingEditPath(String id) => '/listings/$id/edit';
   static String listingBidsPath(String id) => '/listings/$id/bids';
   static String agreementDetailPath(String id) => '/agreement/$id';
+  static String chatPath(String id) => '/chat/$id';
 
   // Giriş yapmamış kullanıcının girebildiği yollar
   static const Set<String> authRoutes = {login, register, forgotPassword};

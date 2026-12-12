@@ -8,6 +8,7 @@ import '../../core/utils/date_format.dart';
 import '../../core/utils/link_opener.dart';
 import '../../models/agreement.dart';
 import '../../providers/agreement_provider.dart';
+import '../../providers/session_provider.dart';
 import '../../widgets/primary_button.dart';
 
 /// Görüşmeyi planla / düzenle: Online (bağlantı) ya da Yüz yüze (yer).
@@ -83,7 +84,8 @@ class _MeetingSheetState extends State<_MeetingSheet> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final provider = context.read<AgreementProvider>();
     final ok = await provider.saveMeeting(
-      id: widget.agreement.id,
+      agreement: widget.agreement,
+      actorId: context.read<SessionProvider>().uid ?? '',
       type: _type,
       link: _link.text,
       place: _place.text,
