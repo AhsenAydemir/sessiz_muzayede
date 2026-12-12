@@ -136,3 +136,49 @@ enum MeetingType {
     return null;
   }
 }
+
+/// Uyuşmazlık sebebi.
+enum DisputeReason {
+  notDelivered('not_delivered', 'Görüşme yapılmadı'),
+  poorQuality('poor_quality', 'Beklentimi karşılamadı'),
+  noResponse('no_response', 'Karşı taraf yanıt vermiyor'),
+  other('other', 'Diğer');
+
+  const DisputeReason(this.value, this.label);
+  final String value;
+  final String label;
+
+  static DisputeReason fromValue(String? value) => DisputeReason.values
+      .firstWhere((e) => e.value == value, orElse: () => DisputeReason.other);
+}
+
+/// Şikâyet sebebi.
+enum ReportReason {
+  spam('spam', 'Spam ya da reklam'),
+  abuse('abuse', 'Hakaret ya da taciz'),
+  fraud('fraud', 'Dolandırıcılık'),
+  inappropriate('inappropriate', 'Uygunsuz içerik'),
+  other('other', 'Diğer');
+
+  const ReportReason(this.value, this.label);
+  final String value;
+  final String label;
+
+  static ReportReason fromValue(String? value) => ReportReason.values
+      .firstWhere((e) => e.value == value, orElse: () => ReportReason.other);
+}
+
+/// Şikâyet edilen şeyin türü.
+enum ReportTarget {
+  listing('listing', 'İlan'),
+  user('user', 'Kullanıcı'),
+  service('service', 'Hizmet'),
+  review('review', 'Değerlendirme');
+
+  const ReportTarget(this.value, this.label);
+  final String value;
+  final String label;
+
+  static ReportTarget fromValue(String? value) => ReportTarget.values
+      .firstWhere((e) => e.value == value, orElse: () => ReportTarget.listing);
+}

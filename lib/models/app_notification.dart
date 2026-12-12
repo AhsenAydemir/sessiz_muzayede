@@ -54,5 +54,7 @@ class NotificationTypes {
   static const String messageNew = 'message_new';
   static const String agreementCompleted = 'agreement_completed';
   static const String reviewNew = 'review_new';
+  static const String disputeOpened = 'dispute_opened';
+  static const String disputeResolved = 'dispute_resolved';
   static const String system = 'system';
 }

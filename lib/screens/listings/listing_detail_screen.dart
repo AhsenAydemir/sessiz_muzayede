@@ -21,6 +21,7 @@ import '../../widgets/credit_offer_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/report_sheet.dart';
 import '../../widgets/service_card.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/tag_chip.dart';
@@ -196,6 +197,19 @@ class _Content extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             if (isMine) _OwnerActions(listing: listing) else _VisitorActions(listing: listing),
+            if (!isMine)
+              Align(
+                child: TextButton.icon(
+                  onPressed: () => showReportSheet(
+                    context,
+                    targetType: ReportTarget.listing,
+                    targetId: listing.id,
+                    targetTitle: listing.title,
+                  ),
+                  icon: const Icon(Icons.flag_outlined, size: 18),
+                  label: const Text('İlanı şikâyet et'),
+                ),
+              ),
             if (session.isStaff) ...[
               const SizedBox(height: AppSpacing.md),
               _StaffActions(listing: listing),

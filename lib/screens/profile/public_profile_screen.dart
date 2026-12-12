@@ -26,6 +26,7 @@ import '../../widgets/error_view.dart';
 import '../../widgets/level_chip.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/report_sheet.dart';
 import '../../widgets/review_list.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/service_card.dart';
@@ -197,6 +198,21 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       );
                     },
                   ),
+                  if (!isMe) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Align(
+                      child: TextButton.icon(
+                        onPressed: () => showReportSheet(
+                          context,
+                          targetType: ReportTarget.user,
+                          targetId: user.id,
+                          targetTitle: user.displayName,
+                        ),
+                        icon: const Icon(Icons.flag_outlined, size: 18),
+                        label: const Text('Kullanıcıyı şikâyet et'),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

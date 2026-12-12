@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'firebase_options.dart';
+import 'providers/admin_provider.dart';
 import 'providers/agreement_provider.dart';
 import 'providers/auth_form_provider.dart';
 import 'providers/bid_provider.dart';
@@ -12,6 +13,7 @@ import 'providers/catalog_provider.dart';
 import 'providers/chat_provider.dart';
 import 'providers/favorite_provider.dart';
 import 'providers/listing_provider.dart';
+import 'providers/moderation_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/service_offer_provider.dart';
 import 'providers/review_provider.dart';
@@ -19,12 +21,14 @@ import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/user_skill_provider.dart';
 import 'providers/wallet_provider.dart';
+import 'services/admin_service.dart';
 import 'services/agreement_service.dart';
 import 'services/auth_service.dart';
 import 'services/bid_service.dart';
 import 'services/catalog_service.dart';
 import 'services/chat_service.dart';
 import 'services/listing_service.dart';
+import 'services/moderation_service.dart';
 import 'services/notification_service.dart';
 import 'services/review_service.dart';
 import 'services/service_offer_service.dart';
@@ -51,6 +55,8 @@ Future<void> main() async {
         Provider<AgreementService>(create: (_) => AgreementService()),
         Provider<ChatService>(create: (_) => ChatService()),
         Provider<ReviewService>(create: (_) => ReviewService()),
+        Provider<ModerationService>(create: (_) => ModerationService()),
+        Provider<AdminService>(create: (_) => AdminService()),
         Provider<NotificationService>(create: (_) => NotificationService()),
         // 2. Oturum ve uygulama durumu
         ChangeNotifierProvider<SessionProvider>(
@@ -95,6 +101,15 @@ Future<void> main() async {
             context.read<ReviewService>(),
             context.read<NotificationService>(),
           ),
+        ),
+        ChangeNotifierProvider<ModerationProvider>(
+          create: (context) => ModerationProvider(
+            context.read<ModerationService>(),
+            context.read<NotificationService>(),
+          ),
+        ),
+        ChangeNotifierProvider<AdminProvider>(
+          create: (context) => AdminProvider(context.read<AdminService>()),
         ),
         // 3. Oturuma bağlı: uid değişince cüzdanı yeniden dinler
         ChangeNotifierProxyProvider<SessionProvider, WalletProvider>(

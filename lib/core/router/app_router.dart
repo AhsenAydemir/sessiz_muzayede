@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import '../../providers/session_provider.dart';
 import '../../screens/admin/admin_catalog_screen.dart';
 import '../../screens/admin/admin_home_screen.dart';
+import '../../screens/admin/admin_logs_screen.dart';
+import '../../screens/admin/admin_stats_screen.dart';
+import '../../screens/admin/admin_users_screen.dart';
 import '../../screens/agreements/agreement_detail_screen.dart';
 import '../../screens/agreements/agreements_screen.dart';
 import '../../screens/auth/banned_screen.dart';
@@ -19,6 +22,7 @@ import '../../screens/listings/favorites_screen.dart';
 import '../../screens/listings/listing_detail_screen.dart';
 import '../../screens/listings/listing_form_screen.dart';
 import '../../screens/listings/my_listings_screen.dart';
+import '../../screens/moderation/dispute_detail_screen.dart';
 import '../../screens/moderator/moderator_home_screen.dart';
 import '../../screens/not_found_screen.dart';
 import '../../screens/notifications/notifications_screen.dart';
@@ -192,6 +196,23 @@ GoRouter createRouter(SessionProvider session) {
       GoRoute(
         path: RoutePaths.adminCatalog,
         builder: (context, state) => const AdminCatalogScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.adminUsers,
+        builder: (context, state) => const AdminUsersScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.adminStats,
+        builder: (context, state) => const AdminStatsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.adminLogs,
+        builder: (context, state) => const AdminLogsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.disputeDetail,
+        builder: (context, state) =>
+            DisputeDetailScreen(disputeId: state.pathParameters['id'] ?? ''),
       ),
       // Alt gezinme çubuklu 4 sekme
       StatefulShellRoute.indexedStack(

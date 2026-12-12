@@ -39,6 +39,10 @@ class RoutePaths {
   static const String moderator = '/moderator';
   static const String admin = '/admin';
   static const String adminCatalog = '/admin/catalog';
+  static const String adminUsers = '/admin/users';
+  static const String adminStats = '/admin/stats';
+  static const String adminLogs = '/admin/logs';
+  static const String disputeDetail = '/disputes/:id';
 
   // Parametreli yol üreticileri
   static String serviceEditPath(String id) => '/profile/services/$id/edit';
@@ -48,6 +52,7 @@ class RoutePaths {
   static String listingBidsPath(String id) => '/listings/$id/bids';
   static String agreementDetailPath(String id) => '/agreement/$id';
   static String chatPath(String id) => '/chat/$id';
+  static String disputeDetailPath(String id) => '/disputes/$id';
 
   // Giriş yapmamış kullanıcının girebildiği yollar
   static const Set<String> authRoutes = {login, register, forgotPassword};

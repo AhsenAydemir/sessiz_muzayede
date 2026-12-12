@@ -15,6 +15,7 @@ import '../../providers/review_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/dispute_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
@@ -225,7 +226,21 @@ class _Content extends StatelessWidget {
           ),
         ];
       case AgreementStatus.disputed:
-        return const [];
+        return [
+          _InfoBox(
+            color: AppColors.orange,
+            icon: Icons.gavel_rounded,
+            title: 'Uyuşmazlık inceleniyor',
+            message: '${a.credits} kredi bloke kalır. Yönetici iade ya da aktarım '
+                'kararı verince bildirim gelir.',
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: () => context.push(RoutePaths.disputeDetailPath(a.id)),
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('Uyuşmazlığı gör'),
+          ),
+        ];
     }
   }
 }
@@ -479,6 +494,10 @@ class _SessionBox extends StatelessWidget {
             icon: const Icon(Icons.stop_circle_outlined),
             label: const Text('Görüşmeyi erken bitir'),
           ),
+          _ProblemButton(
+            agreement: agreement,
+            uid: context.watch<SessionProvider>().uid ?? '',
+          ),
         ],
       ),
     );
@@ -561,12 +580,7 @@ class _ApproveSection extends StatelessWidget {
             const Text('Onayını verdin. Karşı tarafın onayı bekleniyor.',
                 style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600)),
           const SizedBox(height: AppSpacing.sm),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.ink),
-            onPressed: () => showAppSnackBar(
-                context, 'Sorun bildirme (uyuşmazlık) bir sonraki adımda açılacak.'),
-            child: const Text('Sorun var'),
-          ),
+          _ProblemButton(agreement: a, uid: uid),
         ],
       ),
     );
@@ -640,6 +654,29 @@ class _CompletedSectionState extends State<_CompletedSection> {
           },
         ),
       ],
+    );
+  }
+}
+
+/// "Sorun var": uyuşmazlık açar (görüşme sırasında ya da bittikten sonra).
+class _ProblemButton extends StatelessWidget {
+  const _ProblemButton({required this.agreement, required this.uid});
+
+  final Agreement agreement;
+  final String uid;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      style: TextButton.styleFrom(foregroundColor: AppColors.ink),
+      onPressed: () async {
+        final ok = await showDisputeSheet(context, agreement: agreement, uid: uid);
+        if (ok && context.mounted) {
+          showAppSnackBar(context, 'Sorun bildirildi. Kredi karar verilene kadar bloke.');
+        }
+      },
+      icon: const Icon(Icons.report_gmailerrorred_outlined),
+      label: const Text('Sorun var'),
     );
   }
 }
