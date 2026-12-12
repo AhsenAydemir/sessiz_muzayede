@@ -3,7 +3,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'Sessiz Müzayede';
-  static const String appVersion = '0.5.0';
+  static const String appVersion = '0.6.0';
   // Kayıtta verilen hoş geldin kredisi (1 kredi = 1 saat)
   static const int welcomeCredits = 3;
   static const int minCredits = 1;

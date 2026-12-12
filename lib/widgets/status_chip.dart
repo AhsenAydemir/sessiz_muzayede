@@ -73,3 +73,38 @@ class BidStatusChip extends StatelessWidget {
     );
   }
 }
+
+/// Anlaşma durumu rozeti.
+class AgreementStatusChip extends StatelessWidget {
+  const AgreementStatusChip({super.key, required this.status});
+
+  final AgreementStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = switch (status) {
+      AgreementStatus.active => AppColors.yellow,
+      AgreementStatus.inSession => AppColors.lime,
+      AgreementStatus.delivered => AppColors.blue,
+      AgreementStatus.completed => AppColors.mint,
+      AgreementStatus.disputed => AppColors.orange,
+      AgreementStatus.cancelled => Colors.white,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.ink, width: 1.5),
+      ),
+      child: Text(
+        status.label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ),
+      ),
+    );
+  }
+}

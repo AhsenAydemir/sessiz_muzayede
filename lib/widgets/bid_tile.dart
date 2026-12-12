@@ -7,7 +7,9 @@ import '../core/router/route_paths.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/date_format.dart';
 import '../models/bid.dart';
+import '../providers/agreement_provider.dart';
 import '../providers/bid_provider.dart';
+import '../providers/wallet_provider.dart';
 import 'app_snackbar.dart';
 import 'confirm_dialog.dart';
 import 'credit_offer_sheet.dart';
@@ -139,11 +141,18 @@ class BidTile extends StatelessWidget {
         ))
         ..add(FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-          // Kabul = anlaşma + kredi blokesi, Aşama 6'da bağlanır
-          onPressed: () => showAppSnackBar(
-              context, 'Kabul edip anlaşma başlatma Aşama 6\'da açılacak.'),
+          onPressed: () => _accept(context),
           child: const Text('Kabul et'),
         ));
+    }
+    if (bid.status == BidStatus.accepted) {
+      // Anlaşma id'si = teklif id'si
+      buttons.add(FilledButton.icon(
+        style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+        onPressed: () => context.push(RoutePaths.agreementDetailPath(bid.id)),
+        icon: const Icon(Icons.handshake_outlined),
+        label: const Text('Anlaşmaya git'),
+      ));
     }
     if (buttons.isEmpty) return const [];
     return [
@@ -164,6 +173,44 @@ class BidTile extends StatelessWidget {
       ok ? done : (context.read<BidProvider>().errorMessage ?? 'İşlem yapılamadı.'),
       isError: !ok,
     );
+  }
+
+  /// Kabul: anlaşma oluşur, ödeyenin kredisi bloke edilir (tek transaction).
+  Future<void> _accept(BuildContext context) async {
+    final iPay = bid.requesterId == viewerUid;
+    if (iPay) {
+      final balance = context.read<WalletProvider>().wallet?.balance ?? 0;
+      if (balance < bid.credits) {
+        showAppSnackBar(
+          context,
+          'Kredin yetmiyor: ${bid.credits} kredi gerekli, kullanılabilir $balance.',
+          isError: true,
+        );
+        return;
+      }
+    }
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Teklifi kabul et',
+      message: iPay
+          ? '${bid.credits} kredin bloke edilecek. Görüşme bitip ikiniz de '
+              'onaylayınca ${bid.providerName} adlı kişiye aktarılır. '
+              'Görüşme başlamadan iptal edersen iade edilir.'
+          : '${bid.requesterName} adlı kişinin ${bid.credits} kredisi bloke '
+              'edilecek. Görüşme bitip ikiniz de onaylayınca sana aktarılır.',
+      confirmLabel: 'Kabul et',
+    );
+    if (!confirmed || !context.mounted) return;
+    final provider = context.read<AgreementProvider>();
+    final id = await provider.accept(bid, viewerUid);
+    if (!context.mounted) return;
+    if (id == null) {
+      showAppSnackBar(context, provider.errorMessage ?? 'Kabul edilemedi.',
+          isError: true);
+      return;
+    }
+    showAppSnackBar(context, 'Anlaşma başladı.');
+    context.push(RoutePaths.agreementDetailPath(id));
   }
 
   Future<void> _edit(BuildContext context) async {

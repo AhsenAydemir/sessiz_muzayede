@@ -1,0 +1,607 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/constants/app_enums.dart';
+import '../../core/router/route_paths.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/date_format.dart';
+import '../../core/utils/link_opener.dart';
+import '../../models/agreement.dart';
+import '../../providers/agreement_provider.dart';
+import '../../providers/session_provider.dart';
+import '../../widgets/app_snackbar.dart';
+import '../../widgets/confirm_dialog.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/loading_view.dart';
+import '../../widgets/neo_box.dart';
+import '../../widgets/service_card.dart';
+import '../../widgets/session_countdown.dart';
+import '../../widgets/status_chip.dart';
+import '../../widgets/tag_chip.dart';
+import '../../widgets/user_avatar.dart';
+import 'meeting_sheet.dart';
+
+/// Anlaşma detayı: taraflar, bloke kredi, görüşme planı, "Hazırım",
+/// geri sayım, erken bitirme ve iptal.
+class AgreementDetailScreen extends StatefulWidget {
+  const AgreementDetailScreen({super.key, required this.agreementId});
+
+  final String agreementId;
+
+  @override
+  State<AgreementDetailScreen> createState() => _AgreementDetailScreenState();
+}
+
+class _AgreementDetailScreenState extends State<AgreementDetailScreen> {
+  late final Stream<Agreement?> _stream;
+
+  @override
+  void initState() {
+    super.initState();
+    _stream = context.read<AgreementProvider>().watchAgreement(widget.agreementId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Anlaşma')),
+      body: StreamBuilder<Agreement?>(
+        stream: _stream,
+        builder: (context, snapshot) {
+          if (snapshot.hasError ||
+              (snapshot.connectionState == ConnectionState.active &&
+                  snapshot.data == null)) {
+            return const EmptyState(
+              icon: Icons.handshake_outlined,
+              title: 'Anlaşma bulunamadı',
+              message: 'Bu anlaşmanın tarafı değilsin ya da anlaşma yok.',
+            );
+          }
+          final a = snapshot.data;
+          if (a == null) return const LoadingView();
+          return _Content(agreement: a);
+        },
+      ),
+    );
+  }
+}
+
+class _Content extends StatelessWidget {
+  const _Content({required this.agreement});
+
+  final Agreement agreement;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final uid = context.watch<SessionProvider>().uid ?? '';
+    final a = agreement;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md + 4, 0, AppSpacing.md + 4, AppSpacing.xl),
+          children: [
+            NeoBox(
+              color: AppColors.blue,
+              shadow: 5,
+              padding: const EdgeInsets.all(AppSpacing.lg - 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      TagChip(
+                        label: a.type == BidType.listing ? 'İlandan' : 'Doğrudan talep',
+                        color: Colors.white,
+                      ),
+                      const Spacer(),
+                      AgreementStatusChip(status: a.status),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(a.title,
+                      style: theme.textTheme.headlineMedium
+                          ?.copyWith(color: AppColors.ink)),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      CreditPill(credits: a.credits),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        '${a.credits} saatlik görüşme',
+                        style: const TextStyle(
+                            color: AppColors.ink, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _PartyTile(
+              label: 'Hizmet alan',
+              name: a.requesterName,
+              uid: a.requesterId,
+              isMe: a.requesterId == uid,
+              ready: a.requesterReady,
+              showReady: a.status == AgreementStatus.active && a.meetingType != null,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _PartyTile(
+              label: 'Hizmet veren',
+              name: a.providerName,
+              uid: a.providerId,
+              isMe: a.providerId == uid,
+              ready: a.providerReady,
+              showReady: a.status == AgreementStatus.active && a.meetingType != null,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              _creditText(a),
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            ..._statusSection(context, a, uid),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _creditText(Agreement a) {
+    switch (a.status) {
+      case AgreementStatus.cancelled:
+        return '${a.credits} kredi ${a.requesterName} adlı kişiye iade edildi.';
+      case AgreementStatus.completed:
+        return '${a.credits} kredi ${a.providerName} adlı kişiye aktarıldı.';
+      default:
+        return '${a.credits} kredi ${a.requesterName} adlı kişinin cüzdanında '
+            'bloke. Görüşme bitip iki taraf onaylayınca ${a.providerName} '
+            'adlı kişiye aktarılır.';
+    }
+  }
+
+  List<Widget> _statusSection(BuildContext context, Agreement a, String uid) {
+    switch (a.status) {
+      case AgreementStatus.active:
+        return [
+          _MeetingCard(agreement: a, editable: true),
+          const SizedBox(height: AppSpacing.lg),
+          if (a.meetingType != null) _ReadyButton(agreement: a, uid: uid),
+          const SizedBox(height: AppSpacing.md),
+          _CancelButton(agreement: a, uid: uid),
+        ];
+      case AgreementStatus.inSession:
+        return [
+          _SessionBox(agreement: a),
+          const SizedBox(height: AppSpacing.lg),
+          _MeetingCard(agreement: a, editable: false),
+        ];
+      case AgreementStatus.delivered:
+        return [
+          _InfoBox(
+            color: AppColors.mint,
+            icon: Icons.check_circle_outline,
+            title: 'Görüşme bitti',
+            message: a.deliveredAt == null
+                ? 'İki tarafın onayı ve kredi aktarımı bir sonraki adımda.'
+                : '${formatDateTime(a.deliveredAt)} tarihinde bitti. İki tarafın '
+                    'onayı ve kredi aktarımı bir sonraki adımda.',
+          ),
+        ];
+      case AgreementStatus.cancelled:
+        final by = a.cancelledBy == null ? '' : a.nameOf(a.cancelledBy!);
+        return [
+          _InfoBox(
+            color: Colors.white,
+            icon: Icons.block,
+            title: by.isEmpty ? 'Anlaşma iptal edildi' : '$by anlaşmayı iptal etti',
+            message: (a.cancelReason ?? '').isEmpty ? null : 'Sebep: ${a.cancelReason}',
+          ),
+        ];
+      case AgreementStatus.completed:
+      case AgreementStatus.disputed:
+        return const [];
+    }
+  }
+}
+
+class _PartyTile extends StatelessWidget {
+  const _PartyTile({
+    required this.label,
+    required this.name,
+    required this.uid,
+    required this.isMe,
+    required this.ready,
+    required this.showReady,
+  });
+
+  final String label;
+  final String name;
+  final String uid;
+  final bool isMe;
+  final bool ready;
+  final bool showReady;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: UserAvatar(name: name),
+        title: Text(isMe ? '$name (sen)' : name,
+            style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(label),
+        trailing: showReady
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    ready ? Icons.check_circle : Icons.schedule,
+                    color: ready ? Colors.green.shade700 : null,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(ready ? 'Hazır' : 'Bekleniyor'),
+                ],
+              )
+            : const Icon(Icons.chevron_right),
+        onTap: () => context.push(RoutePaths.publicProfilePath(uid)),
+      ),
+    );
+  }
+}
+
+/// Görüşme bilgisi kartı (şekil, bağlantı/yer, tarih).
+class _MeetingCard extends StatelessWidget {
+  const _MeetingCard({required this.agreement, required this.editable});
+
+  final Agreement agreement;
+  final bool editable;
+
+  Future<void> _edit(BuildContext context) async {
+    final ok = await showMeetingSheet(context, agreement);
+    if (ok && context.mounted) showAppSnackBar(context, 'Görüşme bilgisi kaydedildi.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final a = agreement;
+    if (a.meetingType == null) {
+      return NeoBox(
+        color: AppColors.yellow,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Görüşme nasıl olacak?',
+                style: theme.textTheme.titleMedium?.copyWith(color: AppColors.ink)),
+            const SizedBox(height: AppSpacing.xs),
+            const Text(
+              'Online ise görüşme bağlantısını, yüz yüze ise buluşma yerini '
+              'ekleyin. İkiniz de ekleyebilirsiniz.',
+              style: TextStyle(color: AppColors.ink),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.icon(
+              onPressed: () => _edit(context),
+              icon: const Icon(Icons.event_available_outlined),
+              label: const Text('Görüşmeyi planla'),
+            ),
+          ],
+        ),
+      );
+    }
+    final isOnline = a.meetingType == MeetingType.online;
+    return NeoBox(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(isOnline ? Icons.videocam_outlined : Icons.place_outlined),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text('${a.meetingType!.label} görüşme',
+                    style: theme.textTheme.titleMedium),
+              ),
+              if (editable)
+                TextButton(onPressed: () => _edit(context), child: const Text('Düzenle')),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (isOnline && a.meetingLink != null) ...[
+            SelectableText(a.meetingLink!, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                  onPressed: () => openExternalLink(context, a.meetingLink!),
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('Bağlantıyı aç'),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                  onPressed: () => copyToClipboard(context, a.meetingLink!),
+                  icon: const Icon(Icons.copy),
+                  label: const Text('Kopyala'),
+                ),
+              ],
+            ),
+          ],
+          if (!isOnline && a.meetingPlace != null)
+            Text(a.meetingPlace!, style: theme.textTheme.bodyLarge),
+          if (a.meetingAt != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text('Planlanan zaman: ${formatDateTime(a.meetingAt)}',
+                style: theme.textTheme.bodyMedium),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Hazırım" / "Hazır değilim".
+class _ReadyButton extends StatelessWidget {
+  const _ReadyButton({required this.agreement, required this.uid});
+
+  final Agreement agreement;
+  final String uid;
+
+  Future<void> _toggle(BuildContext context, bool ready) async {
+    final provider = context.read<AgreementProvider>();
+    final ok = await provider.setReady(agreement.id, uid, ready);
+    if (!context.mounted) return;
+    if (!ok) {
+      showAppSnackBar(context, provider.errorMessage ?? 'İşlem yapılamadı.',
+          isError: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final busy = context.watch<AgreementProvider>().isBusy;
+    final iAmReady = agreement.isReady(uid);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'İkiniz de "Hazırım" deyince ${agreement.credits} saatlik sayaç başlar. '
+          'Süre dolunca görüşme kendiliğinden biter.',
+          style: theme.textTheme.bodyMedium,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (iAmReady)
+          OutlinedButton.icon(
+            onPressed: busy ? null : () => _toggle(context, false),
+            icon: const Icon(Icons.undo),
+            label: const Text('Hazır değilim'),
+          )
+        else
+          FilledButton.icon(
+            onPressed: busy ? null : () => _toggle(context, true),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: const Text('Hazırım'),
+          ),
+      ],
+    );
+  }
+}
+
+/// Görüşme sürerken: geri sayım + erken bitir.
+class _SessionBox extends StatelessWidget {
+  const _SessionBox({required this.agreement});
+
+  final Agreement agreement;
+
+  Future<void> _endEarly(BuildContext context) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Görüşmeyi bitir',
+      message: 'Sayaç durur ve görüşme biter. Kredi aktarımı için ikinizin '
+          'de onayı gerekecek.',
+      confirmLabel: 'Bitir',
+    );
+    if (!ok || !context.mounted) return;
+    final provider = context.read<AgreementProvider>();
+    final done = await provider.endSession(agreement.id);
+    if (!context.mounted) return;
+    showAppSnackBar(context,
+        done ? 'Görüşme bitti.' : (provider.errorMessage ?? 'Bitirilemedi.'),
+        isError: !done);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final endsAt = agreement.sessionEndsAt;
+    return NeoBox(
+      color: AppColors.lime,
+      shadow: 5,
+      padding: const EdgeInsets.all(AppSpacing.lg - 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Görüşme sürüyor',
+              style: theme.textTheme.titleMedium?.copyWith(color: AppColors.ink)),
+          const SizedBox(height: AppSpacing.sm),
+          if (endsAt == null)
+            const Text('Sayaç başlatılıyor...', style: TextStyle(color: AppColors.ink))
+          else ...[
+            SessionCountdown(
+              endsAt: endsAt,
+              onFinished: () =>
+                  context.read<AgreementProvider>().endIfOver(agreement),
+              style: theme.textTheme.displaySmall?.copyWith(
+                color: AppColors.ink,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            Text('Bitiş: ${formatDateTime(endsAt)}',
+                style: const TextStyle(color: AppColors.ink)),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.ink,
+              backgroundColor: Colors.white,
+            ),
+            onPressed: () => _endEarly(context),
+            icon: const Icon(Icons.stop_circle_outlined),
+            label: const Text('Görüşmeyi erken bitir'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// İptal: sebep sorulur, kredi iade edilir.
+class _CancelButton extends StatelessWidget {
+  const _CancelButton({required this.agreement, required this.uid});
+
+  final Agreement agreement;
+  final String uid;
+
+  Future<void> _cancel(BuildContext context) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CancelDialog(),
+    );
+    if (reason == null || !context.mounted) return;
+    final provider = context.read<AgreementProvider>();
+    final ok = await provider.cancel(agreement, uid, reason);
+    if (!context.mounted) return;
+    showAppSnackBar(
+      context,
+      ok
+          ? 'Anlaşma iptal edildi, ${agreement.credits} kredi iade edildi.'
+          : (provider.errorMessage ?? 'İptal edilemedi.'),
+      isError: !ok,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = context.watch<AgreementProvider>().isBusy;
+    return TextButton.icon(
+      onPressed: busy ? null : () => _cancel(context),
+      icon: const Icon(Icons.close),
+      label: const Text('Anlaşmayı iptal et'),
+    );
+  }
+}
+
+class _CancelDialog extends StatefulWidget {
+  const _CancelDialog();
+
+  @override
+  State<_CancelDialog> createState() => _CancelDialogState();
+}
+
+class _CancelDialogState extends State<_CancelDialog> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: const Text('Anlaşmayı iptal et'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Bloke kredi hizmet alana iade edilir. Bu işlem geri alınamaz.'),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _controller,
+            maxLength: 300,
+            maxLines: 2,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: 'Sebep', errorText: _error),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Vazgeç'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: scheme.error,
+            foregroundColor: scheme.onError,
+            minimumSize: const Size(88, 40),
+          ),
+          onPressed: () {
+            final text = _controller.text.trim();
+            if (text.length < 3) {
+              setState(() => _error = 'Kısa bir sebep yaz');
+              return;
+            }
+            Navigator.of(context).pop(text);
+          },
+          child: const Text('İptal et'),
+        ),
+      ],
+    );
+  }
+}
+
+class _InfoBox extends StatelessWidget {
+  const _InfoBox({
+    required this.color,
+    required this.icon,
+    required this.title,
+    this.message,
+  });
+
+  final Color color;
+  final IconData icon;
+  final String title;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return NeoBox(
+      color: color,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: AppColors.ink),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: theme.textTheme.titleMedium?.copyWith(color: AppColors.ink)),
+                if (message != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(message!, style: const TextStyle(color: AppColors.ink)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

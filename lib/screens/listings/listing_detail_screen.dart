@@ -267,6 +267,15 @@ class _OwnerActions extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        if (listing.status == ListingStatus.inAgreement && listing.agreementId != null) ...[
+          FilledButton.icon(
+            onPressed: () =>
+                context.push(RoutePaths.agreementDetailPath(listing.agreementId!)),
+            icon: const Icon(Icons.handshake_outlined),
+            label: const Text('Anlaşmaya git'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (canEdit) ...[
           OutlinedButton.icon(
             onPressed: busy

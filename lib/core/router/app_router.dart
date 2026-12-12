@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/session_provider.dart';
 import '../../screens/admin/admin_catalog_screen.dart';
 import '../../screens/admin/admin_home_screen.dart';
+import '../../screens/agreements/agreement_detail_screen.dart';
 import '../../screens/agreements/agreements_screen.dart';
 import '../../screens/auth/banned_screen.dart';
 import '../../screens/bids/listing_bids_screen.dart';
@@ -137,6 +138,11 @@ GoRouter createRouter(SessionProvider session) {
         path: RoutePaths.listingBids,
         builder: (context, state) =>
             ListingBidsScreen(listingId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RoutePaths.agreementDetail,
+        builder: (context, state) =>
+            AgreementDetailScreen(agreementId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: RoutePaths.myBids,

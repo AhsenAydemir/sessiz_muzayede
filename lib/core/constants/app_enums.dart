@@ -119,3 +119,20 @@ enum ReportStatus {
   static ReportStatus fromValue(String? value) => ReportStatus.values
       .firstWhere((e) => e.value == value, orElse: () => ReportStatus.open);
 }
+
+/// Görüşme şekli (anlaşmada seçilir).
+enum MeetingType {
+  online('online', 'Online'),
+  inPerson('in_person', 'Yüz yüze');
+
+  const MeetingType(this.value, this.label);
+  final String value;
+  final String label;
+
+  static MeetingType? fromValue(String? value) {
+    for (final e in MeetingType.values) {
+      if (e.value == value) return e;
+    }
+    return null;
+  }
+}
