@@ -1,0 +1,45 @@
+################################################################################
+# AŞAMA 6 — ANLAŞMA | logic.txt
+################################################################################
+
+AGREEMENT MODELİ
+  sessionLength = Duration(hours: credits)
+  sessionEndsAt = sessionStartedAt + sessionLength
+  isSessionOver = in_session && now >= sessionEndsAt
+  isOngoing = completed ve cancelled dışındaki durumlar
+  otherId/otherName/nameOf/isReady(uid), readyField(isRequester)
+
+AGREEMENT SERVICE
+  watchMyAgreements(uid): where participants array-contains uid,
+    updatedAt'e göre istemcide sıralı.
+  accept(bid, actorId): runTransaction
+    okuma: bid (hâlâ pending mi, ben alan taraf mıyım), ilan (open mı)
+    yazma: agreements/{bidId} set, bid update(accepted), listing update
+    (in_agreement, agreementId), credit_transactions/{bidId}_block set,
+    wallets/{requesterId} update(balance: increment(-X), blocked:
+    increment(+X), lastTxId).
+    Sonra (transaction dışı): ilanın diğer pending/countered teklifleri
+    batch ile rejected (hata olsa da anlaşma geçerli).
+  saveMeeting(id, type, link, place, at): ready alanları false.
+  setReady(id, uid, ready): runTransaction; karşı taraf hazırsa
+    status in_session + sessionStartedAt serverTimestamp.
+  endSession(id): in_session → delivered, deliveredAt.
+  cancel(agreement, actorId, reason): runTransaction; active değilse hata;
+    agreement cancelled + {id}_refund + cüzdan (balance +X, blocked -X) +
+    ilan open/agreementId null.
+
+AGREEMENT PROVIDER
+  accept → String? (anlaşma id'si); endIfOver(a): süresi dolmuşsa sessizce
+  endSession (aynı anlaşma için tekrarı _ending kümesiyle engellenir).
+
+SESSION COUNTDOWN
+  Timer.periodic(1 sn) + ilk karede kontrol; kalan süre SS:DD:SS
+  (tabular rakamlar); sıfıra inince onFinished bir kez.
+
+LINK OPENER
+  openExternalLink: launchUrl(externalApplication); açılamazsa SnackBar.
+  copyToClipboard; isValidMeetingLink: https + host'ta nokta.
+  newMeetUrl = https://meet.google.com/new: "Meet'te toplantı oluştur"
+    Meet'i yeni toplantıyla açar; kullanıcı bağlantıyı kopyalar, kutudaki
+    yapıştır ikonu (Clipboard.getData) ile yapıştırır. Karşı taraf
+    "Bağlantıyı aç" ile aynı toplantıya girer.

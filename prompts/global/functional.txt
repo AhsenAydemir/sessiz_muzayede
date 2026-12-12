@@ -52,17 +52,15 @@ FR-5.6 U, "Teklifler ve talepler" ekranında gönderdiği ve kendisine gelen
        teklifleri durumlarıyla görür.
 
 ## 6. ANLAŞMA, GÖRÜŞME VE KREDİ (Aşama 6, 8, 9) ⏳
-FR-6.1 Kabul anında anlaşma oluşur ve ödeyenin kredisi bloke edilir.
-FR-6.2 Görüşme başlamadan önce iptalde bloke kredi iade edilir.
+FR-6.1 Kabul anında anlaşma oluşur ve ödeyenin kredisi bloke edilir. ✅
+FR-6.2 Görüşme başlamadan önce iptalde bloke kredi iade edilir. ✅
 FR-6.3 Anlaşmada görüşme şekli seçilir: Online (Google Meet vb. bağlantı,
        uygulama dışarıda açar) ya da Yüz yüze (yer + tarih/saat).
 FR-6.3a İki taraf "Hazırım" deyince görüşme başlar; süre = kredi × 1 saat.
-       Sayaç uygulamada geri sayar. Süre dolunca görüşme kendiliğinden
-       biter (Cloud Functions yok: endsAt yazılır, uygulama süre dolunca
-       durumu günceller, rules sadece endsAt geçmişse izin verir).
-       Taraflardan biri "Erken bitir" diyebilir.
-FR-6.3b Demo modu (sadece admin, Ayarlar): 1 kredi = 1 dakika; sunumda
-       sayacın bitişi gösterilebilsin diye.
+       Sayaç uygulamada geri sayar (bitiş = sessionStartedAt + kredi saat).
+       Süre dolunca görüşme kendiliğinden biter (Cloud Functions yok:
+       uygulama açık olan taraf durumu günceller). Taraflardan biri
+       "Erken bitir" diyebilir. ✅ (Aşama 6)
 FR-6.4 Görüşme bitince iki taraf da onaylar; çift onayda bloke kredi hizmet
        verene aktarılır. Biri itiraz ederse uyuşmazlık açılır.
 FR-6.5 U cüzdanını ve tüm kredi hareketlerini listeler.

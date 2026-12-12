@@ -44,4 +44,4 @@ DEĞİŞEN DOSYALAR
 KARAR (2026-12-07): Uygulama içi görüntülü arama yapılmaz. Anlaşmada görüşme
   şekli Online (dış bağlantı) / Yüz yüze seçilir; iki taraf "Hazırım" deyince
   kredi × 1 saatlik sayaç başlar, süre dolunca görüşme biter, sonra çift onay
-  ve aktarım. Demo modunda 1 kredi = 1 dakika. Uygulama Aşama 6 ve 9'da.
+  ve aktarım. Uygulama Aşama 6 ve 9'da. (Demo modu 2026-12-12'de kaldırıldı.)

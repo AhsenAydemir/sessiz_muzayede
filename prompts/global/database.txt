@@ -158,13 +158,13 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   completedAt  ts?
   --- Görüşme (karar 2026-12-07) ---
   meetingType  str   "online" | "in_person"
-  meetingLink  str?  online: Meet/Zoom bağlantısı (https ile başlar)
-  meetingPlace str?  yüz yüze: yer
+  meetingLink  str?  online: Meet/Zoom bağlantısı (https ile başlar, ≤300)
+  meetingPlace str?  yüz yüze: yer (3–120)
   meetingAt    ts?   planlanan tarih/saat
   requesterReady bool  "Hazırım"
   providerReady  bool
-  sessionStartedAt ts?  ikisi de hazır olunca
-  sessionEndsAt    ts?  sessionStartedAt + credits × (60 dk | demo: 1 dk)
+  sessionStartedAt ts?  ikisi de hazır olunca (sunucu saati)
+  (Bitiş saklanmaz: sessionStartedAt + credits saat, uygulamada hesaplanır.)
   Okuma: participants ve personel. Yazma: rules durum makinesi (rule.txt D3).
 
 ### 12) deliveries/{agreementId}           (id = agreementId)
@@ -283,6 +283,8 @@ T2 Teklif kabulü (Aşama 6): bids/{id}.status=accepted + agreements/{bidId} cre
    credit_transactions/{agreementId}_block + wallets/{requesterId}
    (balance-=X, blocked+=X, lastTxId). Aynı ilanın diğer açık teklifleri
    transaction SONRASI ayrı batch ile rejected yapılır.
+   Cüzdan FieldValue.increment ile güncellenir (karşı tarafın cüzdanı
+   okunamaz); rules hareket tutarını ve bakiyenin ≥ 0 kaldığını doğrular.
 T3 İptal (Aşama 6): agreements.status=cancelled (sadece active iken) +
    credit_transactions/{id}_refund + wallets/{requesterId} (blocked-=X, balance+=X)
    + listing in_agreement→open (listing tipi).
@@ -333,9 +335,3 @@ providerId == uid filtresi içerir).
   reviews: revieweeId ASC, createdAt DESC
   reports: status ASC, createdAt DESC
   disputes: status ASC, createdAt DESC
-
-## EK: app_config/general (Aşama 6, karar 2026-12-07)
-  demoMode     bool  true → görüşmede 1 kredi = 1 dakika (sunum için)
-  updatedAt    ts
-  Okuma: giriş yapmış herkes. Yazma: sadece admin (+ admin_logs).
-  (21. koleksiyon; ≥15 şartını zaten aşıyoruz.)

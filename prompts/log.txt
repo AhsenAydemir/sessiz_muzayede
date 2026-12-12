@@ -145,3 +145,31 @@
   yönetim için iki sorgu (ilanlarıma gelen + hizmetlerime gelen)
   StreamController ile birleştirildi. İlan sayfasındaki "Gelen teklifler"
   kalıyor.
+
+[2026-12-12 11:00] GLOBAL | functional.txt, database.txt, modules/05_teklifler/base.txt
+  Kullanıcı kararı: demo modu (1 kredi = 1 dakika, app_config) kaldırıldı;
+  kural her zaman 1 kredi = 1 saat. app_config koleksiyonu planlanmıyor.
+  Görüşme bitişi saklanmıyor: sessionStartedAt + kredi saat hesaplanır.
+
+[2026-12-12 11:40] AŞAMA 6 | prompts/modules/06_anlasma/{base,rule,logic,screens,authorization}.txt
+  Anlaşma modülü: teklif kabulü (T2 transaction: anlaşma + teklif accepted +
+  ilan in_agreement + bloke hareketi + cüzdan increment), ilanın diğer
+  tekliflerinin reddi, Anlaşmalar sekmesi (Süren/Biten), Anlaşma detayı,
+  görüşme planı (Online bağlantı / Yüz yüze yer, url_launcher), Hazırım,
+  geri sayım, süre dolunca ve erken bitirme, görüşme öncesi iptal (T3:
+  iade). Rules: agreements, cüzdan bloke/iade, bloke/iade hareketleri,
+  ilan ve teklif yeni geçişleri. Paket: url_launcher.
+
+[2026-12-12 12:00] AŞAMA 6 | lib/core/utils/link_opener.dart, screens/agreements/meeting_sheet.dart, modules/06_anlasma/{logic,screens,rule}.txt
+  Kullanıcı isteği: online görüşmede kullanıcı kendisi toplantı açmasın,
+  uygulama iki tarafa aynı bağlantıyı versin. Google Meet otomatik oda için
+  Calendar API + OAuth gerektirdiğinden Jitsi Meet seçildi: uygulama
+  https://meet.jit.si/SessizMuzayede-{rastgele} odası üretir, kutu dolu
+  gelir; istenirse kendi Meet/Zoom bağlantısı yapıştırılır.
+
+[2026-12-12 12:25] AŞAMA 6 | lib/core/utils/link_opener.dart, screens/agreements/meeting_sheet.dart, modules/06_anlasma/{logic,screens,rule}.txt
+  Jitsi denemesinde telefonda Jitsi uygulaması olmadığı için Play Store
+  açıldı. Kullanıcı kararı: herkeste olan Google Meet kullanılacak.
+  Otomatik Meet bağlantısı Google API + OAuth gerektirdiği için yarı
+  otomatik yol seçildi: "Meet'te toplantı oluştur" (meet.google.com/new)
+  → bağlantıyı kopyala → yapıştır ikonu. Jitsi kodu kaldırıldı.

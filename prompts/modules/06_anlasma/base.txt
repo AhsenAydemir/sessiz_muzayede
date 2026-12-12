@@ -1,0 +1,48 @@
+################################################################################
+# AŞAMA 6 — ANLAŞMA, KREDİ BLOKESİ VE GÖRÜŞME | base.txt
+################################################################################
+
+AMAÇ
+  Teklif kabul edilince anlaşma oluşur ve ödeyenin (hizmet alanın) kredisi
+  bloke edilir. Taraflar görüşmeyi planlar (Online bağlantı / Yüz yüze yer),
+  ikisi de "Hazırım" deyince kredi × 1 saatlik sayaç başlar, süre dolunca
+  görüşme biter. Görüşme başlamadan iptal edilirse kredi iade edilir.
+  Görüşme sonrası çift onay ve kredi aktarımı Aşama 9'da.
+
+KAPSAM
+  - Teklifi alan taraf "Kabul et" → T2 transaction (anlaşma + bloke).
+    İlanın diğer açık teklifleri otomatik reddedilir.
+  - Anlaşmalar sekmesi (Süren / Biten) ve Anlaşma detayı.
+  - Görüşmeyi planla: Online (https bağlantı, "Bağlantıyı aç", "Kopyala") /
+    Yüz yüze (buluşma yeri), isteğe bağlı tarih-saat.
+  - "Hazırım" / "Hazır değilim"; ikisi de hazır → in_session.
+  - Geri sayım (SS:DD:SS); süre dolunca otomatik bitiş; "Erken bitir".
+  - İptal (sadece görüşme başlamadan, sebep zorunlu) → T3 (iade).
+  - Teklif kartında kabul edilmişse "Anlaşmaya git"; ilan detayında da.
+
+KARAR (2026-12-12): Demo modu (1 kredi = 1 dakika) kaldırıldı. Kural her
+  zaman 1 kredi = 1 saat. Sayacın bitişi sunumda canlı gösterilmeyebilir.
+
+KOLEKSİYONLAR
+  agreements/{bidId} (database.txt 11, görüşme alanlarıyla 27 alan)
+  credit_transactions: {agreementId}_block, {agreementId}_refund
+  wallets: balance / blocked değişir (increment)
+
+YENİ DOSYALAR
+  lib/models/agreement.dart
+  lib/services/agreement_service.dart
+  lib/providers/agreement_provider.dart
+  lib/core/utils/link_opener.dart (url_launcher, pano, bağlantı doğrulama)
+  lib/widgets/agreement_card.dart, session_countdown.dart,
+    status_chip.dart'a AgreementStatusChip
+  lib/screens/agreements/agreement_detail_screen.dart, meeting_sheet.dart
+
+DEĞİŞEN DOSYALAR
+  agreements_screen (yeniden), bid_tile (Kabul et, Anlaşmaya git),
+  listing_detail_screen (Anlaşmaya git), app_enums (MeetingType,
+  AgreementStatus etiketleri), route_paths/app_router (/agreement/:id),
+  main.dart (AgreementService, AgreementProvider), app_constants (0.6.0),
+  firestore.rules, tools/surumleri_yaz.ps1.
+
+PAKET
+  flutter pub add url_launcher

@@ -1,0 +1,32 @@
+################################################################################
+# AŞAMA 6 — ANLAŞMA | rule.txt
+################################################################################
+
+R1  Kabul eden: teklifi ALAN taraf. İlan teklifinde ilan sahibi (aynı zamanda
+    ödeyen); doğrudan talepte hizmet veren (ödeyen karşı taraf).
+R2  Kabul tek transaction: bid accepted + agreement create + (ilan tipinde)
+    listing in_agreement + {id}_block hareketi + ödeyen cüzdanı
+    balance -X, blocked +X. Biri başarısızsa hiçbiri yazılmaz.
+R3  Bakiye asla eksiye düşmez: rules balance >= 0 ister. Doğrudan talepte
+    kabul eden ödeyenin bakiyesini göremez; yetmezse rules reddeder ve
+    'Ödeyecek kişinin kredisi yetmiyor olabilir.' gösterilir.
+R4  Anlaşma bilgileri (tutar, taraflar, başlık) kabul edilen teklifle
+    birebir aynı olmalı (rules bidMatches).
+R5  Cüzdan sadece aynı işlemde yazılan bloke/iade hareketiyle ve tam o tutar
+    kadar değişir; aynı hareket iki kez kullanılamaz (lastTxId daha önce
+    yoksa).
+R6  Görüşme bilgisi sadece active iken değişir; değişince iki tarafın
+    "hazır"ı sıfırlanır. Online → https bağlantı (≤300), Yüz yüze → yer
+    (3–120).
+R7  Görüşme başlangıcı sunucu saati (sessionStartedAt == request.time).
+    Bitiş = başlangıç + kredi saat; saklanmaz, hesaplanır.
+R8  Süre dolunca uygulama açık olan taraf in_session → delivered yapar
+    (liste ya da detay ekranı). İki taraf da "Erken bitir" diyebilir.
+R9  İptal sadece active iken (görüşme başlamadan), sebep 3–300 karakter;
+    tek transaction'da iade hareketi + cüzdan + (ilan tipinde) ilan tekrar
+    open ve agreementId null.
+R10 Anlaşma ve kredi hareketleri silinmez.
+R11 Online görüşme Google Meet ile: taraflardan biri "Meet'te toplantı
+    oluştur" ile toplantı açar, bağlantıyı anlaşmaya yapıştırır; ikisi de
+    aynı bağlantıyla girer. Uygulama içi görüntülü arama yapılmaz.
+    Otomatik Meet oluşturma (Calendar/Meet API + Google OAuth) kapsam dışı.

@@ -1,0 +1,41 @@
+################################################################################
+# AŞAMA 6 — ANLAŞMA | authorization.txt
+################################################################################
+
+agreements
+  read    taraflar (participants) ve moderatör/admin
+  create  aktif kullanıcı; 27 alan tam; teklif (önceki hali) pending ve
+          yazan teklifi alan taraf; tüm bilgiler teklifle aynı; status
+          active; bayraklar false; görüşme alanları null; aynı işlemde
+          {id}_block hareketi var
+  update  sadece taraflar, updatedAt == request.time ve:
+          1) active: görüşme bilgisi (geçerli) + iki "hazır" false
+          2) active + planlı: kendi "hazır"ım (karşı taraf hazırken true
+             yapmak 3. kurala gider)
+          3) active + karşı taraf hazır: kendi "hazır"ım true + in_session +
+             sessionStartedAt == request.time
+          4) in_session → delivered, deliveredAt == request.time
+          5) active → cancelled, cancelledBy == ben, sebep 3–300, aynı işlemde
+             {id}_refund hareketi
+  delete  YOK
+
+wallets update (yeni)
+  sadece balance/blocked/lastTxId/updatedAt; balance, blocked ≥ 0;
+  lastTxId bu işlemde yazılan hareket (önceden yok); hareketin anlaşmasının
+  tarafıyım; cüzdan anlaşmanın ödeyeninin;
+    block: anlaşma active, balance -X, blocked +X
+    refund: anlaşma cancelled, balance +X, blocked -X
+
+credit_transactions create (yeni)
+  {agreementId}_block / _refund; tutar == anlaşma kredisi; participants ==
+  anlaşmanın tarafları; createdBy == ben; ödeyenin cüzdanında lastTxId bu
+  hareket. Değiştirilemez, silinemez.
+
+listings update (yeni geçişler)
+  5) sahibi: open → in_agreement (anlaşma bu ilana ait ve active)
+  6) taraflardan biri: in_agreement → open, agreementId null (anlaşma
+     cancelled)
+
+bids update (yeni)
+  alan taraf: pending → accepted (aynı işlemde anlaşma active)
+  alan taraf: countered → rejected (başka teklif kabul edilince)

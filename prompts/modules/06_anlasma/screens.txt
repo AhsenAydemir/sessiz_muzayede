@@ -1,0 +1,53 @@
+################################################################################
+# AŞAMA 6 — ANLAŞMA | screens.txt
+################################################################################
+
+WIDGET'LAR
+  AgreementCard: NeoBox (görüşmedeyse limon); 'Hizmet alıyorsun' /
+    'Hizmet veriyorsun' + durum çipi; başlık; karşı taraf avatar + ad +
+    CreditPill; altta ne yapılacağını söyleyen satır ('Görüşmeyi
+    planlayın', 'Hazır olduğunda "Hazırım" de', 'Görüşme sürüyor', ...).
+  AgreementStatusChip: Görüşme bekliyor sarı, Görüşmede limon, Görüşme
+    bitti mavi, Tamamlandı nane, Uyuşmazlık turuncu, İptal beyaz.
+  SessionCountdown: büyük SS:DD:SS.
+
+1. AgreementsScreen (/agreements, sekme) — 'Anlaşmalar', CreditBadge,
+   TabBar Süren / Biten. Boş: 'Süren anlaşman yok' / 'Biten anlaşma yok'.
+   Liste açılınca süresi dolan görüşmeler bitirilir.
+
+2. AgreementDetailScreen (/agreement/:id) — mavi NeoBox başlık ('İlandan' /
+   'Doğrudan talep', durum, başlık, CreditPill + '{n} saatlik görüşme');
+   'Hizmet alan' ve 'Hizmet veren' kartları (görüşme planlıysa 'Hazır' /
+   'Bekleniyor'); kredi açıklaması (bloke / iade / aktarım).
+   active: görüşme kartı (yoksa sarı 'Görüşme nasıl olacak?' + 'Görüşmeyi
+     planla'; varsa şekil, bağlantı + 'Bağlantıyı aç' + 'Kopyala' ya da
+     yer, planlanan zaman, 'Düzenle'), 'Hazırım' / 'Hazır değilim',
+     'Anlaşmayı iptal et' (sebep diyaloğu).
+   in_session: limon kutu 'Görüşme sürüyor', geri sayım, 'Bitiş: ...',
+     'Görüşmeyi erken bitir' (onay); altında görüşme kartı.
+   delivered: nane kutu 'Görüşme bitti' (onay ve aktarım sonraki adımda).
+   cancelled: '{ad} anlaşmayı iptal etti', 'Sebep: ...'.
+   Yok/izin yok: 'Anlaşma bulunamadı'.
+
+3. MeetingSheet — 'Görüşmeyi planla', SegmentedButton Online / Yüz yüze,
+   'Meet'te toplantı oluştur' + açıklama + 'Görüşme bağlantısı' (yapıştır
+   ikonu, https doğrulama) ya da 'Buluşma yeri', tarih-saat
+   seçici (isteğe bağlı), 'Kaydet'.
+
+4. BidTile (değişti) — alan taraf 'Kabul et' → onay ('{n} kredin bloke
+   edilecek...') → anlaşma detayına gider. Kabul edilmiş teklifte
+   'Anlaşmaya git'.
+
+TEST SENARYOLARI (A ilan sahibi, B teklif veren)
+  T6.1 A, B'nin teklifini kabul eder → A'nın cüzdanında kullanılabilir
+       kredi düşer, bloke artar; ilan Keşfet'ten kalkar ('Anlaşmada').
+  T6.2 Aynı ilana C'nin teklifi varsa otomatik 'Reddedildi' olur.
+  T6.3 A'nın kredisi yetmezse 'Kredin yetmiyor...' ve kabul olmaz.
+  T6.4 Görüşmeyi planla: 'meet.google.com' (https yok) → hata; doğru
+       bağlantı → kart; 'Bağlantıyı aç' Meet/tarayıcıyı açar.
+  T6.5 A 'Hazırım' → B'de A 'Hazır'; B 'Hazırım' → ikisinde de sayaç.
+  T6.6 'Görüşmeyi erken bitir' → 'Görüşme bitti'.
+  T6.7 Yeni anlaşmada iptal (sebep yaz) → kredi iade, ilan tekrar açık.
+  T6.8 Görüşme başladıktan sonra iptal butonu görünmez.
+  T6.9 Doğrudan talepte hizmet veren 'Kabul et' → talep edenin kredisi
+       bloke olur.
