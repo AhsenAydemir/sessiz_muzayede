@@ -1,0 +1,46 @@
+################################################################################
+# AŞAMA 7 — MESAJLAŞMA VE BİLDİRİMLER | base.txt
+################################################################################
+
+AMAÇ
+  Taraflar görüşme gün/saatini uygulama içinde konuşabilsin (birebir
+  canlı sohbet) ve teklif/anlaşma olaylarından haberdar olsun (uygulama içi
+  bildirim; FCM yok, Spark plan).
+
+KAPSAM
+  - Mesajlar sekmesi: sohbet listesi (okunmamış kalın + nokta), alt menüde
+    okunmamış sohbet rozeti.
+  - Sohbet ekranı: canlı mesajlar (son 100), baloncuklar, yazma kutusu.
+  - Sohbet başlatma: herkese açık profilde hizmet kartındaki "Mesaj",
+    anlaşma detayında "{ad} ile mesajlaş".
+  - Bildirim zili (Keşfet, Anlaşmalar, Mesajlar, Profil AppBar'ları),
+    okunmamış sayısı rozette.
+  - Bildirimler ekranı: dokun → okundu + ilgili ekran; "Tümünü okundu yap";
+    sola kaydır → sil.
+  - Bildirim gönderilen olaylar: yeni teklif, doğrudan talep, karşı teklif,
+    karşı teklifin kabulü, teklif reddi, teklif kabulü (anlaşma), görüşme
+    planı, karşı taraf hazır / görüşme başladı, anlaşma iptali.
+
+KOLEKSİYONLAR
+  conversations/{a_b} (+ unreadBy), conversations/{id}/messages/{id},
+  notifications/{id}
+
+YENİ DOSYALAR
+  lib/models/conversation.dart, chat_message.dart, app_notification.dart
+    (+ NotificationTypes)
+  lib/services/chat_service.dart, notification_service.dart
+  lib/providers/chat_provider.dart, notification_provider.dart
+  lib/widgets/notification_bell.dart
+  lib/screens/chats/chat_screen.dart (chat_list_screen yeniden)
+  lib/screens/notifications/notifications_screen.dart
+
+DEĞİŞEN DOSYALAR
+  bid_provider, agreement_provider (NotificationService ile bildirim;
+  saveMeeting/setReady artık Agreement alır), meeting_sheet,
+  agreement_detail_screen (mesajlaş), public_profile_screen (Mesaj),
+  home_shell (Mesajlar rozeti), explore/agreements/my_profile AppBar (zil),
+  date_format (formatShortTime), route_paths/app_router (/chat/:id,
+  /notifications), main.dart, app_constants (0.7.0), firestore.rules.
+
+PAKET
+  Yeni paket yok.

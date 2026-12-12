@@ -1,0 +1,38 @@
+################################################################################
+# AŞAMA 7 — MESAJLAŞMA VE BİLDİRİMLER | screens.txt
+################################################################################
+
+WIDGET'LAR
+  NotificationBell: IconButton + Badge (9 üstü '9+'), dolu/boş zil,
+    → /notifications. Keşfet, Anlaşmalar, Mesajlar ve Profil AppBar'ında.
+  HomeShell Mesajlar ikonu: Badge(okunmamış sohbet sayısı).
+
+1. ChatListScreen (/chats, sekme) — 'Mesajlar', CreditBadge, zil. ListTile:
+   avatar, karşı taraf adı (okunmamışsa kalın), son mesaj (benimse
+   'Sen: ...'), sağda kısa zaman (bugün 'SS:DD', dün 'Dün', '3 Ara') ve
+   okunmamış noktası. Boş: 'Henüz mesajın yok' / 'Bir profilde ya da
+   anlaşmada "Mesaj" butonuyla sohbet başlat.'
+
+2. ChatScreen (/chat/:id) — AppBar karşı taraf adı (dokununca profil).
+   Baloncuklar: benim limon sağda, karşı taraf yüzey rengi solda; 1.5 px
+   çerçeve; altta saat ya da 'gönderiliyor'. Boş: 'İlk mesajı sen yaz' /
+   'Görüşme için uygun gün ve saati konuşabilirsiniz.' Altta 'Mesaj yaz'
+   kutusu (1–4 satır, 1000) + dolu gönder butonu.
+
+3. NotificationsScreen (/notifications) — 'Bildirimler', okunmamış varsa
+   'Tümünü okundu yap'. ListTile: türüne göre ikon, başlık (okunmamışsa
+   kalın + açık zemin), metin, tarih, nokta. Dokun → okundu + route.
+   Sola kaydır → sil. Boş: 'Bildirimin yok'.
+
+4. PublicProfileScreen — hizmet kartındaki 'Mesaj' sohbeti açar.
+5. AgreementDetailScreen — taraf kartlarının altında '{ad} ile mesajlaş'.
+
+TEST SENARYOLARI (A ve B hesapları)
+  T7.1 B, A'nın profilinde 'Mesaj' → sohbet açılır; 'Merhaba' gönder.
+  T7.2 A'da Mesajlar sekmesinde rozet 1; sohbet kalın; açınca rozet kalkar.
+  T7.3 A cevap yazar → B'de canlı görünür (sayfa yenilemeden).
+  T7.4 B, A'nın ilanına teklif verir → A'da zilde rozet; bildirime dokununca
+       'Gelen teklifler' açılır, rozet azalır.
+  T7.5 A karşı teklif / ret / kabul → B'de ilgili bildirim.
+  T7.6 'Tümünü okundu yap' → rozet 0. Bildirimi sola kaydır → silinir.
+  T7.7 Anlaşma detayında 'mesajlaş' → aynı sohbet açılır (yeni sohbet değil).

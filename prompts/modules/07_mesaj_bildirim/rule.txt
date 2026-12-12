@@ -1,0 +1,21 @@
+################################################################################
+# AŞAMA 7 — MESAJLAŞMA VE BİLDİRİMLER | rule.txt
+################################################################################
+
+R1  Sohbet id'si iki uid'nin alfabetik birleşimi ("a_b"): aynı iki kişi
+    arasında tek sohbet. İlk açılışta boş sohbet oluşur; mesajı olmayan
+    sohbet listede gösterilmez.
+R2  Mesaj 1–1000 karakter; gönderen sadece kendisi; mesaj değiştirilemez,
+    silinmez. Mesaj + sohbet özeti tek batch.
+R3  Okunmadı bilgisi: gönderince unreadBy = [karşı taraf]; sohbet açılınca
+    kullanıcı kendini listeden çıkarır.
+R4  Bildirimi işlemi yapan kullanıcı yazar (Cloud Functions yok), asıl
+    işlem başarılı olduktan SONRA. Bildirim yazılamazsa asıl işlem geri
+    alınmaz, hata yutulur.
+R5  Kendine bildirim yazılamaz. Başlık ≤ 80, metin ≤ 200 karakter, route
+    "/" ile başlar, tür izinli listeden.
+R6  Alıcı bildirimi sadece okundu yapabilir ya da silebilir.
+R7  Her mesaj için bildirim yazılmaz (gürültü); Mesajlar rozeti yeter.
+R8  Kompozit index yok: sohbetler array-contains, bildirimler toUid
+    eşitliği; sıralama istemcide. Mesajlar alt koleksiyonda tek alan
+    orderBy(createdAt desc) + limit(100).

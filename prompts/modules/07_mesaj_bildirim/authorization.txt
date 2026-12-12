@@ -1,0 +1,33 @@
+################################################################################
+# AŞAMA 7 — MESAJLAŞMA VE BİLDİRİMLER | authorization.txt
+################################################################################
+
+conversations/{convId}
+  read    giriş + (belge yok || katılımcı)
+  create  aktif kullanıcı; 6 alan tam; 2 katılımcı, ben içlerinde, alfabetik
+          sıralı ve id == "a_b"; participantNames anahtarları sadece
+          katılımcılar; iki kullanıcı da var; lastMessage '', lastSenderId
+          null, unreadBy [], updatedAt == request.time
+  update  katılımcı ve:
+          - mesaj özeti: lastSenderId == ben, lastMessage 1–1000,
+            unreadBy == katılımcılar − ben, updatedAt == request.time
+          - okundu: sadece unreadBy, unreadBy == eski − ben
+  delete  YOK
+
+conversations/{convId}/messages/{id}
+  read    üst sohbetin katılımcısı
+  create  aktif kullanıcı + katılımcı; senderId == ben; text 1–1000;
+          createdAt == request.time
+  update, delete YOK
+
+notifications/{id}
+  read    toUid == ben
+  create  aktif kullanıcı; 8 alan tam; fromUid == ben; toUid != ben ve
+          kullanıcı var; tür izinli listede; başlık ≤ 80; metin ≤ 200;
+          route "/" ile başlar; isRead false; createdAt == request.time
+  update  toUid == ben; sadece isRead → true
+  delete  toUid == ben
+
+ROL TABLOSU
+  Tüm roller aynı: sadece kendi sohbetleri ve kendi bildirimleri.
+  Moderatör/admin başkalarının mesajlarını OKUYAMAZ (gizlilik).

@@ -193,9 +193,11 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   participants list<str>  [a, b]
   participantNames map<str,str>  {uid: displayName}
   lastMessage  str
-  lastSenderId str
+  lastSenderId str?
+  unreadBy     list<str>  son mesajı okumamış katılımcı (gönderince [karşı taraf],
+                          açınca kendini çıkarır) → Mesajlar rozeti
   updatedAt    ts
-  Okuma/yazma: sadece participants.
+  Okuma/yazma: sadece participants. Mesajı olmayan sohbet listede gösterilmez.
 
 ### 15) conversations/{convId}/messages/{messageId}   (alt koleksiyon)
   senderId     str
@@ -211,13 +213,14 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
                      "agreement_cancelled" | "delivery_submitted" |
                      "delivery_revision" | "agreement_completed" | "message_new" |
                      "review_new" | "dispute_opened" | "dispute_resolved" |
-                     "direct_request" | "system"
+                     "direct_request" | "meeting_planned" | "system"
   title        str
   body         str
-  route        str   açılınca gidilecek go_router yolu ("/agreements/xyz")
+  route        str   açılınca gidilecek go_router yolu ("/agreement/xyz")
   isRead       bool
   createdAt    ts
-  Okuma: toUid. Oluşturma: fromUid==auth.uid. Güncelleme: toUid sadece isRead.
+  Okuma: toUid. Oluşturma: fromUid==auth.uid, toUid != auth.uid. Güncelleme:
+  toUid sadece isRead=true. (Her mesaj için bildirim YAZILMAZ; Mesajlar rozeti yeter.)
   Silme: toUid.
 
 ### 17) disputes/{agreementId}             (id = agreementId)

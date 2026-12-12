@@ -173,3 +173,11 @@
   Otomatik Meet bağlantısı Google API + OAuth gerektirdiği için yarı
   otomatik yol seçildi: "Meet'te toplantı oluştur" (meet.google.com/new)
   → bağlantıyı kopyala → yapıştır ikonu. Jitsi kodu kaldırıldı.
+
+[2026-12-12 13:10] AŞAMA 7 | prompts/modules/07_mesaj_bildirim/{base,rule,logic,screens,authorization}.txt, global/{database,architecture,functional}.txt
+  Mesajlaşma ve bildirim modülü. Kullanıcı ihtiyacı: görüşme gün/saatini
+  iki taraf uygulamada konuşabilsin. conversations ("a_b" id, unreadBy ile
+  okunmadı rozeti), messages alt koleksiyonu, notifications. Bildirimler
+  işlemi yapan kullanıcı tarafından başarılı işlemden sonra yazılır (Cloud
+  Functions yok); mesaj başına bildirim yok. Zil + Bildirimler ekranı,
+  Mesajlar sekmesi + rozet, profil ve anlaşmadan sohbet başlatma.

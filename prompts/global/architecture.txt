@@ -130,7 +130,7 @@ Yol sabitleri (RoutePaths):
   /agreements/:id/delivery      DeliveryScreen
   /agreements/:id/review        ReviewScreen
   /agreements/:id/dispute       DisputeFormScreen
-  /chats/:id                    ChatScreen
+  /chat/:id                     ChatScreen
   /notifications                NotificationsScreen
   /wallet                       WalletScreen
   /wallet/transactions          TransactionHistoryScreen

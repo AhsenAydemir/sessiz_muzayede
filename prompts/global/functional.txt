@@ -66,9 +66,12 @@ FR-6.4 Görüşme bitince iki taraf da onaylar; çift onayda bloke kredi hizmet
 FR-6.5 U cüzdanını ve tüm kredi hareketlerini listeler.
 FR-6.6 Kredi hareketleri değiştirilemez/silinemez; bakiye negatif olamaz.
 
-## 7. İLETİŞİM (Aşama 7) ⏳
-FR-7.1 İki kullanıcı birebir mesajlaşır (canlı).
-FR-7.2 U uygulama içi bildirimleri canlı alır, okundu işaretler, siler.
+## 7. İLETİŞİM (Aşama 7) ✅
+FR-7.1 İki kullanıcı birebir mesajlaşır (canlı); profil ve anlaşma
+       ekranından sohbet açılır; okunmamış sohbet sayısı alt menüde.
+FR-7.2 U uygulama içi bildirimleri canlı alır (zil rozeti), okundu
+       işaretler, tümünü okundu yapar, kaydırıp siler; bildirime dokununca
+       ilgili ekrana gider.
 
 ## 8. DEĞERLENDİRME (Aşama 9) ⏳
 FR-8.1 Tamamlanan anlaşmada taraflar birbirini 1–5 yıldız + yorumla bir kez

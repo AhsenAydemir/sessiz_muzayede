@@ -1,0 +1,44 @@
+################################################################################
+# AŞAMA 7 — MESAJLAŞMA VE BİLDİRİMLER | logic.txt
+################################################################################
+
+CONVERSATION MODELİ
+  sortedPair(a, b), idFor(a, b) = sortedPair.join('_'),
+  otherId/otherName(uid), isUnreadFor(uid).
+
+CHAT SERVICE
+  watchMyConversations(uid): participants array-contains uid; updatedAt'e
+    göre sıralı.
+  watchMessages(convId): orderBy createdAt desc, limit 100.
+  openConversation(myUid, myName, otherUid, otherName): doc get; yoksa
+    set {participants: sıralı, participantNames, lastMessage: '',
+    lastSenderId: null, unreadBy: [], updatedAt}. id döner.
+  send(convId, senderId, otherUid, text): batch {messages.set, conversation
+    update(lastMessage, lastSenderId, unreadBy: [otherUid], updatedAt)}.
+  markRead(convId, uid): unreadBy arrayRemove(uid); hata yutulur.
+
+NOTIFICATION SERVICE
+  watchMine(uid): toUid == uid; createdAt'e göre sıralı.
+  send(toUid, fromUid, type, title, body, route): toUid boş ya da kendisi
+    ise yazmaz; body 200'e kısaltılır; hata yutulur.
+  markRead, markAllRead (batch), delete.
+
+PROVIDER'LAR
+  ChatProvider ve NotificationProvider: ProxyProvider ile oturuma bağlı
+    (bindUser; profil hazır değilse null). unreadCount getter'ları.
+  BidProvider(BidService, NotificationService), AgreementProvider(
+    AgreementService, NotificationService): başarılı işlemden sonra:
+    placeListingBid → ilan sahibine bid_new (/listings/{id}/bids)
+    placeDirectRequest → hizmet sahibine direct_request (/bids)
+    counter → gönderene bid_countered
+    acceptCounter → alana system ("Son onay sende")
+    reject → gönderene bid_rejected
+    accept → gönderene bid_accepted (/agreement/{id})
+    saveMeeting → karşı tarafa meeting_planned
+    setReady(true) → karşı tarafa "Karşı taraf hazır" ya da "Görüşme başladı"
+    cancel → karşı tarafa agreement_cancelled (sebep metinde)
+
+SOHBET EKRANI
+  ListView(reverse: true): en yeni altta; createdAt null → "gönderiliyor".
+  Açıkken okunmamışsa build sonrası markRead. Gönderilemezse metin geri
+  konur.
