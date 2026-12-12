@@ -8,6 +8,7 @@ rules_version = '2';
 // Aşama 7: + conversations (+messages), notifications.
 // Aşama 8-9: + çift onay, kredi aktarımı, reviews.
 // Aşama 10: + disputes, reports, admin kararları (T5), kullanıcı yönetimi.
+// Aşama 11: + avatars, geniş katalog ikonları.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -210,8 +211,11 @@ service cloud.firestore {
     // ---------- categories (admin yönetir, herkes okur) ----------
     function validCategory(d) {
       return d.name is string && d.name.size() >= 2 && d.name.size() <= 40
-        && d.icon in ['code', 'school', 'translate', 'palette', 'music',
-                      'home_repair', 'fitness', 'other']
+        && d.icon in ['math', 'physics', 'chemistry', 'biology', 'literature', 'social',
+                      'translate', 'exam', 'code', 'data', 'it', 'office', 'palette',
+                      'camera', 'music', 'art', 'career', 'marketing', 'finance', 'growth',
+                      'fitness', 'food', 'home_repair', 'car', 'paperwork', 'care',
+                      'school', 'other']
         && d.order is int && d.order >= 0 && d.order <= 999
         && d.isActive is bool;
     }
@@ -940,6 +944,18 @@ service cloud.firestore {
       allow delete: if signedIn()
         && resource.data.reporterId == uid()
         && resource.data.status == 'open';
+    }
+
+    // ---------- avatars/{uid}: profil fotoğrafı (küçük JPEG, base64) ----------
+    match /avatars/{userId} {
+      allow read: if signedIn();
+      allow create, update: if isActiveUser() && uid() == userId
+        && hasExactly(request.resource.data, ['data', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() > 0
+        && request.resource.data.data.size() <= 210000
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && uid() == userId;
     }
 
     // ---------- admin_logs: denetim kaydı ----------
