@@ -6,6 +6,7 @@ rules_version = '2';
 // Aşama 5: + bids, counter_offers.
 // Aşama 6: + agreements, cüzdan bloke/iade, bloke/iade hareketleri.
 // Aşama 7: + conversations (+messages), notifications.
+// Aşama 8-9: + çift onay, kredi aktarımı, reviews.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -123,25 +124,35 @@ service cloud.firestore {
         && !exists(docPath('credit_transactions', request.resource.data.lastTxId))
         && walletMoveOk(userId,
              getAfter(docPath('credit_transactions', request.resource.data.lastTxId)).data);
-      // Aktarım (Aşama 9) ve admin kararları (Aşama 10) sonra eklenir
+      // Admin kararları (Aşama 10) sonra eklenir
       allow delete: if false;
     }
 
     // Bloke: balance -X, blocked +X. İade: blocked -X, balance +X.
+    // Aktarım: ödeyenin blocked -X, hizmet verenin balance +X.
     // Hareket anlaşmaya bağlı olmalı ve işlemi yapan anlaşmanın tarafı olmalı.
     function walletMoveOk(userId, t) {
       let a = getAfter(docPath('agreements', t.agreementId)).data;
       let d = request.resource.data;
       let r = resource.data;
       return uid() in a.participants
-        && a.requesterId == userId
         && t.amount == a.credits
         && ((t.type == 'block' && a.status == 'active'
+              && a.requesterId == userId
               && d.balance == r.balance - t.amount
               && d.blocked == r.blocked + t.amount)
           || (t.type == 'refund' && a.status == 'cancelled'
+              && a.requesterId == userId
               && d.balance == r.balance + t.amount
-              && d.blocked == r.blocked - t.amount));
+              && d.blocked == r.blocked - t.amount)
+          || (t.type == 'transfer' && a.status == 'completed'
+              && a.requesterId == userId
+              && d.balance == r.balance
+              && d.blocked == r.blocked - t.amount)
+          || (t.type == 'transfer' && a.status == 'completed'
+              && a.providerId == userId
+              && d.balance == r.balance + t.amount
+              && d.blocked == r.blocked));
     }
 
     // ---------- credit_transactions ----------
@@ -181,7 +192,11 @@ service cloud.firestore {
               && t.fromUid == a.requesterId && t.toUid == null)
           || (t.type == 'refund' && txId == t.agreementId + '_refund'
               && a.status == 'cancelled'
-              && t.fromUid == null && t.toUid == a.requesterId));
+              && t.fromUid == null && t.toUid == a.requesterId)
+          || (t.type == 'transfer' && txId == t.agreementId + '_transfer'
+              && a.status == 'completed'
+              && t.fromUid == a.requesterId && t.toUid == a.providerId
+              && getAfter(docPath('wallets', a.providerId)).data.lastTxId == txId));
     }
 
     match /credit_transactions/{txId} {
@@ -359,6 +374,14 @@ service cloud.firestore {
           && uid() in getAfter(docPath('agreements', resource.data.agreementId)).data.participants
           && getAfter(docPath('agreements', resource.data.agreementId)).data.status
                == 'cancelled')
+        // 7) Anlaşma tamamlanınca ilan da tamamlanır
+        || (signedIn()
+          && resource.data.status == 'in_agreement'
+          && request.resource.data.status == 'completed'
+          && onlyChanged(['status', 'updatedAt'])
+          && uid() in getAfter(docPath('agreements', resource.data.agreementId)).data.participants
+          && getAfter(docPath('agreements', resource.data.agreementId)).data.status
+               == 'completed')
       );
       // CRUD: sahibi sadece iptal/süresi dolmuş ve anlaşmasız ilanı siler
       allow delete: if signedIn()
@@ -554,6 +577,14 @@ service cloud.firestore {
       return a.requesterId == uid() ? a.providerReady : a.requesterReady;
     }
 
+    function myApprovedField(a) {
+      return a.requesterId == uid() ? 'requesterApproved' : 'providerApproved';
+    }
+
+    function otherApproved(a) {
+      return a.requesterId == uid() ? a.providerApproved : a.requesterApproved;
+    }
+
     function validMeeting(d) {
       return (d.meetingType == 'online'
                 && d.meetingLink is string && d.meetingLink.matches('https://.+')
@@ -625,6 +656,20 @@ service cloud.firestore {
             && request.resource.data.status == 'delivered'
             && request.resource.data.deliveredAt == request.time
             && onlyChanged(['status', 'deliveredAt', 'updatedAt']))
+          // 6) Görüşme sonrası kendi onayım (karşı taraf henüz onaylamadı)
+          || (resource.data.status == 'delivered'
+            && otherApproved(resource.data) == false
+            && request.resource.data[myApprovedField(resource.data)] == true
+            && onlyChanged([myApprovedField(resource.data), 'updatedAt']))
+          // 7) İkinci onay (T4): tamamlanır, aynı işlemde aktarım hareketi
+          || (resource.data.status == 'delivered'
+            && otherApproved(resource.data) == true
+            && request.resource.data[myApprovedField(resource.data)] == true
+            && request.resource.data.status == 'completed'
+            && request.resource.data.completedAt == request.time
+            && onlyChanged([myApprovedField(resource.data), 'status', 'completedAt',
+                            'updatedAt'])
+            && existsAfter(docPath('credit_transactions', agreementId + '_transfer')))
           // 5) Görüşme başlamadan iptal (T3): aynı işlemde iade hareketi
           || (resource.data.status == 'active'
             && request.resource.data.status == 'cancelled'
@@ -741,6 +786,34 @@ service cloud.firestore {
         && onlyChanged(['isRead'])
         && request.resource.data.isRead == true;
       allow delete: if signedIn() && resource.data.toUid == uid();
+    }
+
+    // ---------- reviews: {agreementId}_{reviewerId} ----------
+    match /reviews/{reviewId} {
+      // Profilde herkese açık
+      allow read: if signedIn();
+      allow create: if isActiveUser()
+        && hasExactly(request.resource.data,
+             ['agreementId', 'reviewerId', 'reviewerName', 'revieweeId', 'rating',
+              'comment', 'createdAt'])
+        && reviewId == request.resource.data.agreementId + '_' + uid()
+        && request.resource.data.reviewerId == uid()
+        && reviewOk(request.resource.data);
+      // Değerlendirme değiştirilemez, silinemez
+      allow update, delete: if false;
+    }
+
+    // Anlaşma tamamlanmış, yazan taraf, değerlendirilen karşı taraf
+    function reviewOk(d) {
+      let a = get(docPath('agreements', d.agreementId)).data;
+      return a.status == 'completed'
+        && uid() in a.participants
+        && d.revieweeId in a.participants
+        && d.revieweeId != uid()
+        && d.reviewerName is string
+        && d.rating is int && d.rating >= 1 && d.rating <= 5
+        && d.comment is string && d.comment.size() <= 500
+        && d.createdAt == request.time;
     }
 
     // ---------- admin_logs: denetim kaydı ----------
