@@ -127,8 +127,8 @@ class _CategoriesTab extends StatelessWidget {
                         leading: Icon(CategoryIcons.of(c.icon)),
                         title: Text(c.name),
                         subtitle: Text(
-                            'Sıra ${c.order} · $skillCount beceri'
-                            '${c.isActive ? '' : ' · Pasif'}'),
+                            'Sıra ${c.order}, $skillCount beceri'
+                            '${c.isActive ? '' : ', pasif'}'),
                         trailing: const Icon(Icons.edit_outlined),
                         onTap: () => showCategoryDialog(context, category: c),
                       ),

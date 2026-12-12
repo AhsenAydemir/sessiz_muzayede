@@ -51,7 +51,7 @@ class AdminService {
       }
 
       if (role != user.role) {
-        log('role_change', '${user.displayName}: ${user.role.label} → ${role.label}');
+        log('role_change', '${user.displayName}: ${user.role.label} rolünden ${role.label} rolüne');
       }
       if (isBanned != user.isBanned) {
         log(isBanned ? 'ban' : 'unban', user.displayName);

@@ -99,7 +99,7 @@ class SettingsScreen extends StatelessWidget {
                   leading: Icon(Icons.info_outline),
                   title: Text(AppConstants.appName),
                   subtitle: Text(
-                    'Sürüm ${AppConstants.appVersion} · Yetenek takası uygulaması',
+                    'Sürüm ${AppConstants.appVersion}, yetenek takası uygulaması',
                   ),
                 ),
               ),
