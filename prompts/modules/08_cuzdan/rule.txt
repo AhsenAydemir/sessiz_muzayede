@@ -1,0 +1,10 @@
+################################################################################
+# AŞAMA 8 — CÜZDAN | rule.txt
+################################################################################
+
+R1  Cüzdan ekranı sadece okur; kredi her zaman anlaşma işlemlerinin
+    transaction'larıyla değişir (06, 09).
+R2  Listede sadece fromUid ya da toUid ben olan hareketler görünür (karşı
+    tarafın blokesi gizlenir).
+R3  İşaretler bakan kişiye göre: hoş geldin +X, bloke −X, iade +X,
+    aktarım alan için +X ("Kazanıldı"), ödeyen için X ("Blokeden aktarıldı").

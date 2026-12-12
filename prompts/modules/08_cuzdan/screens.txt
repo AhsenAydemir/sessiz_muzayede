@@ -1,0 +1,17 @@
+################################################################################
+# AŞAMA 8 — CÜZDAN | screens.txt
+################################################################################
+
+WalletScreen (/wallet) — 'Cüzdan'. Sarı NeoBox: 'Harcanabilir kredi', büyük
+  sayı, '{n} kredi devam eden anlaşmalarda bloke', '1 kredi 1 saatlik yardım
+  demek. Yardım ettikçe kazanır, yardım aldıkça harcarsın.'
+  'Hareketler' başlığı; Card + ListTile: ikon (hediye, kilit, geri al, ok),
+  etiket ('Hoş geldin kredisi', 'Bloke edildi', 'İade edildi', 'Kazanıldı',
+  'Blokeden aktarıldı'), açıklama + tarih, sağda işaretli tutar (artılar
+  yeşil). Boş: 'Henüz hareket yok'.
+
+TEST SENARYOLARI
+  T8.1 Yeni kullanıcı: tek satır 'Hoş geldin kredisi +3'.
+  T8.2 Teklif kabulünden sonra ödeyende 'Bloke edildi −X'.
+  T8.3 İptal sonrası 'İade edildi +X', harcanabilir kredi geri gelir.
+  T8.4 Kredi rozetine ve profil kartına dokununca cüzdan açılır.

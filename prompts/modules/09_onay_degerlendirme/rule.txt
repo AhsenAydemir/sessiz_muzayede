@@ -1,0 +1,14 @@
+################################################################################
+# AŞAMA 9 — ONAY VE DEĞERLENDİRME | rule.txt
+################################################################################
+
+R1  Onay sadece delivered iken; her taraf kendi onay alanını true yapar.
+R2  İkinci onay tek transaction (T4): anlaşma completed + completedAt,
+    {id}_transfer hareketi, ödeyenin blocked −X, hizmet verenin balance +X,
+    ilan completed. Biri başarısızsa hiçbiri yazılmaz.
+R3  Aktarım geri alınamaz; onay diyaloğu bunu söyler.
+R4  Değerlendirme: anlaşma completed, yazan taraf, değerlendirilen karşı
+    taraf, 1–5 tam sayı, yorum ≤ 500. id {agreementId}_{uid} → anlaşma
+    başına kişi başı tek. Değiştirilemez, silinemez.
+R5  Puan ortalaması saklanmaz; profilde değerlendirmelerden hesaplanır.
+R6 "Sorun var" bu aşamada bilgi verir; uyuşmazlık Aşama 10'da açılır.

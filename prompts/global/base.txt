@@ -106,7 +106,7 @@ dependencies (pubspec.lock):
   url_launcher: 6.3.3
   flutter_localizations: sdk: flutter
 
-Yazılma tarihi: 2026-12-12 13:48
+Yazılma tarihi: 2026-12-12 14:07
 # <<< SURUMLER_BITIS
 
 Yapay zekâ bu projeyi yeniden üretirken yukarıdaki sürümleri kullanmalıdır.

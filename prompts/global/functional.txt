@@ -62,8 +62,8 @@ FR-6.3a İki taraf "Hazırım" deyince görüşme başlar; süre = kredi × 1 sa
        uygulama açık olan taraf durumu günceller). Taraflardan biri
        "Erken bitir" diyebilir. ✅ (Aşama 6)
 FR-6.4 Görüşme bitince iki taraf da onaylar; çift onayda bloke kredi hizmet
-       verene aktarılır. Biri itiraz ederse uyuşmazlık açılır.
-FR-6.5 U cüzdanını ve tüm kredi hareketlerini listeler.
+       verene aktarılır. Biri itiraz ederse uyuşmazlık açılır. ✅
+FR-6.5 U cüzdanını ve tüm kredi hareketlerini listeler. ✅
 FR-6.6 Kredi hareketleri değiştirilemez/silinemez; bakiye negatif olamaz.
 
 ## 7. İLETİŞİM (Aşama 7) ✅
@@ -73,7 +73,7 @@ FR-7.2 U uygulama içi bildirimleri canlı alır (zil rozeti), okundu
        işaretler, tümünü okundu yapar, kaydırıp siler; bildirime dokununca
        ilgili ekrana gider.
 
-## 8. DEĞERLENDİRME (Aşama 9) ⏳
+## 8. DEĞERLENDİRME (Aşama 9) ✅
 FR-8.1 Tamamlanan anlaşmada taraflar birbirini 1–5 yıldız + yorumla bir kez
        değerlendirir; ortalama profilde görünür.
 

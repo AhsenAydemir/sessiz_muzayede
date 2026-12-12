@@ -181,3 +181,11 @@
   işlemi yapan kullanıcı tarafından başarılı işlemden sonra yazılır (Cloud
   Functions yok); mesaj başına bildirim yok. Zil + Bildirimler ekranı,
   Mesajlar sekmesi + rozet, profil ve anlaşmadan sohbet başlatma.
+
+[2026-12-12 14:40] AŞAMA 8-9 | prompts/modules/08_cuzdan/*, prompts/modules/09_onay_degerlendirme/*, global/{database,functional,architecture}.txt
+  Kullanıcı isteği: kredi aktarılmadığı için testler yapılamıyor, 8 ve 9
+  birlikte yazıldı. Cüzdan ekranı (bakiye, bloke, hareketler), görüşme
+  sonrası çift onay ve T4 aktarım transaction'ı (ödeyenin blokesi −X,
+  hizmet verenin bakiyesi +X, ilan tamamlandı), değerlendirme (1–5 yıldız,
+  yorum; profilde ortalama). deliveries koleksiyonu görüşme modeli nedeniyle
+  kaldırıldı. "Sorun var" Aşama 10'da uyuşmazlığa bağlanacak.

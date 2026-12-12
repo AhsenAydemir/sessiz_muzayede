@@ -1,0 +1,25 @@
+################################################################################
+# AŞAMA 9 — ONAY VE DEĞERLENDİRME | authorization.txt
+################################################################################
+
+agreements update (yeni)
+  6) delivered, karşı taraf onaylamamış: sadece kendi onay alanım → true
+  7) delivered, karşı taraf onaylamış: kendi onayım + completed +
+     completedAt == request.time; aynı işlemde {id}_transfer hareketi
+
+wallets update (yeni durum: transfer, anlaşma completed)
+  ödeyen: balance aynı, blocked −X; hizmet veren: balance +X, blocked aynı
+
+credit_transactions create (yeni)
+  {id}_transfer: from requester, to provider, tutar == anlaşma kredisi,
+  iki cüzdanın lastTxId'si bu hareket
+
+listings update (yeni)
+  7) taraf: in_agreement → completed (anlaşma completed)
+
+reviews
+  read    giriş yapmış herkes
+  create  aktif kullanıcı; 7 alan tam; id == agreementId_ben; reviewerId ==
+          ben; anlaşma completed ve tarafıyım; revieweeId karşı taraf;
+          rating 1–5 int; comment ≤ 500; createdAt == request.time
+  update, delete YOK

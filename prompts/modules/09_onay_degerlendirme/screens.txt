@@ -1,0 +1,26 @@
+################################################################################
+# AŞAMA 9 — ONAY VE DEĞERLENDİRME | screens.txt
+################################################################################
+
+AgreementDetailScreen
+  delivered: nane NeoBox 'Görüşme bitti', bitiş zamanı, iki satır
+    '{ad}: onayladı / onay bekleniyor', 'Görüşme gerçekleşti, onaylıyorum'
+    (onay diyaloğu; ikinci onaysa 'Onaylarsan X kredi ... aktarılır. Bu işlem
+    geri alınamaz.'), onayladıysam 'Onayını verdin. Karşı tarafın onayı
+    bekleniyor.', 'Sorun var' (şimdilik bilgi).
+  completed: 'Anlaşma tamamlandı' kutusu ('{tarih} tarihinde X kredi
+    aktarıldı.'); değerlendirme yoksa '{ad} adlı kişiyi değerlendir', varsa
+    'Değerlendirmen' (yıldızlar + yorum).
+ReviewSheet: '{ad} nasıldı?', 5 büyük yıldız (turuncu), 'Yorum (isteğe
+  bağlı)' 500, 'Değerlendirmeyi gönder'; yıldız seçilmezse 'Yıldız seç'.
+PublicProfileScreen: 'Değerlendirmeler' bölümü; ortalama yıldız + '4.5
+  (2 değerlendirme)'; son 10 değerlendirme kartı. Boş: 'Henüz değerlendirme
+  yok'.
+
+TEST SENARYOLARI (A ödeyen, B hizmet veren; görüşmesi bitmiş anlaşma)
+  T9.1 B onaylar → A'da 'B: onayladı'; A'ya bildirim.
+  T9.2 A onaylar → 'Anlaşma tamamlandı'; A'nın blokesi −X, B'nin
+       harcanabilir kredisi +X; iki cüzdanda da aktarım satırı.
+  T9.3 İlan 'Tamamlandı' olur (İlanlarım > Geçmiş).
+  T9.4 A değerlendirir (4 yıldız) → B'nin profilinde görünür, B'ye bildirim.
+  T9.5 Aynı anlaşmada ikinci değerlendirme butonu görünmez.

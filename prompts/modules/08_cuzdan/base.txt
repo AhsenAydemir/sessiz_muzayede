@@ -1,0 +1,19 @@
+################################################################################
+# AŞAMA 8 — CÜZDAN | base.txt
+################################################################################
+
+AMAÇ
+  Kullanıcı harcanabilir ve bloke kredisini, tüm kredi hareketlerini
+  (hoş geldin, bloke, iade, aktarım) tek ekranda görür.
+
+KAPSAM
+  - WalletScreen (/wallet): sarı NeoBox'ta büyük harcanabilir kredi, bloke
+    satırı, açıklama; altında hareket listesi.
+  - Girişler: AppBar'daki sarı kredi rozeti (CreditBadge) ve Profil'deki
+    "Cüzdanım" kartı ("Hareketler >").
+
+DOSYALAR
+  Yeni: lib/screens/wallet/wallet_screen.dart
+  Değişen: services/wallet_service.dart (watchTransactions),
+  widgets/credit_badge.dart (dokununca cüzdan), my_profile_screen (kart
+  dokunulabilir), route_paths/app_router (/wallet).

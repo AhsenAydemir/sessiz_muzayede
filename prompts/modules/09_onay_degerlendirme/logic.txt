@@ -1,0 +1,21 @@
+################################################################################
+# AŞAMA 9 — ONAY VE DEĞERLENDİRME | logic.txt
+################################################################################
+
+AgreementService.approve(id, uid) → bool (tamamlandı mı):
+  runTransaction: anlaşmayı oku; delivered değilse hata.
+  Karşı taraf onaylamadıysa: sadece {benimAlan: true, updatedAt}.
+  Onayladıysa: {benimAlan: true, status: completed, completedAt}
+    + credit_transactions/{id}_transfer {type: transfer, amount: X,
+      fromUid: requester, toUid: provider, participants, description,
+      createdBy, createdAt}
+    + wallets/{requester} {blocked: increment(−X), lastTxId}
+    + wallets/{provider} {balance: increment(+X), lastTxId}
+    + (listing tipi) listings {status: completed}.
+AgreementProvider.approve: sonra karşı tarafa bildirim ('Görüşme onaylandı'
+  ya da 'Anlaşma tamamlandı', agreement_completed).
+ReviewService: watchReviewsOf(uid) (revieweeId), watchMyReview(agreementId,
+  uid), create(agreement, reviewerId, rating, comment).
+ReviewProvider.create: sonra değerlendirilene review_new bildirimi
+  (/users/{uid}).
+RatingSummary.of(reviews): ortalama + sayı.

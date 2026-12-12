@@ -1,0 +1,24 @@
+################################################################################
+# AŞAMA 9 — GÖRÜŞME SONRASI ONAY, AKTARIM VE DEĞERLENDİRME | base.txt
+################################################################################
+
+AMAÇ
+  Görüşme bitince (delivered) iki taraf da "Görüşme gerçekleşti,
+  onaylıyorum" der; ikinci onayda bloke kredi hizmet verene aktarılır ve
+  anlaşma tamamlanır. Sonra taraflar birbirini 1–5 yıldız + yorumla bir kez
+  değerlendirir; değerlendirmeler herkese açık profilde görünür.
+
+KARAR (2026-12-12): deliveries koleksiyonu kaldırıldı. Görüşme modelinde
+  "teslimat" görüşmenin bitişidir (deliveredAt); ayrıca teslimat notu ve
+  revizyon akışı yoktur. Sorun olursa "Sorun var" → uyuşmazlık (Aşama 10).
+
+DOSYALAR
+  Yeni: models/review.dart (+ RatingSummary), services/review_service.dart,
+  providers/review_provider.dart, widgets/review_sheet.dart,
+  widgets/review_list.dart (StarRow, ReviewList).
+  Değişen: services/agreement_service.dart (approve, T4),
+  providers/agreement_provider.dart (approve + bildirim),
+  agreement_detail_screen (_ApproveSection, _CompletedSection),
+  public_profile_screen (Değerlendirmeler), app_notification
+  (agreementCompleted, reviewNew), main.dart (ReviewService, ReviewProvider),
+  app_constants (0.9.0), firestore.rules.

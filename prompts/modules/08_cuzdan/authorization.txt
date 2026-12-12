@@ -1,0 +1,7 @@
+################################################################################
+# AŞAMA 8 — CÜZDAN | authorization.txt
+################################################################################
+
+wallets read: sahibi ve admin (değişmedi).
+credit_transactions read: participants içindeyim ya da admin (değişmedi).
+Bu aşamada yeni yazma kuralı yok.

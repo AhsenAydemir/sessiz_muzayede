@@ -1,0 +1,8 @@
+################################################################################
+# AŞAMA 8 — CÜZDAN | logic.txt
+################################################################################
+
+WalletService.watchTransactions(uid): credit_transactions where participants
+  array-contains uid → from/to ben olanlar → createdAt'e göre yeniden eskiye.
+WalletScreen: WalletProvider.wallet (canlı) + hareket akışı; satıra dokununca
+  hareketin anlaşması açılır (agreementId varsa).

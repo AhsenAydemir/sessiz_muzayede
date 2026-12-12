@@ -195,7 +195,7 @@ Bilinmeyen yol → NotFoundScreen (errorBuilder).
   prompts/modules/06_anlasma_kredi           Anlaşma + bloke/iade
   prompts/modules/07_mesaj_bildirim          Mesajlaşma, uygulama içi bildirim
   prompts/modules/08_cuzdan                  Cüzdan ve kredi hareketleri ekranları
-  prompts/modules/09_teslimat_degerlendirme  Teslimat, çift onay, aktarım, değerlendirme
+  prompts/modules/09_onay_degerlendirme      Görüşme sonrası çift onay, aktarım, değerlendirme
   prompts/modules/10_uyusmazlik_yonetim      Uyuşmazlık, şikâyet, moderatör, admin
   prompts/modules/11_test_cila               Test, hata düzeltme, cilalama
 Her klasörde: base.txt, rule.txt, logic.txt, screens.txt, authorization.txt.

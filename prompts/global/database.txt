@@ -167,7 +167,10 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   (Bitiş saklanmaz: sessionStartedAt + credits saat, uygulamada hesaplanır.)
   Okuma: participants ve personel. Yazma: rules durum makinesi (rule.txt D3).
 
-### 12) deliveries/{agreementId}           (id = agreementId)
+### 12) deliveries/{agreementId}           KALDIRILDI (2026-12-12)
+  Görüşme modeliyle teslimat kaydına gerek kalmadı: görüşmenin bitişi
+  agreements.deliveredAt, onaylar requesterApproved/providerApproved.
+  (Eski tanım aşağıda tarihçe için duruyor.)
   agreementId  str
   providerId   str
   requesterId  str
@@ -291,9 +294,12 @@ T2 Teklif kabulü (Aşama 6): bids/{id}.status=accepted + agreements/{bidId} cre
 T3 İptal (Aşama 6): agreements.status=cancelled (sadece active iken) +
    credit_transactions/{id}_refund + wallets/{requesterId} (blocked-=X, balance+=X)
    + listing in_agreement→open (listing tipi).
-T4 Tamamlama (Aşama 9): agreements.status=completed, requesterApproved=true +
-   credit_transactions/{id}_transfer + wallets/{requesterId} (blocked-=X) +
-   wallets/{providerId} (balance+=X) + listings.status=completed.
+T4 Tamamlama (Aşama 9): delivered iken taraflar sırayla onaylar. İkinci onay
+   veren tek transaction'da: kendi onayı + agreements.status=completed,
+   completedAt + credit_transactions/{id}_transfer (from requester, to
+   provider) + wallets/{requesterId} (blocked-=X) + wallets/{providerId}
+   (balance+=X) + listings.status=completed (listing tipi). İki cüzdanın
+   lastTxId'si = aktarım id'si.
 T5 Admin kararı (Aşama 10): T3 veya T4'ün admin sürümü + disputes.status=resolved_*
    + admin_logs create.
 
@@ -307,13 +313,14 @@ T5 Admin kararı (Aşama 10): T3 veya T4'ün admin sürümü + disputes.status=r
   İlana gelen: bids where listingId==X && requesterId==uid orderBy credits asc
   Doğrudan gelen talepler: bids where type=="direct" && providerId==uid orderBy createdAt desc
   Anlaşmalar: agreements where participants array-contains uid orderBy updatedAt desc
-  Hareketler: credit_transactions where participants array-contains uid orderBy createdAt desc
+  Hareketler: credit_transactions where participants array-contains uid
+              (sıralama istemcide; from/to ben olmayanlar ayıklanır)
   Sohbetler:  conversations where participants array-contains uid orderBy updatedAt desc
   Mesajlar:   conversations/{id}/messages orderBy createdAt desc limit 50
   Bildirimler: notifications where toUid==uid orderBy createdAt desc limit 50
   Hizmetler:  services where ownerId==uid (sıralama istemcide, indeks gerekmez)
   Beceriler:  user_skills where uid==X (skillName'e göre istemcide sıralanır)
-  Değerlendirmeler: reviews where revieweeId==X orderBy createdAt desc
+  Değerlendirmeler: reviews where revieweeId==X (sıralama ve ortalama istemcide)
   Şikâyetler: reports where status=="open" orderBy createdAt desc
   Uyuşmazlıklar: disputes where status in ["open","in_review"] orderBy createdAt desc
   Loglar:     admin_logs orderBy createdAt desc limit 100
