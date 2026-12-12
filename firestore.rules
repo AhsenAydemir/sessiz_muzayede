@@ -7,6 +7,7 @@ rules_version = '2';
 // Aşama 6: + agreements, cüzdan bloke/iade, bloke/iade hareketleri.
 // Aşama 7: + conversations (+messages), notifications.
 // Aşama 8-9: + çift onay, kredi aktarımı, reviews.
+// Aşama 10: + disputes, reports, admin kararları (T5), kullanıcı yönetimi.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -135,7 +136,7 @@ service cloud.firestore {
       let a = getAfter(docPath('agreements', t.agreementId)).data;
       let d = request.resource.data;
       let r = resource.data;
-      return uid() in a.participants
+      return (uid() in a.participants || isAdmin())
         && t.amount == a.credits
         && ((t.type == 'block' && a.status == 'active'
               && a.requesterId == userId
@@ -180,7 +181,7 @@ service cloud.firestore {
       let a = getAfter(docPath('agreements', t.agreementId)).data;
       return hasExactly(t, ['type', 'amount', 'fromUid', 'toUid', 'agreementId',
                             'participants', 'description', 'createdBy', 'createdAt'])
-        && uid() in a.participants
+        && (uid() in a.participants || isAdmin())
         && t.createdBy == uid()
         && t.createdAt == request.time
         && t.description is string
@@ -374,6 +375,13 @@ service cloud.firestore {
           && uid() in getAfter(docPath('agreements', resource.data.agreementId)).data.participants
           && getAfter(docPath('agreements', resource.data.agreementId)).data.status
                == 'cancelled')
+        // 8) Uyuşmazlık kararı: admin ilanı iptal ya da tamamlandı yapar
+        || (isAdmin()
+          && resource.data.status == 'in_agreement'
+          && request.resource.data.status in ['cancelled', 'completed']
+          && onlyChanged(['status', 'updatedAt'])
+          && getAfter(docPath('agreements', resource.data.agreementId)).data.status
+               == request.resource.data.status)
         // 7) Anlaşma tamamlanınca ilan da tamamlanır
         || (signedIn()
           && resource.data.status == 'in_agreement'
@@ -623,9 +631,8 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && existsAfter(docPath('credit_transactions', agreementId + '_block'));
 
-      allow update: if isParty(resource.data)
-        && request.resource.data.updatedAt == request.time
-        && (
+      allow update: if request.resource.data.updatedAt == request.time && ((
+        isParty(resource.data) && (
           // 1) Görüşme bilgisi (sadece active); iki tarafın "hazır"ı sıfırlanır
           (resource.data.status == 'active'
             && onlyChanged(['meetingType', 'meetingLink', 'meetingPlace', 'meetingAt',
@@ -679,7 +686,29 @@ service cloud.firestore {
             && request.resource.data.cancelReason.size() <= 300
             && onlyChanged(['status', 'cancelledBy', 'cancelReason', 'updatedAt'])
             && existsAfter(docPath('credit_transactions', agreementId + '_refund')))
-        );
+          // 8) "Sorun var": görüşme sırasında ya da sonra uyuşmazlık açılır
+          || (resource.data.status in ['in_session', 'delivered']
+            && request.resource.data.status == 'disputed'
+            && onlyChanged(['status', 'updatedAt'])
+            && existsAfter(docPath('disputes', agreementId)))
+        ))
+        // 9) Admin uyuşmazlık kararı (T5): iade → cancelled, aktarım → completed
+        || (isAdmin()
+          && resource.data.status == 'disputed'
+          && ((request.resource.data.status == 'cancelled'
+                && request.resource.data.cancelledBy == uid()
+                && request.resource.data.cancelReason is string
+                && request.resource.data.cancelReason.size() <= 300
+                && onlyChanged(['status', 'cancelledBy', 'cancelReason', 'updatedAt'])
+                && existsAfter(docPath('credit_transactions', agreementId + '_refund'))
+                && getAfter(docPath('disputes', agreementId)).data.status == 'resolved_refund')
+            || (request.resource.data.status == 'completed'
+                && request.resource.data.completedAt == request.time
+                && onlyChanged(['status', 'completedAt', 'updatedAt'])
+                && existsAfter(docPath('credit_transactions', agreementId + '_transfer'))
+                && getAfter(docPath('disputes', agreementId)).data.status
+                     == 'resolved_transfer')))
+      );
       // Anlaşma kaydı silinmez
       allow delete: if false;
     }
@@ -814,6 +843,103 @@ service cloud.firestore {
         && d.rating is int && d.rating >= 1 && d.rating <= 5
         && d.comment is string && d.comment.size() <= 500
         && d.createdAt == request.time;
+    }
+
+    // ---------- disputes: id = agreementId ----------
+    match /disputes/{disputeId} {
+      allow read: if signedIn()
+        && (resource == null || uid() in resource.data.participants || isStaff());
+
+      // Taraf açar; aynı işlemde anlaşma "disputed" olur. Kredi bloke kalır.
+      allow create: if isActiveUser()
+        && hasExactly(request.resource.data,
+             ['agreementId', 'title', 'openedBy', 'againstUid', 'participants', 'credits',
+              'reason', 'details', 'status', 'moderatorNote', 'reviewedBy', 'resolvedBy',
+              'resolutionNote', 'createdAt', 'updatedAt'])
+        && disputeMatches(disputeId, request.resource.data)
+        && request.resource.data.reason in ['not_delivered', 'poor_quality', 'no_response', 'other']
+        && request.resource.data.details is string
+        && request.resource.data.details.size() >= 20
+        && request.resource.data.details.size() <= 1000
+        && request.resource.data.status == 'open'
+        && request.resource.data.moderatorNote == null
+        && request.resource.data.reviewedBy == null
+        && request.resource.data.resolvedBy == null
+        && request.resource.data.resolutionNote == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if request.resource.data.updatedAt == request.time && (
+        // Moderatör/admin incelemeye alır (not zorunlu)
+        (isStaff()
+          && resource.data.status == 'open'
+          && request.resource.data.status == 'in_review'
+          && request.resource.data.reviewedBy == uid()
+          && request.resource.data.moderatorNote is string
+          && request.resource.data.moderatorNote.size() >= 5
+          && request.resource.data.moderatorNote.size() <= 1000
+          && onlyChanged(['status', 'reviewedBy', 'moderatorNote', 'updatedAt']))
+        // Admin karar verir; aynı işlemde anlaşma ve kredi hareketi
+        || (isAdmin()
+          && resource.data.status in ['open', 'in_review']
+          && request.resource.data.status in ['resolved_refund', 'resolved_transfer']
+          && request.resource.data.resolvedBy == uid()
+          && request.resource.data.resolutionNote is string
+          && request.resource.data.resolutionNote.size() >= 5
+          && request.resource.data.resolutionNote.size() <= 1000
+          && onlyChanged(['status', 'resolvedBy', 'resolutionNote', 'updatedAt'])
+          && getAfter(docPath('agreements', disputeId)).data.status
+               == (request.resource.data.status == 'resolved_refund' ? 'cancelled' : 'completed'))
+      );
+      allow delete: if false;
+    }
+
+    // Uyuşmazlık anlaşmayla tutarlı olmalı; açan taraf, anlaşma artık disputed
+    function disputeMatches(disputeId, d) {
+      let a = getAfter(docPath('agreements', disputeId)).data;
+      return d.agreementId == disputeId
+        && a.status == 'disputed'
+        && uid() in a.participants
+        && d.openedBy == uid()
+        && d.againstUid in a.participants
+        && d.againstUid != uid()
+        && d.participants == a.participants
+        && d.credits == a.credits
+        && d.title == a.title;
+    }
+
+    // ---------- reports: şikâyetler ----------
+    match /reports/{reportId} {
+      allow read: if signedIn()
+        && (resource.data.reporterId == uid() || isStaff());
+      allow create: if isActiveUser()
+        && hasExactly(request.resource.data,
+             ['reporterId', 'targetType', 'targetId', 'targetTitle', 'reason', 'details',
+              'status', 'handledBy', 'createdAt', 'updatedAt'])
+        && request.resource.data.reporterId == uid()
+        && request.resource.data.targetType in ['listing', 'user', 'service', 'review']
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId != uid()
+        && request.resource.data.targetTitle is string
+        && request.resource.data.targetTitle.size() <= 120
+        && request.resource.data.reason in ['spam', 'abuse', 'fraud', 'inappropriate', 'other']
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 500
+        && request.resource.data.status == 'open'
+        && request.resource.data.handledBy == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      // Personel çözer ya da reddeder (aynı batch'te admin_logs)
+      allow update: if isStaff()
+        && resource.data.status == 'open'
+        && request.resource.data.status in ['resolved', 'dismissed']
+        && request.resource.data.handledBy == uid()
+        && request.resource.data.updatedAt == request.time
+        && onlyChanged(['status', 'handledBy', 'updatedAt']);
+      // Şikâyet eden, açıkken geri çekebilir
+      allow delete: if signedIn()
+        && resource.data.reporterId == uid()
+        && resource.data.status == 'open';
     }
 
     // ---------- admin_logs: denetim kaydı ----------
