@@ -46,6 +46,15 @@ class ListingService {
         .map(_sortedNewestFirst);
   }
 
+  /// Personel için: gizlenmiş tüm ilanlar (moderatör paneli). isHidden
+  /// filtresi rules'taki personel okuma iznine uyar.
+  Stream<List<Listing>> watchHiddenListings() {
+    return _listings
+        .where('isHidden', isEqualTo: true)
+        .snapshots()
+        .map(_sortedNewestFirst);
+  }
+
   /// Bir kullanıcının herkese görünen açık ilanları (profilde "Aradıkları").
   /// isHidden == false filtresi rules'un okuma koşulunu garanti eder.
   Stream<List<Listing>> watchPublicListingsOf(String uid) {

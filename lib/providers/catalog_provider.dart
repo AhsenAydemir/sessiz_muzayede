@@ -32,10 +32,14 @@ class CatalogProvider extends ChangeNotifier {
   List<SkillCategory> get activeCategories =>
       _categories.where((c) => c.isActive).toList();
 
-  List<Skill> skillsOf(String? categoryId, {bool onlyActive = true}) => _skills
-      .where((s) =>
-          s.categoryId == categoryId && (!onlyActive || s.isActive))
-      .toList();
+  /// Kategorinin becerileri; "Diğer ..." seçenekleri listenin sonunda.
+  List<Skill> skillsOf(String? categoryId, {bool onlyActive = true}) {
+    final list = _skills
+        .where((s) => s.categoryId == categoryId && (!onlyActive || s.isActive))
+        .toList();
+    final others = list.where((s) => s.name.startsWith('Diğer')).toList();
+    return [...list.where((s) => !s.name.startsWith('Diğer')), ...others];
+  }
 
   SkillCategory? categoryById(String id) {
     for (final c in _categories) {

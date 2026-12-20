@@ -114,7 +114,7 @@ class _FavoriteButton extends StatelessWidget {
       tooltip: isFav ? 'Favorilerden çıkar' : 'Favorilere ekle',
       icon: Icon(
         isFav ? Icons.favorite : Icons.favorite_border,
-        color: isFav ? AppColors.ink : null,
+        color: isFav ? AppColors.heart : null,
       ),
       onPressed: () async {
         final error = await favorites.toggle(listing);

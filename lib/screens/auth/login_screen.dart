@@ -46,8 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final isLoading = context.watch<AuthFormProvider>().isLoading;
     return AuthScaffold(
-      title: 'Tekrar hoş geldin',
-      subtitle: 'Hesabına giriş yap, yeteneklerini takas etmeye devam et.',
+      title: 'Hoş geldin',
       child: Form(
         key: _formKey,
         child: Column(

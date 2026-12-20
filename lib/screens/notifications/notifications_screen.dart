@@ -11,7 +11,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 
-/// Bildirimler: dokun → okundu + ilgili ekran; sola kaydır → sil.
+/// Bildirimler: dokun → okundu + ilgili ekran; sağa ya da sola kaydır → sil.
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
@@ -62,8 +62,15 @@ class NotificationsScreen extends StatelessWidget {
               final n = provider.items[index];
               return Dismissible(
                 key: ValueKey(n.id),
-                direction: DismissDirection.endToStart,
+                // İki yöne de kaydırınca silinir
+                direction: DismissDirection.horizontal,
                 background: Container(
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.only(left: AppSpacing.lg),
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  child: const Icon(Icons.delete_outline),
+                ),
+                secondaryBackground: Container(
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: AppSpacing.lg),
                   color: Theme.of(context).colorScheme.errorContainer,

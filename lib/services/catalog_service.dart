@@ -161,7 +161,7 @@ class CatalogService {
           'isActive': true,
           'createdAt': FieldValue.serverTimestamp(),
         });
-        for (final skillName in item.skills) {
+        for (final skillName in skillsWithOther(item)) {
           batch.set(_skills.doc(), {
             'name': skillName,
             'categoryId': categoryRef.id,
@@ -227,7 +227,7 @@ class CatalogService {
           });
         }
         usedCategoryIds.add(ref.id);
-        for (final skillName in item.skills) {
+        for (final skillName in skillsWithOther(item)) {
           final existing = skillsByName[key(skillName)];
           if (existing == null) {
             final skillRef = _skills.doc();

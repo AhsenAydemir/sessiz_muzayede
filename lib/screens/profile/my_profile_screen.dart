@@ -331,11 +331,6 @@ class _MenuCard extends StatelessWidget {
               title: 'Herkese açık profilim',
               onTap: () => context.push(RoutePaths.publicProfilePath(uid)),
             ),
-            _MenuTile(
-              icon: Icons.settings_outlined,
-              title: 'Ayarlar',
-              onTap: () => context.push(RoutePaths.settings),
-            ),
             // Rol bazlı menü: sadece yetkili roller görür
             if (isStaff)
               _MenuTile(

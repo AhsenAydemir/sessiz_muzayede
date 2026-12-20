@@ -189,10 +189,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('Yeteneğini\nsahnede göster!',
-                                  style: theme.textTheme.headlineLarge
-                                      ?.copyWith(fontSize: 38)),
-                              const SizedBox(height: AppSpacing.lg),
                               SearchField(
                                 controller: _searchController,
                                 onChanged: (v) => setState(() => _query = v),

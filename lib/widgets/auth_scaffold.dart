@@ -9,13 +9,13 @@ class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.child,
     this.showAppBar = false,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget child;
   final bool showAppBar;
 
@@ -37,13 +37,15 @@ class AuthScaffold extends StatelessWidget {
                   const AppLogo(size: 56, showName: false),
                   const SizedBox(height: AppSpacing.lg),
                   Text(title, style: theme.textTheme.headlineLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  if (subtitle != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      subtitle!,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   NeoBox(
                     shadow: 5,

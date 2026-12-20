@@ -19,6 +19,7 @@ class ListingProvider extends ChangeNotifier {
   // Ekranlar stream'i initState'te bir kez alır
   Stream<List<Listing>> watchOpenListings() => _service.watchOpenListings();
   Stream<List<Listing>> watchListingsOf(String uid) => _service.watchListingsOf(uid);
+  Stream<List<Listing>> watchHiddenListings() => _service.watchHiddenListings();
   Stream<List<Listing>> watchPublicListingsOf(String uid) =>
       _service.watchPublicListingsOf(uid);
   Stream<Listing?> watchListing(String id) => _service.watchListing(id);

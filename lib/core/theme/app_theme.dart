@@ -35,6 +35,8 @@ class AppColors {
   // Vurgu renkleri: kategoriler, kartlar, rozetler sırayla bunları kullanır
   static const Color lime = Color(0xFFC6F432);
   static const Color pink = Color(0xFFFF9FD0);
+  // Favori kalbi: açık pembe beyaz kartta seçilmez, koyu tonu
+  static const Color heart = Color(0xFFE0367A);
   static const Color blue = Color(0xFF8FB0FF);
   static const Color yellow = Color(0xFFFFD23F);
   static const Color mint = Color(0xFF7BE0B5);

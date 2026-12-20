@@ -92,3 +92,16 @@ const List<({String name, String icon, List<String> aliases, List<String> skills
   ]),
   (name: 'Diğer', icon: 'other', aliases: [], skills: ['Diğer']),
 ];
+
+/// Her kategorinin "listede yok" seçeneği: "Diğer müzik", "Diğer akademik
+/// dersler"... Formlarda en sonda gösterilir; ayrıntı ilan/hizmet başlığına
+/// yazılır. "Diğer" kategorisinin kendi "Diğer" becerisi zaten var.
+String otherSkillName(String categoryName) {
+  // Türkçe küçük harf: İ → i, I → ı
+  final lower = categoryName.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
+  return 'Diğer $lower';
+}
+
+/// Bir kategorinin örnek becerileri + "Diğer ..." seçeneği.
+List<String> skillsWithOther(({String name, String icon, List<String> aliases, List<String> skills}) item) =>
+    item.name == 'Diğer' ? item.skills : [...item.skills, otherSkillName(item.name)];
