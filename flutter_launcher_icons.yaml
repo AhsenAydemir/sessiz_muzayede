@@ -1,0 +1,9 @@
+# Uygulama simgesi (dart run flutter_launcher_icons ile üretilir).
+# Limon zemin + mürekkep tokmak: uygulamadaki AppLogo ile aynı.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#C6F432"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  min_sdk_android: 21
