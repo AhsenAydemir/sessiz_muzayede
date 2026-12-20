@@ -84,3 +84,64 @@ PAKET
   - Açıklama: ilana teklif veren hizmeti VEREN taraftır, kredisi olmasa da
     teklif verebilir; kredi kontrolü kabulde ödeyende yapılır (değişiklik
     yok).
+
+6. TUR (2026-12-20, kullanıcı geri bildirimi: "ilanlar, teklifler,
+   hizmetler, beceriler hepsi aynı şey gibi")
+  - Beceri (user_skills) ile hizmet (services) aynı bilgiyi iki kez
+    istiyordu → birleştirildi. services'e level (1–3) eklendi; Becerilerim
+    ekranı, user_skills koleksiyonu, UserSkill modeli/provider'ı ve
+    /profile/skills rotası kaldırıldı.
+  - Profil menüsü 'Hizmetlerim' → 'Verdiklerim'. Form: kategori, beceri
+    (sonda 'Diğer ...'), seviye (Başlangıç/Orta/Uzman), başlık, açıklama,
+    kredi.
+  - Herkese açık profil: 'Verebildikleri' tek bölüm (ServiceCard + seviye
+    rozeti), 'Aradıkları', 'Değerlendirmeler'.
+  - 'Sana uygun' filtresi kullanıcının services kayıtlarındaki beceri ve
+    kategorilere bakar.
+  - Kullanıcı zihninde iki taraf: Verdiklerim (vermek) / İlanlarım
+    (almak); Teklifler ikisinin arasındaki pazarlık.
+
+7. TUR (2026-12-20, kullanıcı geri bildirimi ve kavram netleştirme)
+  İlk deneme (Yeteneklerim bölümü, Keşfet'te İlanlar/Yetenekler seçici)
+  kullanıcıya fazla geldi: "ya teklif verirsin ya teklif alırsın". Kullanıcıyla
+  netleştirilen son hal — uygulamada ÜÇ kavram var:
+    İlan   = öğrenmek/yaptırmak istediğin şey (her iş ilanla başlar).
+    Teklif = ilana verilen kredi teklifi. Profil > Teklifler: Gönderdiklerim
+             (başkasının ilanına verdiklerim) / Bana gelen (ilanlarıma gelenler).
+    Beceri = profilde etiket (konum ve tarihin yanında), katalogdan seçilir.
+  Yapılanlar:
+  - services koleksiyonu, ServiceOffer modeli/servisi/provider'ı,
+    MyServicesScreen, ServiceFormScreen, ServiceCard, LevelChip ve
+    /profile/services rotaları kaldırıldı. CreditPill → widgets/credit_pill.dart.
+  - Profilden doğrudan talep ('Krediyle talep et', bids type "direct",
+    direct_request bildirimi, ReportTarget.service) kaldırıldı. bids.type
+    her zaman "listing", serviceId null (alanlar eski kayıtlarla uyum için).
+    'Bana gelen' = bids where requesterId==uid && type=="listing".
+  - users.skillIds (list<str>, en çok 10): Profili düzenle > Becerilerim >
+    'Beceri ekle' alt sayfası (kategori → beceri; 'Diğer ...' ve ekli olanlar
+    hariç). Profil üst alanında limon SkillTag etiketleri (widgets/skill_tags.dart).
+  - 'Sana uygun' = profildeki beceri etiketleri ve onların kategorileriyle
+    eşleşen açık ilanlar.
+  - Tek Profil sekmesi (standart): üst alan + 'Profili düzenle' + cüzdan +
+    kısa menü (Teklifler, Favorilerim, [Moderatör], [Admin]) + İlanlarım
+    ('Tümü') + Değerlendirmeler + Çıkış. 'Herkese açık profilim' kaldırıldı.
+    Başkasının profili (/users/:uid): etiketler, 'Mesaj gönder', İlanları,
+    Değerlendirmeler, şikâyet. Ortak bölümler widgets/profile_sections.dart.
+  - Alt menü 'Anlaşma' kaldı ('Anlaşmalar' dar ekranda iki satıra kaydı);
+    etiket harf aralığı 0. Menü 'Teklifler ve talepler' → 'Teklifler'.
+  - İlk açılış tanıtımı: OnboardingScreen (/onboarding), 3 sayfa (beceri,
+    kredi, ilan-teklif). Router: oturum yokken tanıtım görülmediyse
+    /onboarding. Ayarlar > 'Nasıl çalışır?' ile tekrar açılır.
+  - Tema ve tanıtım bayrağı SettingsProvider(SharedPreferences) ile cihazda.
+    main(): SharedPreferences.getInstance() runApp'ten önce. Paket:
+      flutter pub add shared_preferences
+  - Rules: services bloğu ve doğrudan talep dalı kaldırıldı (canAfford
+    fonksiyonu artık kullanılmıyor, silindi); users güncellemesine skillIds
+    (liste, ≤10); bildirim tiplerinden direct_request, şikâyet hedeflerinden
+    service çıktı. Koleksiyon sayısı 18 (şart 15).
+  - Test sonrası (kullanıcı): sekmeler arası dönünce sayfa kaldığı yerden
+    açılıyordu → StatefulShellRoute.indexedStack yerine StatefulShellRoute +
+    navigatorContainerBuilder: (c, shell, children) =>
+    children[shell.currentIndex]; dönüşte sayfa en üstten açılır.
+  - 'Çıkış yap' sayfanın en altındaydı (ilanları kaydırmak gerekiyordu) →
+    profil menüsünün en altına (herkeste, Admin panelinin altında).

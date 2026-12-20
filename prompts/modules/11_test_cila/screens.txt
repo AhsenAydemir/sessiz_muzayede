@@ -9,9 +9,15 @@ Keşfet: kayan üst çubuk; sol: kullanıcının avatarı + adı; sağ: kredi
 Alt menü: Keşfet, Anlaşma, [+] İlan ver, Mesajlar, Profil.
 Profil: pembe kutuda avatar + sarı kamera rozeti → alt sayfa 'Kamerayla
   çek', 'Galeriden seç', (fotoğraf varsa) 'Fotoğrafı kaldır'.
-Herkese açık profil: 'Verebildikleri' (beceriler), 'Sunduğu hizmetler',
-  'Aradıkları' (açık ilan kartları; boş: 'Açık ilanı yok'),
-  'Değerlendirmeler'.
+Profil sekmesi (tek profil): pembe üst alan (rol, şehir, tarih + limon
+  beceri etiketleri), 'Profili düzenle', cüzdan, menü (Teklifler,
+  Favorilerim, [Moderatör], [Admin]), 'İlanlarım' (Tümü), 'Değerlendirmeler',
+  'Çıkış yap'.
+Profili düzenle: Ad, Şehir, Hakkımda, 'Becerilerim' (etiketler + 'Beceri
+  ekle' → Kategori seç → Beceri seç), Kaydet.
+Başkasının profili: beceri etiketleri, 'Mesaj gönder', 'İlanları' (boş:
+  'Açık ilanı yok'), 'Değerlendirmeler'.
+Tanıtım (/onboarding): 3 sayfa, 'Geç', 'İleri', 'Başla'.
 Admin > Katalog yönetimi: AppBar'da senkron ikonu 'Kataloğu güncelle' →
   onay → 'Katalog güncellendi: X yeni kategori, Y yeni beceri.'
 
@@ -21,7 +27,7 @@ TEST SENARYOLARI
         eski 'Eğitim & Ders' görünmez; eski ilanlar açılır.
   T11.3 Profil fotoğrafı seç → profil, ilan kartı, teklif, sohbet
         listesinde fotoğraf görünür; kaldır → baş harfler.
-  T11.4 Başkasının profilinde açık ilanları 'Aradıkları' altında.
+  T11.4 Başkasının profilinde açık ilanları 'İlanları' altında.
   T11.5 'Son 2 gün' sadece 48 saatten az kalan açık ilanları gösterir.
   T11.6 Giriş ekranında sadece 'Hoş geldin'; profil menüsünde 'Ayarlar' yok,
         sağ üst dişli Ayarlar'ı açar; Keşfet'te slogan yok.
@@ -30,4 +36,21 @@ TEST SENARYOLARI
   T11.8 Favori kalbi koyu pembe; bildirim sağa ve sola kaydırınca silinir.
   T11.9 Moderatör paneli > Gizli ilanlar: gizlenen ilan listede, 'Tekrar
         göster' ile Keşfet'e döner.
-
+  T11.10 Profili düzenle > Becerilerim > 'Beceri ekle' → kategori → beceri;
+        etiket eklenir, çarpıyla silinir; Kaydet → profilin pembe alanında
+        konum ve tarihin yanında limon etiket olarak görünür.
+  T11.11 Başkasının profilinde: beceri etiketleri, 'Mesaj gönder' (sohbet
+        açılır), İlanları, Değerlendirmeler; 'Krediyle talep et' yok.
+  T11.12 'Sana uygun' filtresi beceri etiketleri ve kategorileriyle eşleşen
+        ilanları gösterir; etiket yoksa 'Profili düzenle'den ekle' yazar.
+  T11.13 Profil menüsünde sadece Teklifler, Favorilerim (+ yetkiliye panel).
+  T11.14 Profil sekmesi: 'Profili düzenle', cüzdan, menü, İlanlarım ('Tümü'
+        İlanlarım ekranını açar), Değerlendirmeler.
+  T11.15 Keşfet'te İlanlar / Yetenekler seçicisi yok.
+  T11.16 Ayarlar > Koyu seç, uygulamayı tamamen kapatıp aç → koyu kalır.
+  T11.17 Ayarlar > 'Nasıl çalışır?' → 3 sayfalık tanıtım; 'Başla' geri
+        döner. Tanıtım cihazda bir kez gösterilir; görüldükten sonra
+        çıkışta tekrar çıkmaz.
+  T11.18 Keşfet'te aşağı kaydır → Profil → Keşfet: sayfa en üstten açılır
+        (Profil için de aynı).
+  T11.19 Profil menüsünün en altında 'Çıkış yap' (her rolde) → onay → giriş.

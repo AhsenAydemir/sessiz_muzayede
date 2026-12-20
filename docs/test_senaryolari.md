@@ -5,14 +5,14 @@ Sessiz Müzayede'nin elle test senaryoları. Kaynak: her modülün `prompts/modu
 Sonuç sütunu: ✅ geçti, ❌ hata (not düşülür), ⏳ henüz denenmedi.
 
 Test turları: 12 Aralık 2026 (teklif, anlaşma, görüşme, aktarım, değerlendirme, uyuşmazlık, askı, istatistik, katalog, profil fotoğrafı) ve 20 Aralık 2026 (ayarlar, hesap, katalog, hizmetler, ilanlar, favori, gizleme, bildirimler, teklif geri çekme/ret, rol değiştirme, istatistik tutarlılığı). Cihaz: Android telefon (G510).
-Toplam 85 senaryo.
+Toplam 95 senaryo.
 
 ## Kurulum
 
 | No | Senaryo | Sonuç |
 |---|---|---|
 | T1.1 | flutter analyze → 'No issues found!'. | ✅ |
-| T1.2 | Uygulama açılır: Splash → oturum yoksa Giriş ekranı. | ✅ |
+| T1.2 | Uygulama açılır: Splash → oturum yoksa Giriş ekranı (7. turdan sonra ilk kez açılışta önce tanıtım, bkz. T11.17). | ✅ |
 | T1.3 | Ayarlar'da tema Açık / Koyu / Sistem seçilince anında değişir. | ✅ |
 | T1.4 | Var olmayan bir yol → 'Sayfa bulunamadı' ekranı, 'Ana sayfaya dön'. | ⏳ telefonda adres çubuğu yok; kodda errorBuilder |
 | T1.5 | Firestore kuralları yayınlıyken giriş yapmadan veri okunamaz. | ⏳ Rules Playground ile denenecek |
@@ -29,16 +29,16 @@ Toplam 85 senaryo.
 | T2.6 | Çıkış yap → onay diyaloğu → Giriş ekranı; geri tuşu uygulamaya döndürmez. | ✅ |
 | T2.7 | Askıya alınmış kullanıcı giriş yapınca askı ekranını görür. | ✅ |
 
-## Katalog ve hizmetler
+## Katalog
 
 | No | Senaryo | Sonuç |
 |---|---|---|
 | T3.1 | Admin, katalog boşken 'Örnek kataloğu yükle' → kategoriler Keşfet'te. | ✅ |
 | T3.2 | Admin yeni kategori ekler, pasif yapar → Keşfet'ten kalkar, silinmez. | ⏳ denenecek |
 | T3.3 | Aynı adla ikinci kategori → 'Bu isimde bir kategori zaten var.' | ✅ |
-| T3.4 | Kullanıcı Becerilerim'e beceri + seviye ekler, seviyeyi değiştirir, siler (onaylı). | ✅ |
-| T3.5 | Hizmetlerim: hizmet ekle (başlık, açıklama, kredi), düzenle, pasif yap, sil (onaylı). | ✅ |
-| T3.6 | Başka kullanıcının profilinde beceriler ve aktif hizmetler görünür; kendi profilinde 'Krediyle talep et' görünmez. | ✅ |
+| T3.4 | (Kaldırıldı: beceriler 7. turda profil etiketine dönüştü, bkz. T11.10.) | — |
+| T3.5 | (Kaldırıldı: hizmetler 7. turda kaldırıldı; her iş ilanla başlar.) | — |
+| T3.6 | (Kaldırıldı: başkasının profilinde beceri etiketleri ve 'Mesaj gönder', bkz. T11.11.) | — |
 | T3.7 | Admin olmayan kullanıcı /admin yoluna gidemez (yönlendirilir). | ⏳ denenecek |
 
 ## Tasarım
@@ -78,9 +78,9 @@ Toplam 85 senaryo.
 | T5.5 | B karşı teklifi kabul eder → teklif yeni tutarla 'Bekliyor'. | ✅ |
 | T5.6 | B geri çeker → detayda tekrar 'Teklif ver'; yeniden verebilir. | ✅ |
 | T5.7 | A reddeder → B'de 'Reddedildi', yeniden teklif butonu yok. | ✅ |
-| T5.8 | B, A'nın profilindeki hizmeti talep eder → A 'Bana gelen'de görür. | ✅ |
+| T5.8 | (Kaldırıldı: doğrudan talep 7. turda kaldırıldı.) | — |
 | T5.9 | Bakiyesi 0 olan kullanıcı talep edemez. | ⏳ denenecek |
-| T5.10 | A kendi ilanında 'Teklif ver' görmez; kendi hizmetinde talep butonu yok. | ✅ |
+| T5.10 | A kendi ilanında 'Teklif ver' görmez. | ✅ |
 
 ## Anlaşma ve görüşme
 *A ilan sahibi, B teklif veren*
@@ -95,7 +95,7 @@ Toplam 85 senaryo.
 | T6.6 | 'Görüşmeyi erken bitir' → 'Görüşme bitti'. | ✅ |
 | T6.7 | Yeni anlaşmada iptal (sebep yaz) → kredi iade, ilan tekrar açık. | ✅ |
 | T6.8 | Görüşme başladıktan sonra iptal butonu görünmez. | ⏳ denenecek |
-| T6.9 | Doğrudan talepte hizmet veren 'Kabul et' → talep edenin kredisi bloke olur. | ✅ |
+| T6.9 | (Kaldırıldı: doğrudan talep 7. turda kaldırıldı.) | — |
 
 ## Mesajlaşma ve bildirimler
 *A ve B hesapları*
@@ -150,9 +150,20 @@ Toplam 85 senaryo.
 | T11.1 | Alt menüde 'Anlaşma' tek satır, ikon hizalı. | ✅ |
 | T11.2 | Admin 'Kataloğu güncelle' → Keşfet'te Matematik, Fizik... görünür; eski 'Eğitim & Ders' görünmez; eski ilanlar açılır. | ✅ |
 | T11.3 | Profil fotoğrafı seç → profil, ilan kartı, teklif, sohbet listesinde fotoğraf görünür; kaldır → baş harfler. | ✅ |
-| T11.4 | Başkasının profilinde açık ilanları 'Aradıkları' altında. | ✅ |
+| T11.4 | Başkasının profilinde açık ilanları 'İlanları' altında. | ✅ |
 | T11.5 | 'Son 2 gün' sadece 48 saatten az kalan açık ilanları gösterir. | ✅ |
-| T11.6 | Giriş ekranında sadece 'Hoş geldin'; profil menüsünde 'Ayarlar' yok, sağ üst dişli Ayarlar'ı açar; Keşfet'te slogan yok. | ⏳ 5. tur sonrası |
-| T11.7 | Hizmet/ilan formunda kategori seçilince beceri listesinin sonunda 'Diğer {kategori}' var (Kataloğu güncelle sonrası). | ⏳ 5. tur sonrası |
-| T11.8 | Favori kalbi koyu pembe; bildirim sağa ve sola kaydırınca silinir. | ⏳ 5. tur sonrası |
-| T11.9 | Moderatör paneli > Gizli ilanlar: gizlenen ilan listede, 'Tekrar göster' ile Keşfet'e döner. | ⏳ 5. tur sonrası |
+| T11.6 | Giriş ekranında sadece 'Hoş geldin'; profil menüsünde 'Ayarlar' yok, sağ üst dişli Ayarlar'ı açar; Keşfet'te slogan yok. | ✅ |
+| T11.7 | Hizmet/ilan formunda kategori seçilince beceri listesinin sonunda 'Diğer {kategori}' var (Kataloğu güncelle sonrası). | ✅ |
+| T11.8 | Favori kalbi koyu pembe; bildirim sağa ve sola kaydırınca silinir. | ✅ |
+| T11.9 | Moderatör paneli > Gizli ilanlar: gizlenen ilan listede, 'Tekrar göster' ile Keşfet'e döner. | ✅ |
+| T11.10 | Profili düzenle > Becerilerim > 'Beceri ekle' → kategori → beceri; etiket eklenir, çarpıyla silinir; Kaydet → profilin pembe alanında konum ve tarihin yanında limon etiket olarak görünür. | ✅ |
+| T11.11 | Başkasının profilinde: üstte beceri etiketleri, altında 'Mesaj gönder' (sohbet açılır), İlanları, Değerlendirmeler; 'Krediyle talep et' yok. | ✅ |
+| T11.12 | 'Sana uygun' filtresi profildeki beceri etiketleri ve onların kategorileriyle eşleşen ilanları gösterir; etiket yoksa 'Profili düzenle'den ekle' yazar. | ✅ |
+| T11.13 | Profil menüsünde sadece Teklifler, Favorilerim (+ yetkiliye panel); 'Yeteneklerim' ve 'Herkese açık profilim' yok. | ✅ |
+| T11.14 | Profil sekmesi: 'Profili düzenle', cüzdan, menü, İlanlarım ('Tümü' İlanlarım ekranını açar), Değerlendirmeler. | ✅ |
+| T11.15 | Keşfet'te İlanlar / Yetenekler seçicisi yok; arama, filtreler, kategoriler ve açık ilanlar. | ✅ |
+| T11.16 | Ayarlar > Koyu seç, uygulamayı tamamen kapatıp aç → koyu kalır. | ✅ |
+| T11.17 | Ayarlar > 'Nasıl çalışır?' → 3 sayfalık tanıtım; 'Başla' geri döner. Tanıtım cihazda bir kez gösterilir (ilk açılış); görüldükten sonra çıkışta tekrar çıkmaz. | ✅ |
+| T11.18 | Keşfet'te aşağı kaydır → Profil → Keşfet: sayfa en üstten açılır (Profil için de aynı). | ✅ |
+| T11.19 | Profil menüsünün en altında 'Çıkış yap' (her rolde) → onay → giriş. | ✅ |
+

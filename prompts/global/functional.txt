@@ -16,17 +16,22 @@ FR-1.5 Uygulama açılışta oturumu hatırlar; rol/ban değişikliği anında y
 FR-1.6 Askıya alınmış kullanıcı sadece uyarı ekranını görür, işlem yapamaz. ✅
 
 ## 2. PROFİL VE AYARLAR (Aşama 2–3)
-FR-2.1 U profilini (ad, şehir, hakkında) görüntüler ve düzenler. ✅
-FR-2.2 U herkese açık profilini ve başkalarınınkini görüntüler. ✅
-FR-2.3 U temayı (sistem/açık/koyu) seçer. ✅
+FR-2.1 U profilini (ad, şehir, hakkında, beceri etiketleri) görüntüler ve
+       düzenler; beceriler katalogdan seçilir (en çok 10). ✅
+FR-2.2 U, Profil sekmesinde başkalarının gördüğü profilini (beceri
+       etiketleri, ilanlar, değerlendirmeler) ve başkalarının profilini
+       görüntüler; başkasının profilinden 'Mesaj gönder' ile sohbet açar. ✅
+FR-2.3 U temayı (sistem/açık/koyu) seçer; seçim cihaza kaydedilir. ✅
+FR-2.5 Uygulama ilk açılışta 3 sayfalık tanıtım gösterir (beceri, kredi,
+       ilan-teklif); Ayarlar'dan tekrar açılır. ✅
 FR-2.4 U profilinde cüzdan özetini (harcanabilir/blokede) görür. ✅
 
 ## 3. KATALOG, BECERİ, HİZMET (Aşama 3)
 FR-3.1 A kategori ekler/düzenler/pasifleştirir; örnek katalog yükler. ✅
 FR-3.2 A beceri ekler/düzenler/pasifleştirir. ✅
 FR-3.3 Her katalog değişikliği değiştirilemez denetim kaydına yazılır. ✅
-FR-3.4 U becerilerini seviyeyle ekler, seviyesini değiştirir, siler. ✅
-FR-3.5 U sunduğu hizmetleri oluşturur, düzenler, gizler, siler. ✅
+FR-3.4 U becerilerini profil etiketi olarak ekler, siler (7. tur; önceki
+       user_skills ve services kaldırıldı). ✅
 FR-3.6 U, Keşfet'te kategorileri ızgara halinde görür. ✅
 
 ## 4. İLANLAR (Aşama 4) ✅
@@ -45,11 +50,11 @@ FR-5.2 Teklifler gizlidir: sadece ilan sahibi ve teklif veren görür.
 FR-5.3 Teklifi alan taraf reddeder ya da karşı teklif yapar (kabul Aşama 6).
 FR-5.4 Teklif veren karşı teklifi kabul eder (tutar güncellenir) ya da
        teklifini geri çeker.
-FR-5.5 U, başkasının profilindeki hizmet için "Krediyle talep et" ile
-       doğrudan talep gönderir (bakiye yetmeli); hizmet veren reddeder ya
-       da karşı teklif yapar.
-FR-5.6 U, "Teklifler ve talepler" ekranında gönderdiği ve kendisine gelen
-       teklifleri durumlarıyla görür.
+FR-5.5 (Kaldırıldı, 7. tur) Profilden doğrudan talep yok; her iş ilanla
+       başlar.
+FR-5.6 U, "Teklifler" ekranında başkalarının ilanlarına gönderdiği
+       (Gönderdiklerim) ve kendi ilanlarına gelen (Bana gelen) teklifleri
+       durumlarıyla görür.
 
 ## 6. ANLAŞMA, GÖRÜŞME VE KREDİ (Aşama 6, 8, 9) ⏳
 FR-6.1 Kabul anında anlaşma oluşur ve ödeyenin kredisi bloke edilir. ✅
@@ -85,13 +90,15 @@ FR-8b.2 Katalog Udemy benzeri geniş: 22 kategori. Akademik dersler Udemy'nin
         (Matematik, Fizik, Kimya, Biyoloji, Türkçe, Edebiyat, Tarih...);
         Yabancı Dil, Sınav Hazırlık, yazılım, tasarım, sanat, iş, yaşam ayrı.
         A "Kataloğu güncelle" ile mevcut kataloğu silmeden genişletir.
-FR-8b.3 Herkese açık profil "Verebildikleri" ve "Aradıkları" (açık ilanlar)
-        bölümleriyle takas mantığını gösterir.
+FR-8b.3 Profil üst alanında konum ve tarihin yanında beceri etiketleri;
+        altta İlanları ve Değerlendirmeler.
+FR-8b.4 "Sana uygun" filtresi profildeki beceri etiketleri ve onların
+        kategorileriyle eşleşen açık ilanları gösterir.
 
 ## 9. GÜVENLİK VE YÖNETİM (Aşama 10) ✅
 FR-9.1 U anlaşmada uyuşmazlık açar; kredi bloke kalır.
 FR-9.2 M uyuşmazlığı inceler, not düşer; A iade ya da aktarım kararı verir.
-FR-9.3 U ilan/kullanıcı/hizmet/yorum şikâyet eder; M çözer ya da reddeder.
+FR-9.3 U ilan/kullanıcı/yorum şikâyet eder; M çözer ya da reddeder.
 FR-9.4 A kullanıcı rolünü değiştirir, kullanıcıyı askıya alır/açar.
 FR-9.5 A istatistik ekranında kullanıcı, ilan, anlaşma ve kredi sayılarını görür.
 FR-9.6 A tüm yönetim işlemlerinin kaydını görür.

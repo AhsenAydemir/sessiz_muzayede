@@ -52,6 +52,8 @@ WIDGET'LAR
    PrimaryButton 'Hizmeti ekle' / 'Kaydet' (check). Başarı → SnackBar
    'Hizmet eklendi.' / 'Hizmet güncellendi.' + pop.
 
+[NOT 7. tur: hizmet ekranları kaldırıldı; kendi profili Profil sekmesinde,
+ AppBar her zaman 'Profil'. Son hal: 11_test_cila.]
 4. PublicProfileScreen (/users/:uid) — AppBar 'Herkese açık profilim' (kendi)
    / 'Profil'. FutureBuilder(UserService.fetchUser): hata → ErrorView +
    'Tekrar dene'; null → EmptyState(person_off_outlined, 'Kullanıcı
@@ -98,8 +100,7 @@ TEST SENARYOLARI
   T3.1 Admin, katalog boşken 'Örnek kataloğu yükle' → kategoriler Keşfet'te.
   T3.2 Admin yeni kategori ekler, pasif yapar → Keşfet'ten kalkar, silinmez.
   T3.3 Aynı adla ikinci kategori → 'Bu isimde bir kategori zaten var.'
-  T3.4 Kullanıcı Becerilerim'e beceri + seviye ekler, seviyeyi değiştirir,
-       siler (onaylı).
+  T3.4 (Kaldırıldı 2026-12-20: Becerilerim, Verdiklerim'e birleşti; T11.10.)
   T3.5 Hizmetlerim: hizmet ekle (başlık, açıklama, kredi), düzenle, pasif
        yap, sil (onaylı).
   T3.6 Başka kullanıcının profilinde beceriler ve aktif hizmetler görünür;

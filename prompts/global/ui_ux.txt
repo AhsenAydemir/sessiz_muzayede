@@ -95,24 +95,35 @@ harf avatarlarıyla gösterilir.
     'Kategoriler' ve TÜM kategoriler renkli ızgarada (NeoBox, order →
     accentAt, sabit yükseklik 128: ikon 26 + ad en çok 2 satır + beceriler
     en çok 2 satır).
-  Alt menü etiketleri tek satır: Keşfet, Anlaşma, İlan ver, Mesajlar, Profil.
+  Alt menü etiketleri tek satır: Keşfet, Anlaşma, İlan ver, Mesajlar, Profil
+    (etiket harf aralığı 0).
   Kaydırma: dört ana sekmede üst çubuk sayfayla kayar (floating + snap);
-    geri butonlu iç sayfalarda sabit.
+    geri butonlu iç sayfalarda sabit. Sekme değiştirip geri dönünce sayfa
+    en üstten açılır (kaydırma yeri hatırlanmaz).
   Kartlar (ilan, anlaşma, teklif): kişinin avatarı solda üst satırda
     (r18) + ad; sağda süre/durum; sonra başlık; en altta etiketler + kredi.
   Avatar: profil fotoğrafı varsa çerçeveli daire içinde fotoğraf, yoksa baş
     harfler; kendi profilinde sağ altta sarı kamera rozeti (dokun → galeri /
     kaldır).
-  Profil: pembe NeoBox üst alan (avatar r34, ad, e-posta, çerçeveli beyaz
-    meta etiketleri: rol, şehir, '{tarih} tarihinden beri'), lime NeoBox
-    cüzdan (iki sayı 40 w700 arasında 2 px ink ayırıcı), Card menü (çerçeveli
-    ikon kutuları), OutlinedButton 'Çıkış yap'.
-  Herkese açık profil: mavi NeoBox üst alan (avatar r52, ad headlineSmall,
-    şehir, '{tarih} tarihinden beri üye', bio), 'Verebildikleri' TagChip +
-    LevelChip, 'Sunduğu hizmetler' ServiceCard'lar, 'Aradıkları' (açık
-    ilanları, ListingCard), 'Değerlendirmeler'; başkasının profilinde
-    alt Row: Outlined 'Mesaj' + Filled(flex 2) 'Krediyle talep et'.
-  Hizmet/ilan kartı: beyaz NeoBox; solda 44 px vurgu renkli çerçeveli ikon
+  Profil sekmesi (TEK profil ekranı, standart sosyal uygulama düzeni):
+    pembe NeoBox üst alan (avatar r34 + kamera rozeti, ad, e-posta, çerçeveli
+    beyaz meta etiketleri: rol, şehir, '{tarih} tarihinden beri' ve hemen
+    yanlarında limon zeminli beceri etiketleri (SkillTag), bio),
+    OutlinedButton 'Profili düzenle', lime NeoBox cüzdan (iki sayı 40 w700
+    arasında 2 px ink ayırıcı), kısa Card menü (Teklifler, Favorilerim,
+    [Moderatör paneli], [Admin paneli], en altta herkeste 'Çıkış yap'),
+    sonra başkalarının da gördüğü
+    bölümler: 'İlanlarım' (sağda 'Tümü' → /my-listings), 'Değerlendirmeler';
+    ayrı "herkese açık profilim" ekranı YOK.
+  Başkasının profili (/users/:uid, AppBar 'Profil'): mavi NeoBox üst alan
+    (avatar r52, ad headlineSmall, şehir, '{tarih} tarihinden beri üye',
+    ortalı beceri etiketleri, bio), FilledButton 'Mesaj gönder', 'İlanları'
+    (açık ilanlar, ListingCard), 'Değerlendirmeler', 'Kullanıcıyı şikâyet et'.
+    Bölümler ortak widget'tır: widgets/profile_sections.dart.
+  Profili düzenle: ad, şehir, hakkımda; 'Becerilerim' InputChip'ler (çarpıyla
+    sil) + ActionChip 'Beceri ekle' → alt sayfa: kategori listesi → beceri
+    listesi ('Diğer ...' ve ekli olanlar hariç); en çok 10.
+  İlan kartı: beyaz NeoBox; solda 44 px vurgu renkli çerçeveli ikon
     kutusu, başlık, sağda CreditPill; açıklama 3 satır; TagChip'ler.
   Giriş/kayıt: sola yaslı lime logo (56), headlineLarge başlık, muted alt
     başlık, form beyaz NeoBox(gölge 5) içinde, genişlik ≤ 440.
@@ -123,8 +134,8 @@ harf avatarlarıyla gösterilir.
     dilemez, belirsiz değildir.
   - Silme ve çıkış gibi geri alınamaz işlemler onay penceresi ister.
   - Butonlar işlem sırasında kilitlenir, içinde küçük gösterge döner.
-  - Buton metni yapılan işi söyler ("Hizmeti ekle", "Krediyle talep et") ve
-    sonuç mesajı aynı fiili kullanır ("Hizmet eklendi.").
+  - Buton metni yapılan işi söyler ("İlanı yayınla", "Teklif ver") ve
+    sonuç mesajı aynı fiili kullanır ("Teklifin gönderildi.").
   - Henüz açılmamış özellikler gizlenmez, bilgi SnackBar'ı gösterir.
   - Metinler Türkçe, samimi ("sen" dili), kısa, cümle düzeninde.
   - Animasyon: sadece kullanıcı eylemine cevap (InkWell dalgası, sayfa
@@ -132,7 +143,25 @@ harf avatarlarıyla gösterilir.
   - Responsive: içerik sütunu maxWidth 720, formlar 440–480; kategori
     ızgarası > 560 px'te 3 sütun.
   - Erişilebilirlik: ikon butonlarda tooltip; renk tek başına anlam taşımaz
-    (seviye rozetinde metin var); vurgu zeminlerinde metin ink.
+    (durum rozetlerinde metin var); vurgu zeminlerinde metin ink.
 
 GİRİŞ EKRANI (2026-12-20): başlık 'Hoş geldin', alt açıklama yok.
 FAVORİ KALBİ: seçiliyken AppColors.heart (#E0367A), değilken çizgi ikon.
+
+PROFİL MENÜSÜ (2026-12-20, 7. tur): Teklifler, Favorilerim, [Moderatör
+  paneli], [Admin paneli], Çıkış yap (herkeste en altta). İlanlar profil bölümünden ('Tümü'), beceriler
+  Profili düzenle'den yönetilir. Ayarlar sadece sağ üst dişlide.
+
+KAVRAMLAR (7. tur, kullanıcıyla netleştirildi): uygulamada üç kavram var.
+  İlan = öğrenmek istediğin şey. Teklif = ilana verilen kredi teklifi
+  (Teklifler: Gönderdiklerim / Bana gelen). Beceri = profilde etiket.
+  Ayrı "hizmet/yetenek" listesi ve profilden doğrudan talep YOK.
+
+İLK AÇILIŞ TANITIMI (7. tur): 3 sayfa PageView, her sayfada renkli NeoBox
+  içinde 96 px ikon, headlineMedium başlık, ortalı metin:
+  1) sarı, volunteer_activism: 'Bildiğini paylaş' (beceri etiketleri)
+  2) lime, toll: '1 kredi = 1 saat' (hoş geldin kredisi yazılı)
+  3) pembe, gavel: 'İlan aç, teklif al'
+  Sağ üstte 'Geç', altta nokta göstergesi (seçili uzun pembe) ve 'İleri' /
+  son sayfada 'Başla'. Ayarlar > Hakkında > 'Nasıl çalışır?' ile tekrar
+  açılır.

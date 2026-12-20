@@ -59,8 +59,10 @@ oluşturulur. Uygulama içinden kimse kendi rolünü değiştiremez.
   - Cloud Firestore (Native mode). Konum: eur3 (europe-west).
   - Firestore Security Rules tüm yetkilendirmeyi yapar.
   - Cloud Functions YOK. Firebase Storage YOK. FCM YOK.
-  - Profil fotoğrafı yoktur; avatar, adın baş harflerinden üretilen renkli
-    CircleAvatar'dır.
+  - Profil fotoğrafı Firestore avatars koleksiyonunda küçük base64 JPEG
+    (Aşama 11); fotoğraf yoksa avatar adın baş harfleridir.
+- Cihazda saklanan küçük ayarlar (tema, tanıtım görüldü mü):
+  shared_preferences (Aşama 11, 7. tur).
 - Durum yönetimi: provider (ChangeNotifier + ChangeNotifierProvider/
   ChangeNotifierProxyProvider). Bloc/Riverpod/GetX KULLANILMAZ.
 - Yönlendirme: go_router, rol bazlı redirect.
@@ -77,6 +79,7 @@ Paketler ELLE pubspec.yaml'a yazılmaz; proje kökünde şu komutlarla eklenir:
   flutter pub add google_fonts          (Tasarım adımı, Space Grotesk)
   flutter pub add url_launcher          (Aşama 6, görüşme bağlantısını açmak)
   flutter pub add image_picker          (Aşama 11, profil fotoğrafı seçmek)
+  flutter pub add shared_preferences    (Aşama 11, tema ve tanıtım cihazda kalsın)
 
 (Sıra önemli: flutter_localizations önce eklenir ki intl onunla uyumlu
 sürümde çözülsün.)
@@ -93,22 +96,7 @@ Gerçekte kullanılan sürümler (pubspec.lock'tan, tools/surumleri_yaz.ps1 ile
 otomatik yazılır; bu bloğu elle düzenleme):
 
 # >>> SURUMLER_BASLANGIC
-Flutter: Flutter 3.47.5 ÔÇó channel stable ÔÇó https://github.com/flutter/flutter.git
-Dart:    Tools ÔÇó Dart 3.13.4 ÔÇó DevTools 2.60.0
-
-dependencies (pubspec.lock):
-  firebase_core: 5.2.0
-  firebase_auth: 7.1.0
-  cloud_firestore: 7.2.0
-  provider: 6.1.5+1
-  go_router: 18.1.5
-  intl: 0.20.3
-  google_fonts: 9.0.0
-  url_launcher: 6.3.3
-  image_picker: 1.2.4
-  flutter_localizations: sdk: flutter
-
-Yazılma tarihi: 2026-12-20 16:09
+(henüz yazılmadı — Aşama 1 kurulumundan sonra tools/surumleri_yaz.ps1 çalıştır)
 # <<< SURUMLER_BITIS
 
 Yapay zekâ bu projeyi yeniden üretirken yukarıdaki sürümleri kullanmalıdır.

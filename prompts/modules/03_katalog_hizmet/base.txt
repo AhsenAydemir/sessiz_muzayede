@@ -2,6 +2,13 @@
 # AŞAMA 3 — KATALOG VE HİZMETLER | base.txt
 # Önce global promptlar ve Aşama 1–2 uygulanmış olmalı.
 ################################################################################
+[NOT 2026-12-20, 7. tur: services (hizmetler) ve doğrudan talep kaldırıldı;
+ beceriler users.skillIds etiketi. Son hal: modules/11_test_cila/base.txt.]
+
+NOT (2026-12-20): Bu aşamadaki user_skills (Becerilerim) sonradan
+  services'e birleştirildi (bkz. 11_test_cila 6. tur): seviye services.level,
+  ekran 'Verdiklerim'. Projeyi baştan üretirken Becerilerim ekranı ve
+  user_skills koleksiyonu YAPILMAZ.
 
 AMAÇ
 Admin kategori ve beceri kataloğunu yönetir (ekle, düzenle, aktif/pasif; boş

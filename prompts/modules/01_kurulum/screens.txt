@@ -62,7 +62,8 @@ SessizMuzayedeApp: MaterialApp.router(title appName,
 
 TEST SENARYOLARI
   T1.1 flutter analyze → 'No issues found!'.
-  T1.2 Uygulama açılır: Splash → oturum yoksa Giriş ekranı.
+  T1.2 Uygulama açılır: Splash → oturum yoksa Giriş ekranı (Aşama 11'den
+       sonra ilk açılışta önce tanıtım ekranı).
   T1.3 Ayarlar'da tema Açık / Koyu / Sistem seçilince anında değişir.
   T1.4 Var olmayan bir yol → 'Sayfa bulunamadı' ekranı, 'Ana sayfaya dön'.
   T1.5 Firestore kuralları yayınlıyken giriş yapmadan veri okunamaz.

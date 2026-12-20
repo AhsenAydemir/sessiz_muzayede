@@ -1,6 +1,8 @@
 ################################################################################
 # AŞAMA 5 — TEKLİFLER | base.txt
 ################################################################################
+[NOT 2026-12-20, 7. tur: doğrudan talep (type "direct") kaldırıldı; her
+ teklif bir ilana verilir. Son hal: modules/11_test_cila/base.txt.]
 
 AMAÇ
   Kapalı teklif: ilana teklif verenler birbirinin tutarını görmez, sadece

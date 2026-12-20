@@ -256,3 +256,32 @@
   kaldırıldı, kategori başına 'Diğer ...' becerisi, koyu pembe favori
   kalbi, iki yönlü kaydırarak bildirim silme, moderatör paneline 'Gizli
   ilanlar' sekmesi.
+
+[2026-12-20 21:00] AŞAMA 11 (6. tur) | global/{database,functional,ui_ux,rule,architecture}.txt, modules/03_katalog_hizmet/{base,screens}.txt, modules/11_test_cila/{base,screens}.txt, docs/test_senaryolari.md
+  Kullanıcı: "ilanlar, teklifler, hizmetler, beceriler hepsi aynı şey
+  gibi, karışık değil mi?" Değerlendirme: ilan (almak), teklif (pazarlık),
+  hizmet (vermek) gerekli; beceri ile hizmet çakışıyor. Kullanıcı onayıyla
+  user_skills kaldırıldı, seviye services.level'a taşındı; 'Hizmetlerim' →
+  'Verdiklerim'; profilde tek 'Verebildikleri' bölümü; 'Sana uygun'
+  services'e göre. Rules: services level (eski kayıtlarda isteğe bağlı),
+  user_skills bloğu kaldırıldı. Koleksiyon sayısı 19.
+
+[2026-12-20 22:00] AŞAMA 11 (7. tur) | firestore.rules, global/{base,database,functional,ui_ux,rule,architecture}.txt, modules/01_kurulum/screens.txt, modules/02_kimlik_profil/rule.txt, modules/03_katalog_hizmet/{base,screens}.txt, modules/05_teklifler/base.txt, modules/11_test_cila/{base,screens}.txt, docs/test_senaryolari.md, tools/surumleri_yaz.ps1
+  Kullanıcı: "Verdiklerim / Verebildiklerim isimleri kötü; uygulamalarda
+  tek profil sekmesi olur." İlk deneme (Yeteneklerim bölümü + Keşfet'te
+  İlanlar/Yetenekler seçici) telefonda denendi; kullanıcı: "ya teklif
+  verirsin ya teklif alırsın; beceriler profilde konum ve tarihin yanında
+  etiket olsun; önce kavramları netleştirelim." Netleşen üç kavram: İlan,
+  Teklif (Gönderdiklerim / Bana gelen), Beceri (profil etiketi). Kullanıcı
+  onayıyla: services ve doğrudan talep kaldırıldı; users.skillIds etiketleri
+  (Profili düzenle'de katalogdan, en çok 10); 'Sana uygun' etiketlere göre;
+  tek standart Profil sekmesi ('Herkese açık profilim' yok, başkasının
+  profilinde 'Mesaj gönder'); alt menü 'Anlaşma' kaldı; menü 'Teklifler';
+  ilk açılış tanıtımı (/onboarding); tema ve tanıtım bayrağı
+  shared_preferences ile cihazda. Koleksiyon sayısı 18 (şart 15), ekran 31.
+
+[2026-12-20 22:15] AŞAMA 11 (7. tur testi) | core/router/app_router.dart, screens/profile/my_profile_screen.dart, global/{ui_ux,architecture}.txt, modules/11_test_cila/{base,screens}.txt, docs/test_senaryolari.md
+  Telefonda T11.10–T11.16 geçti. Kullanıcı: sekmeler arası dönünce sayfa
+  kaldığı yerden açılmasın, en üstten başlasın; çıkış için tüm ilanları
+  kaydırmak istemiyorum, menünün en altına koy. → Sadece seçili sekme ağaçta
+  (navigatorContainerBuilder); 'Çıkış yap' menünün en altında.

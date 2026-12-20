@@ -1,7 +1,7 @@
 ################################################################################
 # SESSİZ MÜZAYEDE — GLOBAL DATABASE PROMPT
-# Cloud Firestore veri modeli: 20 koleksiyon (messages alt koleksiyonu dahil;
-# deliveries kaldırıldı, avatars eklendi), alanlar, tipler, belge id
+# Cloud Firestore veri modeli: 18 koleksiyon (messages alt koleksiyonu dahil;
+# deliveries, user_skills ve services kaldırıldı, avatars eklendi), alanlar, tipler, belge id
 # kuralları, kim okur/yazar özeti, bileşik indeksler.
 # Alan adları camelCase. Koleksiyon adları snake_case. Bu şema değiştirilmez;
 # yeni alan gerekiyorsa önce bu dosya güncellenir ve log.txt'ye yazılır.
@@ -19,11 +19,14 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   city         str   0–40 karakter, varsayılan ""
   role         str   "user" | "moderator" | "admin"   (kayıtta "user")
   isBanned     bool  varsayılan false
+  skillIds     list<str>  (7. tur) profildeki beceri etiketleri, skills id'leri,
+               en çok 10. Kayıtta yok; Profili düzenle'de eklenir.
   createdAt    ts
   updatedAt    ts
-  Okuma: giriş yapmış herkes (herkese açık profil). Oluşturma: sadece kendisi,
-  role="user", isBanned=false. Güncelleme: kendisi sadece displayName, bio,
-  city, updatedAt; admin sadece role, isBanned, updatedAt. Silme: yok.
+  Okuma: giriş yapmış herkes (profil). Oluşturma: sadece kendisi,
+  role="user", isBanned=false (skillIds yok). Güncelleme: kendisi sadece
+  displayName, bio, city, skillIds, updatedAt; admin sadece role, isBanned,
+  updatedAt. Silme: yok.
 
 ### 2) wallets/{uid}                       (id = uid)
   balance      int   >= 0, harcanabilir kredi
@@ -62,7 +65,9 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   createdAt    ts
   Okuma: giriş yapmış herkes. Yazma: admin.
 
-### 6) user_skills/{uid}_{skillId}
+### 6) user_skills/{uid}_{skillId}           KALDIRILDI (2026-12-20)
+  Beceri ile hizmet aynı şeyi anlatıyordu (kullanıcı geri bildirimi);
+  seviye services.level alanına taşındı. Eski tanım tarihçe için:
   uid          str
   skillId      str
   skillName    str   (kopya, listelemede join gerekmesin)
@@ -71,7 +76,10 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   createdAt    ts
   Okuma: giriş yapmış herkes. Oluşturma/güncelleme/silme: sahibi (uid==auth.uid).
 
-### 7) services/{serviceId}                (otomatik id) — sunulan hizmetler
+### 7) services/{serviceId}                KALDIRILDI (2026-12-20, 7. tur)
+  Kullanıcı: "ya teklif verirsin ya teklif alırsın". Beceriler users.skillIds
+  etiketine dönüştü; profilden doğrudan talep (bids type "direct") kaldırıldı.
+  Her iş ilanla başlar. Eski tanım tarihçe için:
   ownerId      str
   ownerName    str
   title        str   5–60
@@ -79,6 +87,8 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   categoryId   str
   skillId      str
   credits      int   1–40  (= tahmini saat)
+  level        int   1=Başlangıç, 2=Orta, 3=Uzman (yeni kayıtta zorunlu;
+                     eski kayıtta yoksa 2 sayılır)
   isActive     bool
   createdAt    ts
   updatedAt    ts
@@ -104,18 +114,18 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   personel sadece isHidden. Silme: sahibi, status cancelled/expired ve
   agreementId null iken.
 
-### 9) bids/{bidId}                        — teklifler ve doğrudan talepler
-  id kuralı: listing tipi → "{listingId}_{providerId}" (ilan başına kişi başı 1)
-             direct tipi  → otomatik id
-  type         str   "listing" | "direct"
-  listingId    str?  listing tipinde dolu
-  serviceId    str?  direct tipinde dolu
-  title        str   ilan/hizmet başlığı kopyası
-  requesterId  str   ÖDEYEN taraf (ilan sahibi / hizmeti talep eden)
-  providerId   str   HİZMET VEREN taraf
+### 9) bids/{bidId}                        — ilanlara verilen teklifler
+  id kuralı: "{listingId}_{providerId}" (ilan başına kişi başı 1)
+  type         str   her zaman "listing" (7. turda "direct" kaldırıldı; alan
+                     eski kayıtları sorguda ayırmak için durur)
+  listingId    str
+  serviceId    str?  her zaman null (eski kayıtlarla uyum)
+  title        str   ilan başlığı kopyası
+  requesterId  str   ÖDEYEN taraf (ilan sahibi)
+  providerId   str   HİZMET VEREN taraf (teklifi veren)
   requesterName str
   providerName str
-  createdBy    str   listing → providerId, direct → requesterId
+  createdBy    str   = providerId
   credits      int   1–40 (listing tipinde <= listing.maxCredits)
   message      str   0–500
   status       str   "pending" | "accepted" | "rejected" | "countered" | "withdrawn"
@@ -137,10 +147,10 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   Okuma: fromUid, toUid, personel. Oluşturma: fromUid == auth.uid. Değişmez.
 
 ### 11) agreements/{agreementId}           (id = bidId)
-  type         str   "listing" | "direct"
+  type         str   "listing" (teklifin kopyası)
   bidId        str
   listingId    str?
-  serviceId    str?
+  serviceId    str?  her zaman null
   title        str
   requesterId  str   ödeyen
   providerId   str   hizmet veren
@@ -217,7 +227,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
                      "agreement_cancelled" | "delivery_submitted" |
                      "delivery_revision" | "agreement_completed" | "message_new" |
                      "review_new" | "dispute_opened" | "dispute_resolved" |
-                     "direct_request" | "meeting_planned" | "system"
+                     "meeting_planned" | "system"
   title        str
   body         str
   route        str   açılınca gidilecek go_router yolu ("/agreement/xyz")
@@ -250,7 +260,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
 
 ### 18) reports/{id}                       (otomatik id) — şikâyetler
   reporterId   str
-  targetType   str   "listing" | "user" | "service" | "review"
+  targetType   str   "listing" | "user" | "review"
   targetId     str
   targetTitle  str   ≤120, listede gösterilecek ilan başlığı / kullanıcı adı
   reason       str   "spam" | "abuse" | "fraud" | "inappropriate" | "other"
@@ -330,15 +340,15 @@ T6 Uyuşmazlık açma (Aşama 10): agreements in_session|delivered → disputed 
   Favoriler:  favorites where uid==uid (sıralama istemcide)
   Tekliflerim: bids where createdBy==uid orderBy updatedAt desc
   İlana gelen: bids where listingId==X && requesterId==uid orderBy credits asc
-  Doğrudan gelen talepler: bids where type=="direct" && providerId==uid orderBy createdAt desc
+  Bana gelen: bids where requesterId==uid && type=="listing" (sıralama istemcide)
   Anlaşmalar: agreements where participants array-contains uid orderBy updatedAt desc
   Hareketler: credit_transactions where participants array-contains uid
               (sıralama istemcide; from/to ben olmayanlar ayıklanır)
   Sohbetler:  conversations where participants array-contains uid orderBy updatedAt desc
   Mesajlar:   conversations/{id}/messages orderBy createdAt desc limit 50
   Bildirimler: notifications where toUid==uid orderBy createdAt desc limit 50
-  Hizmetler:  services where ownerId==uid (sıralama istemcide, indeks gerekmez)
-  Beceriler:  user_skills where uid==X (skillName'e göre istemcide sıralanır)
+  Sana uygun: sorgu yok; açık ilanlar istemcide users.skillIds ve bu
+              becerilerin kategorileriyle süzülür
   Değerlendirmeler: reviews where revieweeId==X (sıralama ve ortalama istemcide)
   Şikâyetler: reports where status=="open" (sıralama istemcide)
   İstatistik: count() aggregate (admin; belge indirilmez); kredi toplamı

@@ -34,5 +34,7 @@ R9. Splash 6 saniyeden uzun "profileMissing" durumunda kalırsa "Tekrar dene"
     (repairProfile: ad = Auth displayName, yoksa e-posta öneki, 2–40 karaktere
     zorlanır) ve "Çıkış yap" gösterir.
 R10. Tema seçimi bellekte tutulur (SettingsProvider); kalıcı saklama yok.
+     (Aşama 11, 7. tur: shared_preferences ile cihaza kaydedilir;
+     bkz. modules/11_test_cila.)
 R11. Çıkış her zaman showConfirmDialog onayıyla yapılır (BannedScreen ve
      Splash hariç).

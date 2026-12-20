@@ -71,9 +71,8 @@ B5. credit_transactions ve admin_logs belgeleri hiçbir rol tarafından
     GÜNCELLENEMEZ ve SİLİNEMEZ (rules: allow update, delete: if false).
 B6. Silme (DELETE) SADECE şu durumlarda istemciden yapılır ve rules ile
     korunur (CRUD şartı):
-      services     → sahibi (kalıcı siler; geçici gizleme isActive=false)
       listings     → sahibi, status "cancelled" veya "expired" ve agreementId null
-      user_skills  → sahibi
+      avatars      → sahibi
       notifications→ alıcısı (toUid)
       favorites    → sahibi
       reports      → şikâyeti yapan, status "open" iken
@@ -107,7 +106,7 @@ C6. "Anlaşma kabulünde fark bloke" kararı şöyle uygulanır: ilan yayınlan�
     (ilan sahibinin ödeyeceği miktar) bloke edilir.
 C7. Teklif verirken/kabul ederken ödeyenin balance'ı tutara yetmiyorsa işlem
     istemcide engellenir ("Yetersiz kredi"); rules da balance < 0'ı reddeder.
-C8. Kendi ilanına teklif verilemez, kendi hizmetini talep edemezsin.
+C8. Kendi ilanına teklif verilemez.
 
 ## D. DURUM MAKİNELERİ (izin verilen geçişler dışında geçiş YOK)
 
