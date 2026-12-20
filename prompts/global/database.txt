@@ -1,6 +1,7 @@
 ################################################################################
 # SESSİZ MÜZAYEDE — GLOBAL DATABASE PROMPT
-# Cloud Firestore veri modeli: 20 koleksiyon, alanlar, tipler, belge id
+# Cloud Firestore veri modeli: 20 koleksiyon (messages alt koleksiyonu dahil;
+# deliveries kaldırıldı, avatars eklendi), alanlar, tipler, belge id
 # kuralları, kim okur/yazar özeti, bileşik indeksler.
 # Alan adları camelCase. Koleksiyon adları snake_case. Bu şema değiştirilmez;
 # yeni alan gerekiyorsa önce bu dosya güncellenir ve log.txt'ye yazılır.

@@ -238,3 +238,13 @@
   bitsin. Kod taraması: UI metinlerinde orta nokta/ok temizlendi; ilk
   modüllere eksik test senaryoları eklendi; tüm senaryolar
   docs/test_senaryolari.md'de toplandı (81). Son test turu bu tabloyla.
+
+[2026-12-20 13:00] PDD PROVASI 1 | global/architecture.txt, global/database.txt
+  PDD kontrolü (hoca promptlardan %80-90 aynı proje bekliyor): koddaki 130
+  .dart dosyasının hepsi promptlarda geçiyor; tüm koleksiyonlar ve paketler
+  tanımlı. Eksikler giderildi: architecture.txt rota listesi son hale
+  getirildi (/agreement/:id, kaldırılan Delivery/Review/DisputeForm/
+  ReportForm/TransactionHistory ekranları not edildi, alt sayfalar
+  eklendi), ekran listesi 33 ekran + 5 alt sayfa, klasör ağacı koddan
+  dosya açıklamalarıyla yeniden üretildi, modül klasör adı 06_anlasma
+  düzeltildi; database.txt başlığına koleksiyon değişiklikleri yazıldı.

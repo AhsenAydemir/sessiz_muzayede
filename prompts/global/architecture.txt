@@ -18,83 +18,164 @@
   core:   tema, yönlendirme, sabitler, enum'lar, yardımcılar.
   widgets: birden fazla ekranda kullanılan ortak widget'lar.
 
-## 2. KLASÖR YAPISI (proje sonunda)
+## 2. KLASÖR YAPISI (son hal, koddan üretildi 2026-12-20)
 
 lib/
-  main.dart                         Firebase init, intl init, MultiProvider
-  app.dart                          MaterialApp.router, tema, yerelleştirme
-  firebase_options.dart             flutterfire configure üretir (gitignore)
+  app.dart                                  Kök widget. Router bir kez oluşturulur.
+  main.dart
   core/
     constants/
-      app_constants.dart            welcomeCredits=3, maxBidMessage=500 vb.
-      category_icons.dart           ikon anahtarı → IconData + Türkçe etiket
-      default_catalog.dart          örnek 8 kategori / 25 beceri
-      app_enums.dart                UserRole, ListingStatus, BidStatus, BidType,
-                                    AgreementStatus, TxType, DisputeStatus,
-                                    ReportStatus, ReportTargetType,
-                                    NotificationType
-      firestore_collections.dart    koleksiyon adı sabitleri
+      app_constants.dart                    Uygulama genelindeki sabit değerler.
+      app_enums.dart                        Kullanıcı rolleri. Firestore'da enum adıyla saklanır.
+      category_icons.dart                   Kategori ikon anahtarı → Material ikon. Firestore'da anahtar saklanır.
+      default_catalog.dart                  Admin panelindeki "Örnek kataloğu yükle" / "Kataloğu güncelle"
+      firestore_collections.dart            Firestore koleksiyon adları. String'i elle yazma, bunları kullan.
     router/
-      route_paths.dart              tüm yol sabitleri
-      app_router.dart               createRouter(SessionProvider)
+      app_router.dart                       Rol bazlı yönlendirme. Session her değiştiğinde redirect yeniden ça...
+      route_paths.dart                      Tüm go_router yolları tek yerde.
     theme/
-      app_theme.dart                AppTheme.light/dark, AppSpacing, AppRadius, AppColors
+      app_theme.dart                        Boşluk ölçüleri. Sayıyı elle yazma, bunları kullan.
     utils/
-      app_exception.dart            AppException(message)
-      validators.dart               email, password, displayName, optionalMax, ...
-      date_format.dart              formatDate, formatDateTime
+      app_exception.dart                    Kullanıcıya gösterilecek Türkçe mesajlı hata.
+      date_format.dart                      Türkçe tarih biçimleri.
+      link_opener.dart                      Görüşme bağlantısını telefonda ilgili uygulamada (Meet, Zoom, taray...
+      text_search.dart                      Türkçe büyük/küçük harf duyarsız arama için metni sadeleştirir.
+      validators.dart                       Form doğrulayıcıları. null dönerse alan geçerli.
   models/
-    app_user.dart  wallet.dart  credit_transaction.dart  skill_category.dart
-    (sınıf adı SkillCategory: Flutter'ın Category anotasyonuyla çakışmaz)
-    skill.dart  user_skill.dart  service_offer.dart  listing.dart  bid.dart
-    counter_offer.dart  agreement.dart  delivery.dart  review.dart
-    conversation.dart  message.dart  app_notification.dart  dispute.dart
-    report.dart  admin_log.dart  favorite.dart
-  services/
-    firebase_error_mapper.dart mapFirebaseError(e) → Türkçe AppException
-    auth_service.dart          kayıt, giriş, çıkış, şifre sıfırlama
-    user_service.dart          users okuma/güncelleme, rol, ban
-    wallet_service.dart        cüzdan stream, hareket listesi, kredi transaction'ları
-    catalog_service.dart       categories, skills, user_skills
-    service_offer_service.dart services (sunulan hizmetler)
-    listing_service.dart       listings, favorites
-    bid_service.dart           bids, counter_offers
-    agreement_service.dart     agreements, deliveries (kredi transaction'ları
-                               wallet_service yardımcılarını kullanır)
-    review_service.dart        reviews
-    chat_service.dart          conversations, messages
-    notification_service.dart  notifications
-    moderation_service.dart    reports, disputes, admin_logs
+    admin_log.dart                          admin_logs/{id}: moderatör/admin işlem kaydı. Değiştirilemez.
+    agreement.dart                          agreements/{bidId}: kabul edilen teklifle oluşan anlaşma.
+    app_notification.dart                   notifications/{id}: uygulama içi bildirim (FCM yok).
+    app_user.dart                           users/{uid} belgesi.
+    bid.dart                                bids/{id}: ilana verilen teklif (listing) ya da profilden doğrudan ...
+    chat_message.dart                       conversations/{id}/messages/{id}: tek mesaj. Değiştirilemez.
+    conversation.dart                       conversations/{a_b}: iki kullanıcı arasındaki birebir sohbet.
+    counter_offer.dart                      counter_offers/{id}: karşı teklif geçmişi. Değiştirilemez.
+    credit_transaction.dart                 credit_transactions/{txId} belgesi. Değiştirilemez.
+    dispute.dart                            disputes/{agreementId}: "Sorun var" ile açılan uyuşmazlık.
+    favorite.dart                           favorites/{uid}_{listingId}: kullanıcının takip ettiği ilan.
+    listing.dart                            listings/{id}: kullanıcının ihtiyaç ilanı. Teklifler gizli (Aşama 5).
+    report.dart                             reports/{id}: ilan, kullanıcı, hizmet ya da değerlendirme şikâyeti.
+    review.dart                             reviews/{agreementId}_{reviewerId}: tamamlanan anlaşma sonrası
+    service_offer.dart                      services/{id}: kullanıcının profilinde sunduğu hizmet.
+    skill.dart                              skills/{id}: bir kategoriye bağlı beceri (Flutter, Gitar...).
+    skill_category.dart                     categories/{id}: beceri kategorisi. (Flutter'ın Category anotasyonu...
+    user_skill.dart                         user_skills/{uid}_{skillId}: kullanıcının sahip olduğu beceri ve se...
+    wallet.dart                             wallets/{uid} belgesi. 1 kredi = 1 saat.
   providers/
-    session_provider.dart      SessionStatus, aktif AppUser (canlı), rol, ban, profil güncelleme
-    auth_form_provider.dart    giriş/kayıt/şifre sıfırlama formlarının iş mantığı
-    settings_provider.dart     tema modu (sistem/açık/koyu)
-    wallet_provider.dart       canlı cüzdan
-    catalog_provider.dart      kategori+beceri önbelleği (canlı) + admin katalog işlemleri
-    user_skill_provider.dart   kullanıcı becerileri (ekle/seviye/sil)
-    service_offer_provider.dart sunulan hizmetler (CRUD)
-    listing_provider.dart      ilan akışı, filtre, oluşturma/düzenleme
-    bid_provider.dart          teklif işlemleri
-    agreement_provider.dart    anlaşma işlemleri
-    chat_provider.dart         sohbet listesi
-    notification_provider.dart canlı bildirimler, okunmamış sayısı
-    admin_provider.dart        admin/moderatör işlemleri
-  screens/  (bkz. bölüm 5)
+    admin_provider.dart                     Admin paneli: kullanıcılar, istatistikler, işlem kayıtları.
+    agreement_provider.dart                 Anlaşma işlemleri: kabul, görüşme planı, hazırım, bitir, iptal.
+    auth_form_provider.dart                 Giriş, kayıt ve şifre sıfırlama formlarının iş mantığı.
+    avatar_provider.dart                    Profil fotoğraflarının önbelleği. Her kullanıcının fotoğrafı bir kez
+    bid_provider.dart                       Teklif işlemleri. Ekranlar akışları buradan alır, yazma işlemleri
+    catalog_provider.dart                   Kategori + beceri önbelleği (canlı) ve admin katalog işlemleri.
+    chat_provider.dart                      Sohbet listesi (canlı) + mesaj gönderme. Okunmamış sohbet sayısı alt
+    favorite_provider.dart                  Giriş yapan kullanıcının favorileri (canlı). Kalp ikonları bunu din...
+    listing_provider.dart                   İlan işlemleri: akış, oluştur, düzenle, iptal, sil, gizle.
+    moderation_provider.dart                Uyuşmazlık ve şikâyet işlemleri (taraflar + personel).
+    notification_provider.dart              Giriş yapan kullanıcının bildirimleri (canlı) ve okunmamış sayısı.
+    review_provider.dart                    Değerlendirme yazma ve okuma.
+    service_offer_provider.dart             Sunulan hizmetler: listele, oluştur, düzenle, aktif/pasif, sil.
+    session_provider.dart                   Oturumun hangi aşamada olduğu. Router buna göre yönlendirir.
+    settings_provider.dart                  Uygulama ayarları (tema). Uygulama kapanınca varsayılana döner.
+    user_skill_provider.dart                Kullanıcının becerileri: listele, ekle, seviye değiştir, sil.
+    wallet_provider.dart                    Giriş yapan kullanıcının cüzdanını canlı dinler.
+  screens/
+    not_found_screen.dart                   Bilinmeyen yol.
+    splash_screen.dart                      Açılış ve profil yükleme ekranı. Yönlendirmeyi router yapar.
+    admin/
+      admin_catalog_screen.dart             Admin: kategori ve beceri ekle / düzenle / aktif-pasif. Silme yok (...
+      admin_home_screen.dart                Admin paneli menüsü.
+      admin_logs_screen.dart                Admin: son 100 moderatör/admin işlemi. Kayıtlar değiştirilemez.
+      admin_stats_screen.dart               Admin istatistikleri: sayılar sunucuda count()/sum() ile hesaplanır.
+      admin_users_screen.dart               Admin: kullanıcılar. Ara, rol değiştir, askıya al / askıyı kaldır.
+    agreements/
+      agreement_detail_screen.dart          Anlaşma detayı: taraflar, bloke kredi, görüşme planı, "Hazırım",
+      agreements_screen.dart                Anlaşmalar sekmesi: Süren / Biten.
+      meeting_sheet.dart                    Görüşmeyi planla / düzenle: Online (bağlantı) ya da Yüz yüze (yer).
+    auth/
+      banned_screen.dart                    Admin tarafından askıya alınan kullanıcı buraya yönlenir.
+      forgot_password_screen.dart           Şifre sıfırlama bağlantısı gönderir.
+      login_screen.dart                     E-posta + şifre ile giriş.
+      register_screen.dart                  Yeni hesap: ad, e-posta, şifre. Kayıtta 3 hoş geldin kredisi verilir.
+    bids/
+      listing_bids_screen.dart              İlan sahibine gelen teklifler. Teklifleri sadece ilan sahibi görür;
+      my_bids_screen.dart                   Teklifler: "Gönderdiklerim" (ilanlara tekliflerim + doğrudan talepl...
+    chats/
+      chat_list_screen.dart                 Mesajlar sekmesi: sohbetler, okunmamışlar kalın ve noktalı.
+      chat_screen.dart                      Birebir sohbet: canlı mesajlar, altta yazma kutusu.
+    home/
+      explore_screen.dart                   Hızlı filtreler. Aynı anda biri seçili olabilir (ya da hiçbiri).
+      home_shell.dart                       Alt gezinme çubuklu ana iskelet: Keşfet, Anlaşmalar, (+ İlan ver),
+    listings/
+      favorites_screen.dart                 Favorilerim: takip edilen ilanlar. Kaydırarak ya da kalbe basarak ç...
+      listing_detail_screen.dart            İlan detayı. Sahibine düzenle/iptal/sil, diğerlerine teklif ver/fav...
+      listing_form_screen.dart              İlan aç (listingId null) ya da açık ilanı düzenle.
+      my_listings_screen.dart               İlanlarım: Açık ve Geçmiş sekmeleri. Açılışta süresi geçenler
+    moderation/
+      dispute_detail_screen.dart            Uyuşmazlık detayı. Taraflar okur; moderatör incelemeye alır;
+    moderator/
+      moderator_home_screen.dart            Moderatör paneli: açık şikâyetler ve uyuşmazlıklar.
+    notifications/
+      notifications_screen.dart             Bildirimler: dokun → okundu + ilgili ekran; sola kaydır → sil.
+    profile/
+      edit_profile_screen.dart              Ad, şehir ve hakkımda alanlarını günceller.
+      my_profile_screen.dart                Kendi profilim: renkli üst alan, cüzdan kartı, menü.
+      my_services_screen.dart               Hizmetlerim: listele, aktif/pasif, düzenle, sil, yeni ekle.
+      my_skills_screen.dart                 Becerilerim: ekle (alt sayfa), seviye değiştir, sil.
+      public_profile_screen.dart            Başka bir kullanıcının (veya kendimin) herkese açık profili.
+      service_form_screen.dart              Hizmet oluştur (serviceId null) veya düzenle.
+    settings/
+      settings_screen.dart                  Tema seçimi, şifre sıfırlama, hakkında, çıkış.
+    wallet/
+      wallet_screen.dart                    Cüzdan: harcanabilir ve bloke kredi + tüm kredi hareketleri.
+  services/
+    admin_service.dart                      Admin: kullanıcı yönetimi, istatistikler, işlem kayıtları.
+    agreement_service.dart                  agreements + kredi blokesi / iadesi.
+    auth_service.dart                       FirebaseAuth işlemleri: giriş, kayıt, şifre sıfırlama, çıkış.
+    avatar_service.dart                     avatars/{uid}: profil fotoğrafı. Firebase Storage ücretsiz planda
+    bid_service.dart                        bids ve counter_offers koleksiyonları.
+    catalog_service.dart                    categories, skills, user_skills ve katalog değişikliklerinin admin_...
+    chat_service.dart                       conversations ve messages alt koleksiyonu.
+    firebase_error_mapper.dart              Firebase hatalarını Türkçe AppException'a çevirir.
+    listing_service.dart                    listings ve favorites koleksiyonları.
+    moderation_service.dart                 Uyuşmazlıklar (disputes) ve şikâyetler (reports).
+    notification_service.dart               notifications koleksiyonu. Bildirimi işlemi yapan kullanıcı yazar
+    review_service.dart                     reviews koleksiyonu.
+    service_offer_service.dart              services koleksiyonu: kullanıcının sunduğu hizmetler (CRUD).
+    user_service.dart                       users koleksiyonu ve kayıt anındaki profil + cüzdan oluşturma.
+    wallet_service.dart                     wallets ve credit_transactions okuma. Yazma, anlaşma işlemlerinin
   widgets/
-    loading_view.dart  empty_state.dart  error_view.dart  app_logo.dart
-    auth_scaffold.dart  app_snackbar.dart
-    status_chip.dart  credit_badge.dart  user_avatar.dart  rating_stars.dart
-    service_card.dart (+ CreditPill)  level_chip.dart  tag_chip.dart
-    section_title.dart  square_icon_button.dart  search_field.dart
-    listing_card.dart  bid_tile.dart  agreement_card.dart  primary_button.dart
-    confirm_dialog.dart  notification_bell.dart
+    agreement_card.dart                     Anlaşma listesindeki kart.
+    app_logo.dart                           Limon yeşili çerçeveli kare içinde tokmak + uygulama adı.
+    app_snackbar.dart                       Kısa bilgi/hata mesajı.
+    auth_scaffold.dart                      Giriş/kayıt ekranlarının ortak iskeleti: logo, büyük başlık, gölgel...
+    bid_tile.dart                           Tek teklif kartı. Bakan kişiye göre doğru butonları gösterir:
+    confirm_dialog.dart                     Evet/Hayır onay penceresi. Onaylanırsa true döner.
+    credit_badge.dart                       AppBar'daki harcanabilir kredi rozeti (sarı, çerçeveli).
+    credit_offer_sheet.dart                 Teklif ver / talep et / karşı teklif için ortak alt sayfa.
+    credit_stepper.dart                     - / sayı / + ile kredi seçimi (varsayılan sınırlar 1–40).
+    dispute_sheet.dart                      "Sorun var": sebep + açıklama → uyuşmazlık açılır. Açıldıysa true.
+    empty_state.dart                        Liste boşken: çerçeveli limon kutu içinde ikon + başlık + yönlendir...
+    error_view.dart                         Hata mesajı + isteğe bağlı "Tekrar dene" butonu.
+    level_chip.dart                         Beceri seviyesi rozeti: Uzman limon, Orta mavi, Başlangıç beyaz.
+    listing_card.dart                       İlan kartı: kategori etiketi, kalan süre, başlık, sahibi, kredi tav...
+    loading_view.dart                       Ortalanmış yükleniyor göstergesi.
+    neo_box.dart                            Tasarımın imzası: kalın mürekkep çerçeve + bulanıksız ofset gölge.
+    notification_bell.dart                  AppBar'daki bildirim zili; okunmamış sayısı rozette.
+    primary_button.dart                     İşlem sürerken kendini kilitleyen ve dönen gösterge gösteren buton.
+    report_sheet.dart                       Şikâyet et: sebep + isteğe bağlı açıklama. Gönderilince SnackBar.
+    review_list.dart                        Yıldız satırı (1–5).
+    review_sheet.dart                       Değerlendir: 1–5 yıldız + isteğe bağlı yorum. Kaydedilince true.
+    search_field.dart                       Çerçeveli, gölgeli arama kutusu; sağda isteğe bağlı filtre butonu.
+    section_title.dart                      Bölüm başlığı: isteğe bağlı ikon + kalın başlık + sağda aksiyon.
+    service_card.dart                       Hizmet kartı: kategori ikonu, başlık, kredi, açıklama, etiketler, a...
+    session_countdown.dart                  Bitiş anına kadar her saniye geri sayar. Süre dolunca onFinished
+    square_icon_button.dart                 AppBar'daki çerçeveli kare ikon butonu (ayarlar, bildirim).
+    status_chip.dart                        İlan durumu rozeti: Açık limon, Anlaşmada mavi, Tamamlandı nane,
+    tag_chip.dart                           İnce çerçeveli etiket: beceri, kategori gibi kısa bilgiler.
+    user_avatar.dart                        Çerçeveli yuvarlak avatar. uid verilirse ve kullanıcının profil
+  firebase_options.dart                     flutterfire configure üretir (repoda yok, .gitignore)
 
-Proje kökü:
-  firestore.rules             TEK güvenlik kuralı dosyası (her aşamada büyür)
-  firestore.indexes.json      bileşik indeksler (database.txt bölüm 4)
-  prompts/                    PDD dosyaları
-  tools/surumleri_yaz.ps1     pubspec.lock sürümlerini base.txt'ye yazar
-  README.md
 
 ## 3. PROVIDER KURULUMU (main.dart)
 
@@ -108,47 +189,50 @@ Router SessionProvider'ı refreshListenable olarak dinler.
 
 ## 4. YÖNLENDİRME (go_router)
 
-Yol sabitleri (RoutePaths):
+Yol sabitleri (RoutePaths) — son hal:
   /splash                       SplashScreen
   /login                        LoginScreen
   /register                     RegisterScreen
   /forgot-password              ForgotPasswordScreen
   /banned                       BannedScreen
-  /                             HomeShell (StatefulShellRoute, 4 sekme)
-    /                           ExploreScreen (ilan akışı)        [sekme 0]
-    /agreements                 AgreementsScreen                  [sekme 1]
-    /chats                      ChatListScreen                    [sekme 2]
-    /profile                    MyProfileScreen                   [sekme 3]
-  /listings/new                 ListingFormScreen (oluştur)
+  /                             HomeShell (StatefulShellRoute, 4 sekme dalı +
+                                ortada sekme olmayan pembe "+" → /listings/new)
+    /                           ExploreScreen                     [dal 0, "Keşfet"]
+    /agreements                 AgreementsScreen (Süren / Biten)  [dal 1, "Anlaşma"]
+    /chats                      ChatListScreen                    [dal 2, "Mesajlar"]
+    /profile                    MyProfileScreen                   [dal 3, "Profil"]
+  /listings/new                 ListingFormScreen (oluştur; ':id'den ÖNCE tanımlanır)
   /listings/:id                 ListingDetailScreen
   /listings/:id/edit            ListingFormScreen (düzenle)
   /listings/:id/bids            ListingBidsScreen (ilan sahibine gelen teklifler)
-  /my-listings                  MyListingsScreen
-  /bids                         MyBidsScreen (sekmeler: Gönderdiklerim / Bana gelen)
+  /my-listings                  MyListingsScreen (Açık / Geçmiş)
   /favorites                    FavoritesScreen
-  /agreements/:id               AgreementDetailScreen
-  /agreements/:id/delivery      DeliveryScreen
-  /agreements/:id/review        ReviewScreen
-  /agreements/:id/dispute       DisputeFormScreen
+  /bids                         MyBidsScreen (Gönderdiklerim / Bana gelen)
+  /agreement/:id                AgreementDetailScreen (görüşme, onay, değerlendirme;
+                                sekme dışı olsun diye tekil "/agreement")
   /chat/:id                     ChatScreen
   /notifications                NotificationsScreen
-  /wallet                       WalletScreen
-  /wallet/transactions          TransactionHistoryScreen
+  /wallet                       WalletScreen (bakiye + hareketler)
   /profile/edit                 EditProfileScreen
-  /settings                     SettingsScreen (tema, şifre sıfırlama, hakkında, çıkış)
   /profile/skills               MySkillsScreen
   /profile/services             MyServicesScreen
   /profile/services/new         ServiceFormScreen
   /profile/services/:id/edit    ServiceFormScreen (RoutePaths.serviceEditPath(id))
-  /users/:uid                   PublicProfileScreen (hizmetler + "Krediyle talep et")
-  (Şikâyet: ayrı ekran yerine ReportSheet alt sayfası; ilan detayı ve profil)
-  /moderator                    ModeratorHomeScreen (şikâyetler + uyuşmazlıklar)
+  /users/:uid                   PublicProfileScreen (Verebildikleri, hizmetler,
+                                Aradıkları, Değerlendirmeler)
+  /settings                     SettingsScreen (tema, şifre sıfırlama, hakkında, çıkış)
   /disputes/:id                 DisputeDetailScreen (taraflar + personel)
-  /admin                        AdminHomeScreen (özet + menü)
-  /admin/users                  AdminUsersScreen (rol, ban)
-  /admin/catalog                AdminCatalogScreen (kategori + beceri)
+  /moderator                    ModeratorHomeScreen (Şikâyetler / Uyuşmazlıklar)
+  /admin                        AdminHomeScreen (menü)
+  /admin/stats                  AdminStatsScreen
+  /admin/users                  AdminUsersScreen (rol, askı)
+  /admin/catalog                AdminCatalogScreen (kategori + beceri, Kataloğu güncelle)
   /admin/logs                   AdminLogsScreen
-  /admin/stats                  AdminStatsScreen (kullanıcı, ilan, anlaşma, kredi istatistikleri)
+  Alt sayfalar (rota yok): CreditOfferSheet (teklif/talep/karşı teklif),
+  MeetingSheet, ReviewSheet, DisputeSheet, ReportSheet.
+  Planlanıp YAPILMAYANLAR (karar değişti): DeliveryScreen, ReviewScreen,
+  DisputeFormScreen, ReportFormScreen, TransactionHistoryScreen → alt
+  sayfalara ya da WalletScreen'e dönüştü.
 
 Redirect kuralları (sırayla):
   1. status unknown → /splash (zaten oradaysa null).
@@ -161,28 +245,24 @@ Redirect kuralları (sırayla):
   8. Diğer → null.
 Bilinmeyen yol → NotFoundScreen (errorBuilder).
 
-## 5. EKRAN LİSTESİ (36 ekran) — aşama numarasıyla
+## 5. EKRAN LİSTESİ (son hal: 33 ekran + 5 alt sayfa) — aşama numarasıyla
 
-  [1]  SplashScreen, NotFoundScreen, HomeScreen(geçici, Aşama 2'de silindi),
-       AdminHomeScreen(geçici), ModeratorHomeScreen(geçici), LoginScreen(geçici)
+  [1]  SplashScreen, NotFoundScreen
   [2]  LoginScreen, RegisterScreen, ForgotPasswordScreen, BannedScreen,
-       HomeShell, MyProfileScreen, EditProfileScreen, SettingsScreen,
-       ExploreScreen/AgreementsScreen/ChatListScreen (geçici sekme içerikleri)
+       HomeShell, MyProfileScreen, EditProfileScreen, SettingsScreen
   [3]  MySkillsScreen, MyServicesScreen, ServiceFormScreen, PublicProfileScreen,
        AdminCatalogScreen
   [4]  ExploreScreen, ListingDetailScreen, ListingFormScreen, MyListingsScreen,
        FavoritesScreen
-  [5]  ListingBidsScreen, MyBidsScreen (Gönderdiklerim + Bana gelen sekmeleri),
-       (CreditOfferSheet: teklif / talep / karşı teklif için ortak alt sayfa)
-  [6]  AgreementsScreen, AgreementDetailScreen (görüşme: online/yüz yüze,
-       Hazırım, geri sayım, otomatik bitiş)
+  [5]  ListingBidsScreen, MyBidsScreen (+ CreditOfferSheet)
+  [6]  AgreementsScreen, AgreementDetailScreen (+ MeetingSheet)
   [7]  ChatListScreen, ChatScreen, NotificationsScreen
-  [8]  WalletScreen, TransactionHistoryScreen
-  [9]  DeliveryScreen, ReviewScreen
-  [10] DisputeFormScreen, ReportFormScreen, ModeratorHomeScreen, DisputeDetailScreen,
-       AdminHomeScreen, AdminUsersScreen, AdminLogsScreen, AdminStatsScreen
-       (istatistik/rapor)
-  [11] cila: tüm ekranlarda boş/yükleniyor/hata durumu, testler
+  [8]  WalletScreen
+  [9]  (AgreementDetailScreen'e onay ve değerlendirme bölümleri + ReviewSheet)
+  [10] ModeratorHomeScreen, DisputeDetailScreen, AdminHomeScreen,
+       AdminUsersScreen, AdminLogsScreen, AdminStatsScreen
+       (+ DisputeSheet, ReportSheet)
+  [11] cila: kayan üst çubuk, kart düzeni, profil fotoğrafı, geniş katalog
 
 ## 6. AŞAMA VE PROMPT KLASÖRLERİ
 
@@ -192,7 +272,7 @@ Bilinmeyen yol → NotFoundScreen (errorBuilder).
   prompts/modules/03b_tasarim                Tasarım sistemi (ui_ux.txt'nin uygulanması)
   prompts/modules/04_ilanlar                 İlanlar, favoriler
   prompts/modules/05_teklifler               Teklif, karşı teklif, doğrudan talep
-  prompts/modules/06_anlasma_kredi           Anlaşma + bloke/iade
+  prompts/modules/06_anlasma                 Anlaşma + bloke/iade + görüşme
   prompts/modules/07_mesaj_bildirim          Mesajlaşma, uygulama içi bildirim
   prompts/modules/08_cuzdan                  Cüzdan ve kredi hareketleri ekranları
   prompts/modules/09_onay_degerlendirme      Görüşme sonrası çift onay, aktarım, değerlendirme
