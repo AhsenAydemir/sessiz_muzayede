@@ -8,7 +8,8 @@ rules_version = '2';
 // Aşama 7: + conversations (+messages), notifications.
 // Aşama 8-9: + çift onay, kredi aktarımı, reviews.
 // Aşama 10: + disputes, reports, admin kararları (T5), kullanıcı yönetimi.
-// Aşama 11: + avatars, geniş katalog ikonları.
+// Aşama 11: + avatars, geniş katalog ikonları; user_skills → services.level.
+// Aşama 11 (7. tur): services ve doğrudan talep kaldırıldı; users.skillIds etiketleri.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -86,10 +87,13 @@ service cloud.firestore {
         && getAfter(docPath('credit_transactions', userId + '_welcome')).data.type == 'welcome';
 
       allow update: if signedIn() && (
-        // Kendi profili: sadece ad, şehir, hakkımda
+        // Kendi profili: ad, şehir, hakkımda, beceri etiketleri (en çok 10)
         (uid() == userId && isActiveUser()
-          && onlyChanged(['displayName', 'bio', 'city', 'updatedAt'])
+          && onlyChanged(['displayName', 'bio', 'city', 'skillIds', 'updatedAt'])
           && validProfileFields(request.resource.data)
+          && (!('skillIds' in request.resource.data)
+              || (request.resource.data.skillIds is list
+                  && request.resource.data.skillIds.size() <= 10))
           && request.resource.data.updatedAt == request.time)
         ||
         // Admin: başkasının rolü ve engeli (ekranı Aşama 10'da)
@@ -253,56 +257,8 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ---------- user_skills: {uid}_{skillId} ----------
-    match /user_skills/{userSkillId} {
-      allow read: if signedIn();
-      allow create: if isActiveUser()
-        && userSkillId == uid() + '_' + request.resource.data.skillId
-        && hasExactly(request.resource.data,
-             ['uid', 'skillId', 'skillName', 'categoryId', 'level', 'createdAt'])
-        && request.resource.data.uid == uid()
-        && exists(docPath('skills', request.resource.data.skillId))
-        && request.resource.data.skillName is string
-        && request.resource.data.categoryId is string
-        && request.resource.data.level in [1, 2, 3]
-        && request.resource.data.createdAt == request.time;
-      allow update: if isActiveUser()
-        && resource.data.uid == uid()
-        && onlyChanged(['level'])
-        && request.resource.data.level in [1, 2, 3];
-      allow delete: if signedIn() && resource.data.uid == uid();
-    }
-
-    // ---------- services: kullanıcının sunduğu hizmetler ----------
-    function validService(d) {
-      return d.title is string && d.title.size() >= 5 && d.title.size() <= 60
-        && d.description is string && d.description.size() >= 10 && d.description.size() <= 500
-        && d.ownerName is string
-        && d.categoryId is string && exists(docPath('categories', d.categoryId))
-        && d.skillId is string && exists(docPath('skills', d.skillId))
-        && d.credits is int && d.credits >= 1 && d.credits <= 40
-        && d.isActive is bool;
-    }
-
-    match /services/{serviceId} {
-      allow read: if signedIn();
-      allow create: if isActiveUser()
-        && hasExactly(request.resource.data,
-             ['ownerId', 'ownerName', 'title', 'description', 'categoryId',
-              'skillId', 'credits', 'isActive', 'createdAt', 'updatedAt'])
-        && request.resource.data.ownerId == uid()
-        && validService(request.resource.data)
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
-      allow update: if isActiveUser()
-        && resource.data.ownerId == uid()
-        && onlyChanged(['ownerName', 'title', 'description', 'categoryId',
-                        'skillId', 'credits', 'isActive', 'updatedAt'])
-        && validService(request.resource.data)
-        && request.resource.data.updatedAt == request.time;
-      // CRUD: sahibi kalıcı silebilir
-      allow delete: if signedIn() && resource.data.ownerId == uid();
-    }
+    // user_skills ve services kaldırıldı (2026-12-20, 6.–7. tur): beceriler
+    // users.skillIds'te etiket; her iş ilanla başlar.
 
     // ---------- listings: ihtiyaç ilanları ----------
     function validListing(d) {
@@ -416,7 +372,8 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == uid();
     }
 
-    // ---------- bids: teklifler ve doğrudan talepler ----------
+    // ---------- bids: ilanlara verilen teklifler ----------
+    // type her zaman 'listing', serviceId her zaman null (eski kayıtlarla uyum).
     // requester = ödeyen, provider = hizmeti veren,
     // createdBy = gönderen, diğer taraf = teklifi alan (receiver).
     function bidFields() {
@@ -438,11 +395,6 @@ service cloud.firestore {
       let l = get(docPath('listings', listingId)).data;
       return l.status == 'open' && l.isHidden == false
         && l.expiresAt > request.time && credits <= l.maxCredits;
-    }
-
-    // Ödeyenin kullanılabilir bakiyesi yetiyor mu?
-    function canAfford(payerId, credits) {
-      return get(docPath('wallets', payerId)).data.balance >= credits;
     }
 
     function isReceiver(b) {
@@ -475,24 +427,14 @@ service cloud.firestore {
         && request.resource.data.counterMessage == null
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && (
-          // İlana teklif: id = {listingId}_{benim uid}, ödeyen ilan sahibi
-          (request.resource.data.type == 'listing'
-            && bidId == request.resource.data.listingId + '_' + uid()
-            && request.resource.data.providerId == uid()
-            && request.resource.data.serviceId == null
-            && request.resource.data.requesterId
-                 == get(docPath('listings', request.resource.data.listingId)).data.ownerId
-            && listingAccepts(request.resource.data.listingId, request.resource.data.credits))
-          // Doğrudan talep: ödeyen benim, hizmet aktif, bakiyem yetiyor
-          || (request.resource.data.type == 'direct'
-            && request.resource.data.requesterId == uid()
-            && request.resource.data.listingId == null
-            && get(docPath('services', request.resource.data.serviceId)).data.isActive == true
-            && request.resource.data.providerId
-                 == get(docPath('services', request.resource.data.serviceId)).data.ownerId
-            && canAfford(uid(), request.resource.data.credits))
-        );
+        // İlana teklif: id = {listingId}_{benim uid}, ödeyen ilan sahibi
+        && request.resource.data.type == 'listing'
+        && bidId == request.resource.data.listingId + '_' + uid()
+        && request.resource.data.providerId == uid()
+        && request.resource.data.serviceId == null
+        && request.resource.data.requesterId
+             == get(docPath('listings', request.resource.data.listingId)).data.ownerId
+        && listingAccepts(request.resource.data.listingId, request.resource.data.credits);
 
       allow update: if request.resource.data.updatedAt == request.time
         && onlyChanged(['status', 'credits', 'message', 'counterCredits',
@@ -538,10 +480,8 @@ service cloud.firestore {
             && validMessage(request.resource.data.message)
             && request.resource.data.counterCredits == null
             && request.resource.data.counterMessage == null
-            && ((resource.data.type == 'direct'
-                  && canAfford(uid(), request.resource.data.credits))
-                || (resource.data.type == 'listing'
-                  && listingAccepts(resource.data.listingId, request.resource.data.credits))))
+            && resource.data.type == 'listing'
+            && listingAccepts(resource.data.listingId, request.resource.data.credits))
         );
       // Teklif kaydı silinmez; geri çekilir (iz kalsın)
       allow delete: if false;
@@ -803,7 +743,7 @@ service cloud.firestore {
         && request.resource.data.fromUid == uid()
         && request.resource.data.toUid != uid()
         && exists(docPath('users', request.resource.data.toUid))
-        && request.resource.data.type in ['bid_new', 'direct_request', 'bid_countered',
+        && request.resource.data.type in ['bid_new', 'bid_countered',
              'bid_accepted', 'bid_rejected', 'agreement_cancelled', 'meeting_planned',
              'delivery_submitted', 'delivery_revision', 'agreement_completed',
              'message_new', 'review_new', 'dispute_opened', 'dispute_resolved', 'system']
@@ -921,7 +861,7 @@ service cloud.firestore {
              ['reporterId', 'targetType', 'targetId', 'targetTitle', 'reason', 'details',
               'status', 'handledBy', 'createdAt', 'updatedAt'])
         && request.resource.data.reporterId == uid()
-        && request.resource.data.targetType in ['listing', 'user', 'service', 'review']
+        && request.resource.data.targetType in ['listing', 'user', 'review']
         && request.resource.data.targetId is string
         && request.resource.data.targetId != uid()
         && request.resource.data.targetTitle is string
