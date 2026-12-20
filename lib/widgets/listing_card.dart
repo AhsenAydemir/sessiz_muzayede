@@ -8,7 +8,7 @@ import '../providers/catalog_provider.dart';
 import '../providers/favorite_provider.dart';
 import 'app_snackbar.dart';
 import 'neo_box.dart';
-import 'service_card.dart';
+import 'credit_pill.dart';
 import 'status_chip.dart';
 import 'tag_chip.dart';
 import 'user_avatar.dart';

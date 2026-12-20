@@ -8,11 +8,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/text_search.dart';
 import '../../models/listing.dart';
 import '../../models/skill_category.dart';
-import '../../models/user_skill.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../providers/session_provider.dart';
-import '../../providers/user_skill_provider.dart';
 import '../../widgets/credit_badge.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
@@ -36,7 +34,7 @@ enum ExploreFilter {
   final String label;
 }
 
-/// Keşfet: başlık, arama, filtre çipleri, kategoriler ve canlı ilan akışı.
+/// Keşfet: arama, filtre çipleri, kategoriler ve canlı ilan akışı.
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
@@ -47,7 +45,6 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen> {
   final _searchController = TextEditingController();
   late final Stream<List<Listing>> _listings;
-  late final Stream<List<UserSkill>> _mySkills;
 
   String _query = '';
   ExploreFilter? _filter;
@@ -56,9 +53,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   void initState() {
     super.initState();
-    final uid = context.read<SessionProvider>().uid ?? '';
     _listings = context.read<ListingProvider>().watchOpenListings();
-    _mySkills = context.read<UserSkillProvider>().watchSkillsOf(uid);
   }
 
   @override
@@ -80,18 +75,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   /// Arama + filtre + kategori uygulanmış liste (süresi geçenler hariç).
-  List<Listing> _apply(List<Listing> all, List<UserSkill> mySkills, String? uid) {
+  List<Listing> _apply(List<Listing> all, List<String> mySkillIds, String? uid) {
     final catalog = context.read<CatalogProvider>();
     final now = DateTime.now();
-    final mySkillIds = mySkills.map((s) => s.skillId).toSet();
-    final myCategoryIds = mySkills.map((s) => s.categoryId).toSet();
+    // "Sana uygun": profildeki beceri etiketleri ve onların kategorileri
+    final myCategoryIds = {
+      for (final id in mySkillIds) ?catalog.skillById(id)?.categoryId,
+    };
 
     return all.where((l) {
       if (l.isPastDeadline) return false;
       if (_categoryId != null && l.categoryId != _categoryId) return false;
       switch (_filter) {
         case ExploreFilter.forYou:
-          // Becerilerine uyan ve senin olmayan ilanlar
+          // Beceri etiketlerine uyan ve senin olmayan ilanlar
           if (l.ownerId == uid) return false;
           if (!mySkillIds.contains(l.skillId) &&
               !myCategoryIds.contains(l.categoryId)) {
@@ -137,13 +134,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final name = user?.displayName ?? '';
 
     return Scaffold(
-      body: StreamBuilder<List<UserSkill>>(
-        stream: _mySkills,
-        builder: (context, skillSnap) {
-          return StreamBuilder<List<Listing>>(
+      body: StreamBuilder<List<Listing>>(
             stream: _listings,
             builder: (context, snapshot) {
-              final mySkills = skillSnap.data ?? const <UserSkill>[];
+              final mySkills = user?.skillIds ?? const <String>[];
               // Üst çubuk sayfayla birlikte kayar (aşağı kaydırınca gizlenir,
               // yukarı kaydırınca geri gelir)
               return CustomScrollView(
@@ -230,8 +224,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ],
               );
             },
-          );
-        },
       ),
     );
   }
@@ -239,7 +231,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   List<Widget> _buildListings(
     BuildContext context,
     AsyncSnapshot<List<Listing>> snapshot,
-    List<UserSkill> mySkills,
+    List<String> mySkills,
     String? uid,
   ) {
     if (snapshot.hasError) {
@@ -268,7 +260,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         icon: Icons.search_off_rounded,
         title: _isFiltering ? 'Bu aramaya uyan ilan yok' : 'Henüz açık ilan yok',
         message: _filter == ExploreFilter.forYou && mySkills.isEmpty
-            ? 'Sana uygun ilanları görmek için önce Profil > Becerilerim\'den beceri ekle.'
+            ? 'Sana uygun ilanları görmek için Profili düzenle\'den becerilerini ekle.'
             : 'İhtiyacın olan bir şey varsa ortadaki + ile ilk ilanı sen aç.',
       ));
       return widgets;

@@ -267,6 +267,8 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) =>
             textTheme.labelMedium?.copyWith(
               color: ink,
+              // Harf aralığı 0: etiketler dar ekranda tek satır kalsın
+              letterSpacing: 0,
               fontWeight: states.contains(WidgetState.selected)
                   ? FontWeight.w700
                   : FontWeight.w500,

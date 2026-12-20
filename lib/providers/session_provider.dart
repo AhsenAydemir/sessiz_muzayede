@@ -89,6 +89,7 @@ class SessionProvider extends ChangeNotifier {
     required String displayName,
     required String city,
     required String bio,
+    required List<String> skillIds,
   }) async {
     final id = uid;
     if (id == null) return;
@@ -97,6 +98,7 @@ class SessionProvider extends ChangeNotifier {
       displayName: displayName,
       city: city,
       bio: bio,
+      skillIds: skillIds,
     );
   }
 

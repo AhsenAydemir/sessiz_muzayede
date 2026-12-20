@@ -3,6 +3,7 @@ class RoutePaths {
   RoutePaths._();
 
   static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
@@ -15,10 +16,6 @@ class RoutePaths {
   static const String profile = '/profile';
 
   static const String editProfile = '/profile/edit';
-  static const String mySkills = '/profile/skills';
-  static const String myServices = '/profile/services';
-  static const String serviceNew = '/profile/services/new';
-  static const String serviceEdit = '/profile/services/:id/edit';
   static const String publicProfile = '/users/:uid';
   static const String settings = '/settings';
 
@@ -45,7 +42,6 @@ class RoutePaths {
   static const String disputeDetail = '/disputes/:id';
 
   // Parametreli yol üreticileri
-  static String serviceEditPath(String id) => '/profile/services/$id/edit';
   static String publicProfilePath(String uid) => '/users/$uid';
   static String listingDetailPath(String id) => '/listings/$id';
   static String listingEditPath(String id) => '/listings/$id/edit';

@@ -31,10 +31,11 @@ enum ListingStatus {
       .firstWhere((e) => e.value == value, orElse: () => ListingStatus.open);
 }
 
-/// Teklif tipi: ilana teklif veya profilden doğrudan talep.
+/// Teklif tipi. Her teklif bir ilana verilir ('listing'). Alan, eski
+/// test kayıtlarındaki 'direct' (kaldırılan doğrudan talep) tiplerini
+/// ayırt etmek ve sorguda dışarıda bırakmak için tutulur.
 enum BidType {
-  listing('listing'),
-  direct('direct');
+  listing('listing');
 
   const BidType(this.value);
   final String value;
@@ -172,7 +173,6 @@ enum ReportReason {
 enum ReportTarget {
   listing('listing', 'İlan'),
   user('user', 'Kullanıcı'),
-  service('service', 'Hizmet'),
   review('review', 'Değerlendirme');
 
   const ReportTarget(this.value, this.label);

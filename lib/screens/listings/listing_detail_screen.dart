@@ -22,7 +22,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
 import '../../widgets/report_sheet.dart';
-import '../../widgets/service_card.dart';
+import '../../widgets/credit_pill.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/tag_chip.dart';
 import '../../widgets/user_avatar.dart';

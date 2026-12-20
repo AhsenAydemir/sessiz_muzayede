@@ -13,7 +13,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
-import '../../widgets/service_card.dart';
+import '../../widgets/credit_pill.dart';
 
 /// Uyuşmazlık detayı. Taraflar okur; moderatör incelemeye alır;
 /// admin iade ya da aktarım kararı verir.

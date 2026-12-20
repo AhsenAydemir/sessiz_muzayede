@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../core/utils/app_exception.dart';
 import '../models/bid.dart';
 import '../models/listing.dart';
-import '../models/service_offer.dart';
 import '../models/app_notification.dart';
 import '../services/bid_service.dart';
 import '../services/notification_service.dart';
@@ -54,33 +53,6 @@ class BidProvider extends ChangeNotifier {
         title: 'Yeni teklif',
         body: '$providerName "${listing.title}" ilanına $credits kredi teklif verdi.',
         route: '/listings/${listing.id}/bids',
-      );
-    }
-    return ok;
-  }
-
-  Future<bool> placeDirectRequest({
-    required ServiceOffer service,
-    required String requesterId,
-    required String requesterName,
-    required int credits,
-    required String message,
-  }) async {
-    final ok = await _run(() => _service.placeDirectRequest(
-          service: service,
-          requesterId: requesterId,
-          requesterName: requesterName,
-          credits: credits,
-          message: message,
-        ));
-    if (ok) {
-      await _notifications.send(
-        toUid: service.ownerId,
-        fromUid: requesterId,
-        type: NotificationTypes.directRequest,
-        title: 'Yeni talep',
-        body: '$requesterName "${service.title}" hizmetini $credits krediyle talep etti.',
-        route: '/bids',
       );
     }
     return ok;

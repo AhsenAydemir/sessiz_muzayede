@@ -17,7 +17,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/listing_card.dart';
 import '../../widgets/loading_view.dart';
-import '../../widgets/service_card.dart';
+import '../../widgets/credit_pill.dart';
 
 /// Moderatör paneli: açık şikâyetler ve uyuşmazlıklar.
 class ModeratorHomeScreen extends StatefulWidget {

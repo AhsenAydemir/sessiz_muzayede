@@ -7,7 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/chat_provider.dart';
 import '../../widgets/neo_box.dart';
 
-/// Alt gezinme çubuklu ana iskelet: Keşfet, Anlaşmalar, (+ İlan ver),
+/// Alt gezinme çubuklu ana iskelet: Keşfet, Anlaşma, (+ İlan ver),
 /// Mesajlar, Profil. Ortadaki + bir sekme değil, ilan formunu açar.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.navigationShell});

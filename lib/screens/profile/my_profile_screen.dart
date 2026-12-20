@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/app_user.dart';
 import '../../providers/avatar_provider.dart';
+import '../../providers/catalog_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/wallet_provider.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -16,10 +17,15 @@ import '../../widgets/credit_badge.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/profile_sections.dart';
+import '../../widgets/section_title.dart';
+import '../../widgets/skill_tags.dart';
 import '../../widgets/square_icon_button.dart';
 import '../../widgets/user_avatar.dart';
 
-/// Kendi profilim: renkli üst alan, cüzdan kartı, menü.
+/// Profil sekmesi (tek profil ekranı): başkalarının gördüğü profil
+/// (fotoğraf, ad, beceri etiketleri, hakkında, İlanlarım, Değerlendirmeler)
+/// + sadece bana görünen: Profili düzenle, cüzdan, kısa menü (en altta Çıkış yap).
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
 
@@ -59,21 +65,37 @@ class MyProfileScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(
                       AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
                   children: [
+                    // Başkalarının gördüğü profil + sadece bana görünen kısımlar
                     _ProfileHero(user: user),
+                    const SizedBox(height: AppSpacing.md),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(RoutePaths.editProfile),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Profili düzenle'),
+                    ),
                     const SizedBox(height: AppSpacing.md),
                     const _WalletCard(),
                     const SizedBox(height: AppSpacing.md),
                     _MenuCard(
-                      uid: user.id,
                       isStaff: session.isStaff,
                       isAdmin: session.isAdmin,
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    OutlinedButton.icon(
-                      onPressed: () => confirmSignOut(context),
-                      icon: const Icon(Icons.logout),
-                      label: const Text('Çıkış yap'),
+                    SectionTitle(
+                      title: 'İlanlarım',
+                      icon: Icons.campaign_outlined,
+                      action: TextButton(
+                        onPressed: () => context.push(RoutePaths.myListings),
+                        child: const Text('Tümü'),
+                      ),
                     ),
+                    ProfileListingsSection(uid: user.id, isMe: true),
+                    const SizedBox(height: AppSpacing.lg),
+                    const SectionTitle(
+                      title: 'Değerlendirmeler',
+                      icon: Icons.star_outline_rounded,
+                    ),
+                    ProfileReviewsSection(uid: user.id),
                   ],
                 ),
               ),
@@ -92,6 +114,10 @@ class _ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const ink = AppColors.ink;
+    final catalog = context.watch<CatalogProvider>();
+    final skillNames = [
+      for (final id in user.skillIds) ?catalog.skillById(id)?.name,
+    ];
 
     return NeoBox(
       color: AppColors.pink,
@@ -143,6 +169,8 @@ class _ProfileHero extends StatelessWidget {
                 icon: Icons.calendar_today_outlined,
                 text: '${formatDate(user.createdAt)} tarihinden beri',
               ),
+              // Beceriler: konum ve tarihin yanında etiket
+              for (final n in skillNames) SkillTag(label: n),
             ],
           ),
           if (user.bio.isNotEmpty) ...[
@@ -278,14 +306,11 @@ class _Stat extends StatelessWidget {
   }
 }
 
+/// Kısa menü: sadece bana ait sayfalar. İlanlar aşağıdaki bölümden,
+/// beceriler Profili düzenle'den yönetilir.
 class _MenuCard extends StatelessWidget {
-  const _MenuCard({
-    required this.uid,
-    required this.isStaff,
-    required this.isAdmin,
-  });
+  const _MenuCard({required this.isStaff, required this.isAdmin});
 
-  final String uid;
   final bool isStaff;
   final bool isAdmin;
 
@@ -297,39 +322,14 @@ class _MenuCard extends StatelessWidget {
         child: Column(
           children: [
             _MenuTile(
-              icon: Icons.edit_outlined,
-              title: 'Profili düzenle',
-              onTap: () => context.push(RoutePaths.editProfile),
-            ),
-            _MenuTile(
-              icon: Icons.campaign_outlined,
-              title: 'İlanlarım',
-              onTap: () => context.push(RoutePaths.myListings),
-            ),
-            _MenuTile(
               icon: Icons.gavel_rounded,
-              title: 'Teklifler ve talepler',
+              title: 'Teklifler',
               onTap: () => context.push(RoutePaths.myBids),
             ),
             _MenuTile(
               icon: Icons.favorite_border,
               title: 'Favorilerim',
               onTap: () => context.push(RoutePaths.favorites),
-            ),
-            _MenuTile(
-              icon: Icons.psychology_outlined,
-              title: 'Becerilerim',
-              onTap: () => context.push(RoutePaths.mySkills),
-            ),
-            _MenuTile(
-              icon: Icons.volunteer_activism_outlined,
-              title: 'Hizmetlerim',
-              onTap: () => context.push(RoutePaths.myServices),
-            ),
-            _MenuTile(
-              icon: Icons.visibility_outlined,
-              title: 'Herkese açık profilim',
-              onTap: () => context.push(RoutePaths.publicProfilePath(uid)),
             ),
             // Rol bazlı menü: sadece yetkili roller görür
             if (isStaff)
@@ -344,6 +344,12 @@ class _MenuCard extends StatelessWidget {
                 title: 'Admin paneli',
                 onTap: () => context.push(RoutePaths.admin),
               ),
+            // Herkeste menünün en altında (sayfanın sonuna kaydırmak gerekmesin)
+            _MenuTile(
+              icon: Icons.logout,
+              title: 'Çıkış yap',
+              onTap: () => confirmSignOut(context),
+            ),
           ],
         ),
       ),

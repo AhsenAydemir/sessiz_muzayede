@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_enums.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/bid.dart';
@@ -13,8 +12,8 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 
-/// Teklifler: "Gönderdiklerim" (ilanlara tekliflerim + doğrudan taleplerim)
-/// ve "Bana gelen" (ilanlarıma gelen teklifler + hizmetlerime gelen talepler).
+/// Teklifler: "Gönderdiklerim" (başkalarının ilanlarına verdiğim teklifler)
+/// ve "Bana gelen" (ilanlarıma gelen teklifler).
 class MyBidsScreen extends StatefulWidget {
   const MyBidsScreen({super.key, this.initialTab = 0});
 
@@ -110,7 +109,7 @@ class _BidList extends StatelessWidget {
               itemBuilder: (context, index) {
                 final bid = bids[index];
                 final tile = BidTile(bid: bid, viewerUid: uid, showTitle: true);
-                if (bid.type != BidType.listing || bid.listingId == null) return tile;
+                if (bid.listingId == null) return tile;
                 // İlan teklifine dokununca ilan açılır
                 return GestureDetector(
                   onTap: () =>

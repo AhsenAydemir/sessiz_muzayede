@@ -4,10 +4,9 @@ import '../core/constants/default_catalog.dart';
 import '../core/constants/firestore_collections.dart';
 import '../models/skill.dart';
 import '../models/skill_category.dart';
-import '../models/user_skill.dart';
 import 'firebase_error_mapper.dart';
 
-/// categories, skills, user_skills ve katalog değişikliklerinin admin_logs kaydı.
+/// categories, skills ve katalog değişikliklerinin admin_logs kaydı.
 class CatalogService {
   CatalogService({FirebaseFirestore? firestore})
       : _db = firestore ?? FirebaseFirestore.instance;
@@ -18,8 +17,6 @@ class CatalogService {
       _db.collection(FirestoreCollections.categories);
   CollectionReference<Map<String, dynamic>> get _skills =>
       _db.collection(FirestoreCollections.skills);
-  CollectionReference<Map<String, dynamic>> get _userSkills =>
-      _db.collection(FirestoreCollections.userSkills);
   CollectionReference<Map<String, dynamic>> get _adminLogs =>
       _db.collection(FirestoreCollections.adminLogs);
 
@@ -36,15 +33,6 @@ class CatalogService {
     return _skills.snapshots().map((snap) {
       final list = snap.docs.map((d) => Skill.fromMap(d.id, d.data())).toList();
       list.sort((a, b) => a.name.compareTo(b.name));
-      return list;
-    });
-  }
-
-  Stream<List<UserSkill>> watchUserSkills(String uid) {
-    return _userSkills.where('uid', isEqualTo: uid).snapshots().map((snap) {
-      final list =
-          snap.docs.map((d) => UserSkill.fromMap(d.id, d.data())).toList();
-      list.sort((a, b) => a.skillName.compareTo(b.skillName));
       return list;
     });
   }
@@ -264,43 +252,6 @@ class CatalogService {
         details: 'Katalog güncellendi: $addedCats yeni kategori, $addedSkills yeni beceri',
       ));
       return (addedCats, addedSkills);
-    } catch (e) {
-      throw mapFirebaseError(e);
-    }
-  }
-
-  // ---------- Kullanıcı becerileri ----------
-
-  Future<void> addUserSkill({
-    required String uid,
-    required Skill skill,
-    required int level,
-  }) async {
-    try {
-      await _userSkills.doc(UserSkill.docId(uid, skill.id)).set({
-        'uid': uid,
-        'skillId': skill.id,
-        'skillName': skill.name,
-        'categoryId': skill.categoryId,
-        'level': level,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      throw mapFirebaseError(e);
-    }
-  }
-
-  Future<void> updateUserSkillLevel(String userSkillId, int level) async {
-    try {
-      await _userSkills.doc(userSkillId).update({'level': level});
-    } catch (e) {
-      throw mapFirebaseError(e);
-    }
-  }
-
-  Future<void> removeUserSkill(String userSkillId) async {
-    try {
-      await _userSkills.doc(userSkillId).delete();
     } catch (e) {
       throw mapFirebaseError(e);
     }

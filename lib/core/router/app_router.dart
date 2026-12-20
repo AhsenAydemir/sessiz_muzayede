@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../providers/session_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../screens/admin/admin_catalog_screen.dart';
 import '../../screens/admin/admin_home_screen.dart';
 import '../../screens/admin/admin_logs_screen.dart';
@@ -25,23 +27,22 @@ import '../../screens/listings/my_listings_screen.dart';
 import '../../screens/moderation/dispute_detail_screen.dart';
 import '../../screens/moderator/moderator_home_screen.dart';
 import '../../screens/not_found_screen.dart';
+import '../../screens/onboarding_screen.dart';
 import '../../screens/notifications/notifications_screen.dart';
 import '../../screens/profile/edit_profile_screen.dart';
 import '../../screens/profile/my_profile_screen.dart';
-import '../../screens/profile/my_services_screen.dart';
-import '../../screens/profile/my_skills_screen.dart';
 import '../../screens/profile/public_profile_screen.dart';
-import '../../screens/profile/service_form_screen.dart';
 import '../../screens/settings/settings_screen.dart';
 import '../../screens/splash_screen.dart';
 import '../../screens/wallet/wallet_screen.dart';
 import 'route_paths.dart';
 
 /// Rol bazlı yönlendirme. Session her değiştiğinde redirect yeniden çalışır.
-GoRouter createRouter(SessionProvider session) {
+/// Tanıtım görüldüğünde de (settings) redirect yeniden çalışır.
+GoRouter createRouter(SessionProvider session, SettingsProvider settings) {
   return GoRouter(
     initialLocation: RoutePaths.splash,
-    refreshListenable: session,
+    refreshListenable: Listenable.merge([session, settings]),
     redirect: (context, state) {
       final location = state.matchedLocation;
       final status = session.status;
@@ -53,8 +54,11 @@ GoRouter createRouter(SessionProvider session) {
 
       final isAuthRoute = RoutePaths.authRoutes.contains(location);
 
-      // 2. Giriş yok → sadece giriş/kayıt/şifre ekranları
+      // 2. Giriş yok → ilk açılışta tanıtım, sonra giriş/kayıt/şifre ekranları
       if (!session.isLoggedIn) {
+        if (!settings.onboardingSeen) {
+          return location == RoutePaths.onboarding ? null : RoutePaths.onboarding;
+        }
         return isAuthRoute ? null : RoutePaths.login;
       }
 
@@ -91,6 +95,10 @@ GoRouter createRouter(SessionProvider session) {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
+        path: RoutePaths.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
         path: RoutePaths.login,
         builder: (context, state) => const LoginScreen(),
       ),
@@ -109,23 +117,6 @@ GoRouter createRouter(SessionProvider session) {
       GoRoute(
         path: RoutePaths.editProfile,
         builder: (context, state) => const EditProfileScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.mySkills,
-        builder: (context, state) => const MySkillsScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.myServices,
-        builder: (context, state) => const MyServicesScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.serviceNew,
-        builder: (context, state) => const ServiceFormScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.serviceEdit,
-        builder: (context, state) =>
-            ServiceFormScreen(serviceId: state.pathParameters['id']),
       ),
       GoRoute(
         path: RoutePaths.listingNew,
@@ -215,9 +206,13 @@ GoRouter createRouter(SessionProvider session) {
             DisputeDetailScreen(disputeId: state.pathParameters['id'] ?? ''),
       ),
       // Alt gezinme çubuklu 4 sekme
-      StatefulShellRoute.indexedStack(
+      // Sadece seçili sekme ağaçta tutulur: sekme değişince öbürü kapanır,
+      // geri dönülünce sayfa en üstten açılır (kaydırma yeri hatırlanmaz).
+      StatefulShellRoute(
         builder: (context, state, navigationShell) =>
             HomeShell(navigationShell: navigationShell),
+        navigatorContainerBuilder: (context, navigationShell, children) =>
+            children[navigationShell.currentIndex],
         branches: [
           StatefulShellBranch(routes: [
             GoRoute(

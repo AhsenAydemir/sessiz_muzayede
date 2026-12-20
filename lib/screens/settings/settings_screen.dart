@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_form_provider.dart';
 import '../../providers/session_provider.dart';
@@ -9,7 +11,7 @@ import '../../providers/settings_provider.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/confirm_dialog.dart';
 
-/// Tema seçimi, şifre sıfırlama, hakkında, çıkış.
+/// Tema seçimi (cihaza kaydedilir), şifre sıfırlama, tanıtım, hakkında, çıkış.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -94,13 +96,23 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               const _SectionTitle('Hakkında'),
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.info_outline),
-                  title: Text(AppConstants.appName),
-                  subtitle: Text(
-                    'Sürüm ${AppConstants.appVersion}, yetenek takası uygulaması',
-                  ),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.help_outline),
+                      title: const Text('Nasıl çalışır?'),
+                      subtitle: const Text('Tanıtımı tekrar göster'),
+                      onTap: () => context.push(RoutePaths.onboarding),
+                    ),
+                    const ListTile(
+                      leading: Icon(Icons.info_outline),
+                      title: Text(AppConstants.appName),
+                      subtitle: Text(
+                        'Sürüm ${AppConstants.appVersion}, yetenek takası uygulaması',
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

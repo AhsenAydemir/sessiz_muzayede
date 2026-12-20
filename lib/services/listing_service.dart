@@ -55,7 +55,7 @@ class ListingService {
         .map(_sortedNewestFirst);
   }
 
-  /// Bir kullanıcının herkese görünen açık ilanları (profilde "Aradıkları").
+  /// Bir kullanıcının herkese görünen açık ilanları (profilde "İlanları").
   /// isHidden == false filtresi rules'un okuma koşulunu garanti eder.
   Stream<List<Listing>> watchPublicListingsOf(String uid) {
     return _listings

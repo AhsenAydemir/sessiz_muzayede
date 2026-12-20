@@ -14,7 +14,7 @@ import 'app_snackbar.dart';
 import 'confirm_dialog.dart';
 import 'credit_offer_sheet.dart';
 import 'neo_box.dart';
-import 'service_card.dart';
+import 'credit_pill.dart';
 import 'status_chip.dart';
 import 'tag_chip.dart';
 import 'user_avatar.dart';
@@ -53,10 +53,7 @@ class BidTile extends StatelessWidget {
           if (showTitle) ...[
             Row(
               children: [
-                TagChip(
-                  label: bid.type == BidType.listing ? 'İlan teklifi' : 'Doğrudan talep',
-                  color: bid.type == BidType.listing ? AppColors.blue : AppColors.pink,
-                ),
+                const TagChip(label: 'İlan teklifi', color: AppColors.blue),
                 const Spacer(),
                 BidStatusChip(status: bid.status),
               ],
@@ -214,7 +211,7 @@ class BidTile extends StatelessWidget {
   }
 
   Future<void> _edit(BuildContext context) async {
-    if (bid.type == BidType.listing && maxCredits == null) {
+    if (maxCredits == null && bid.listingId != null) {
       context.push(RoutePaths.listingDetailPath(bid.listingId!));
       return;
     }

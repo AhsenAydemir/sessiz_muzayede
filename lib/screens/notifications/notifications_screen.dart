@@ -18,7 +18,6 @@ class NotificationsScreen extends StatelessWidget {
   static IconData _iconFor(String type) {
     switch (type) {
       case NotificationTypes.bidNew:
-      case NotificationTypes.directRequest:
         return Icons.gavel_rounded;
       case NotificationTypes.bidCountered:
         return Icons.swap_horiz;

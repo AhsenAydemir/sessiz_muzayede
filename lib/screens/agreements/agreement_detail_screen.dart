@@ -21,7 +21,7 @@ import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
 import '../../widgets/review_list.dart';
 import '../../widgets/review_sheet.dart';
-import '../../widgets/service_card.dart';
+import '../../widgets/credit_pill.dart';
 import '../../widgets/session_countdown.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/tag_chip.dart';
@@ -99,10 +99,7 @@ class _Content extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      TagChip(
-                        label: a.type == BidType.listing ? 'İlandan' : 'Doğrudan talep',
-                        color: Colors.white,
-                      ),
+                      const TagChip(label: 'İlandan', color: Colors.white),
                       const Spacer(),
                       AgreementStatusChip(status: a.status),
                     ],

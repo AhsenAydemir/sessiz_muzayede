@@ -2,8 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/constants/app_enums.dart';
 
-/// bids/{id}: ilana verilen teklif (listing) ya da profilden doğrudan talep
-/// (direct). requester = ödeyen, provider = hizmeti veren.
+/// bids/{id}: ilana verilen teklif. requester = ödeyen (ilan sahibi),
+/// provider = hizmeti veren (teklifi gönderen). serviceId her zaman null
+/// (doğrudan talep 7. turda kaldırıldı; alan eski kayıtlarla uyum için).
 class Bid {
   Bid({
     required this.id,

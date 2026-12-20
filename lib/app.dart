@@ -23,7 +23,10 @@ class _SessizMuzayedeAppState extends State<SessizMuzayedeApp> {
   @override
   void initState() {
     super.initState();
-    _router = createRouter(context.read<SessionProvider>());
+    _router = createRouter(
+      context.read<SessionProvider>(),
+      context.read<SettingsProvider>(),
+    );
   }
 
   @override

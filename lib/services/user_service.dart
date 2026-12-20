@@ -93,12 +93,14 @@ class UserService {
     required String displayName,
     required String city,
     required String bio,
+    required List<String> skillIds,
   }) async {
     try {
       await _users.doc(uid).update({
         'displayName': displayName.trim(),
         'city': city.trim(),
         'bio': bio.trim(),
+        'skillIds': skillIds,
         'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/constants/app_enums.dart';
@@ -7,7 +5,6 @@ import '../core/constants/firestore_collections.dart';
 import '../core/utils/app_exception.dart';
 import '../models/bid.dart';
 import '../models/listing.dart';
-import '../models/service_offer.dart';
 import 'firebase_error_mapper.dart';
 
 /// bids ve counter_offers koleksiyonları.
@@ -59,56 +56,13 @@ class BidService {
     return _bids.where('createdBy', isEqualTo: uid).snapshots().map(_newestFirst);
   }
 
-  /// Bana gelen her şey: ilanlarıma gelen teklifler + hizmetlerime gelen
-  /// doğrudan talepler. İki eşitlik sorgusu birleştirilir (paket gerekmez).
+  /// Bana gelen: ilanlarıma gelen teklifler (ödeyen = ilan sahibi = ben).
   Stream<List<Bid>> watchIncoming(String uid) {
-    final onMyListings = _bids
+    return _bids
         .where('requesterId', isEqualTo: uid)
         .where('type', isEqualTo: BidType.listing.value)
         .snapshots()
-        .map(_toList);
-    final onMyServices = _bids
-        .where('providerId', isEqualTo: uid)
-        .where('type', isEqualTo: BidType.direct.value)
-        .snapshots()
-        .map(_toList);
-    return _combine(onMyListings, onMyServices);
-  }
-
-  /// İki liste akışını tek akışta birleştirir; ikisi de en az bir kez
-  /// gelince yayın başlar, sonra her değişiklikte güncellenir.
-  Stream<List<Bid>> _combine(Stream<List<Bid>> a, Stream<List<Bid>> b) {
-    late StreamController<List<Bid>> controller;
-    StreamSubscription<List<Bid>>? subA;
-    StreamSubscription<List<Bid>>? subB;
-    List<Bid>? lastA;
-    List<Bid>? lastB;
-
-    void emit() {
-      if (lastA == null || lastB == null) return;
-      final all = [...lastA!, ...lastB!];
-      all.sort((x, y) => (y.updatedAt ?? DateTime.now())
-          .compareTo(x.updatedAt ?? DateTime.now()));
-      controller.add(all);
-    }
-
-    controller = StreamController<List<Bid>>(
-      onListen: () {
-        subA = a.listen((v) {
-          lastA = v;
-          emit();
-        }, onError: controller.addError);
-        subB = b.listen((v) {
-          lastB = v;
-          emit();
-        }, onError: controller.addError);
-      },
-      onCancel: () async {
-        await subA?.cancel();
-        await subB?.cancel();
-      },
-    );
-    return controller.stream;
+        .map(_newestFirst);
   }
 
   List<Bid> _newestFirst(QuerySnapshot<Map<String, dynamic>> snap) {
@@ -153,43 +107,6 @@ class BidService {
           requesterName: listing.ownerName,
           providerName: providerName,
           createdBy: providerId,
-          credits: credits,
-          message: message.trim(),
-          status: BidStatus.pending,
-        ).toMap(),
-        'createdAt': now,
-        'updatedAt': now,
-      });
-    } catch (e) {
-      throw mapFirebaseError(e);
-    }
-  }
-
-  /// Profildeki bir hizmeti krediyle talep et (doğrudan teklif).
-  Future<void> placeDirectRequest({
-    required ServiceOffer service,
-    required String requesterId,
-    required String requesterName,
-    required int credits,
-    required String message,
-  }) async {
-    if (service.ownerId == requesterId) {
-      throw const AppException('Kendi hizmetini talep edemezsin.');
-    }
-    try {
-      final ref = _bids.doc();
-      final now = FieldValue.serverTimestamp();
-      await ref.set({
-        ...Bid(
-          id: ref.id,
-          type: BidType.direct,
-          serviceId: service.id,
-          title: service.title,
-          requesterId: requesterId,
-          providerId: service.ownerId,
-          requesterName: requesterName,
-          providerName: service.ownerName,
-          createdBy: requesterId,
           credits: credits,
           message: message.trim(),
           status: BidStatus.pending,

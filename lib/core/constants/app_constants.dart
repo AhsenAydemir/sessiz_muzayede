@@ -10,4 +10,6 @@ class AppConstants {
   static const int maxCredits = 40;
   static const int maxListingDays = 30;
   static const int maxBidMessageLength = 500;
+  // Profilde en çok kaç beceri etiketi (rules ile aynı)
+  static const int maxProfileSkills = 10;
 }

@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'firebase_options.dart';
@@ -16,11 +17,9 @@ import 'providers/favorite_provider.dart';
 import 'providers/listing_provider.dart';
 import 'providers/moderation_provider.dart';
 import 'providers/notification_provider.dart';
-import 'providers/service_offer_provider.dart';
 import 'providers/review_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
-import 'providers/user_skill_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'services/admin_service.dart';
 import 'services/agreement_service.dart';
@@ -33,7 +32,6 @@ import 'services/listing_service.dart';
 import 'services/moderation_service.dart';
 import 'services/notification_service.dart';
 import 'services/review_service.dart';
-import 'services/service_offer_service.dart';
 import 'services/user_service.dart';
 import 'services/wallet_service.dart';
 
@@ -42,6 +40,8 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Türkçe tarih biçimleri için
   await initializeDateFormatting('tr_TR');
+  // Cihaza kayıtlı ayarlar (tema, tanıtım görüldü mü) uygulama açılmadan okunur
+  final prefs = await SharedPreferences.getInstance();
 
   runApp(
     MultiProvider(
@@ -51,7 +51,6 @@ Future<void> main() async {
         Provider<UserService>(create: (_) => UserService()),
         Provider<WalletService>(create: (_) => WalletService()),
         Provider<CatalogService>(create: (_) => CatalogService()),
-        Provider<ServiceOfferService>(create: (_) => ServiceOfferService()),
         Provider<ListingService>(create: (_) => ListingService()),
         Provider<BidService>(create: (_) => BidService()),
         Provider<AgreementService>(create: (_) => AgreementService()),
@@ -69,20 +68,13 @@ Future<void> main() async {
           ),
         ),
         ChangeNotifierProvider<SettingsProvider>(
-          create: (_) => SettingsProvider(),
+          create: (_) => SettingsProvider(prefs),
         ),
         ChangeNotifierProvider<AuthFormProvider>(
           create: (context) => AuthFormProvider(
             context.read<AuthService>(),
             context.read<UserService>(),
           ),
-        ),
-        ChangeNotifierProvider<UserSkillProvider>(
-          create: (context) => UserSkillProvider(context.read<CatalogService>()),
-        ),
-        ChangeNotifierProvider<ServiceOfferProvider>(
-          create: (context) =>
-              ServiceOfferProvider(context.read<ServiceOfferService>()),
         ),
         ChangeNotifierProvider<ListingProvider>(
           create: (context) => ListingProvider(context.read<ListingService>()),

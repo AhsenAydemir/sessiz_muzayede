@@ -45,7 +45,6 @@ class NotificationTypes {
   NotificationTypes._();
 
   static const String bidNew = 'bid_new';
-  static const String directRequest = 'direct_request';
   static const String bidCountered = 'bid_countered';
   static const String bidAccepted = 'bid_accepted';
   static const String bidRejected = 'bid_rejected';

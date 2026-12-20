@@ -7,13 +7,10 @@ class FirestoreCollections {
   static const String creditTransactions = 'credit_transactions';
   static const String categories = 'categories';
   static const String skills = 'skills';
-  static const String userSkills = 'user_skills';
-  static const String services = 'services';
   static const String listings = 'listings';
   static const String bids = 'bids';
   static const String counterOffers = 'counter_offers';
   static const String agreements = 'agreements';
-  static const String deliveries = 'deliveries';
   static const String reviews = 'reviews';
   static const String conversations = 'conversations';
   // conversations/{id}/messages alt koleksiyonu

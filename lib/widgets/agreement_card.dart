@@ -4,7 +4,7 @@ import '../core/constants/app_enums.dart';
 import '../core/theme/app_theme.dart';
 import '../models/agreement.dart';
 import 'neo_box.dart';
-import 'service_card.dart';
+import 'credit_pill.dart';
 import 'status_chip.dart';
 import 'user_avatar.dart';
 
