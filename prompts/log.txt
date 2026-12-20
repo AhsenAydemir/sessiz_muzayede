@@ -248,3 +248,11 @@
   eklendi), ekran listesi 33 ekran + 5 alt sayfa, klasör ağacı koddan
   dosya açıklamalarıyla yeniden üretildi, modül klasör adı 06_anlasma
   düzeltildi; database.txt başlığına koleksiyon değişiklikleri yazıldı.
+
+[2026-12-20 14:00] AŞAMA 11 (5. tur, test turu) | modules/11_test_cila/{base,screens}.txt, global/{ui_ux,database}.txt, docs/test_senaryolari.md
+  Test turu: kalan gruplar telefonda denendi, hepsi geçti (sonuçlar
+  docs/test_senaryolari.md'ye işlendi; 12 senaryo ⏳). Geri bildirim
+  düzeltmeleri: çift Ayarlar girişi, giriş ekranı metni, Keşfet sloganı
+  kaldırıldı, kategori başına 'Diğer ...' becerisi, koyu pembe favori
+  kalbi, iki yönlü kaydırarak bildirim silme, moderatör paneline 'Gizli
+  ilanlar' sekmesi.

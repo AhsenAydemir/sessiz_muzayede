@@ -366,3 +366,6 @@ providerId == uid filtresi içerir).
   reviews: revieweeId ASC, createdAt DESC
   reports: status ASC, createdAt DESC
   disputes: status ASC, createdAt DESC
+
+NOT (2026-12-20): Her kategoride 'Diğer {kategori adı küçük harf}' becerisi
+  bulunur (default_catalog.dart otherSkillName). Formlarda listenin sonunda.

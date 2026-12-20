@@ -68,3 +68,19 @@ PAKET
   - Ana StreamBuilder'larda hata/boş/yükleniyor durumları var; yalnızca
     ikincil akışlar (ör. kendi teklifim, kendi değerlendirmem) hatada
     varsayılan görünüme düşer.
+
+5. TUR (2026-12-20, test turu geri bildirimi)
+  - Ayarlar iki yerdeydi (profil sağ üst dişli + menü) → menüdeki kaldırıldı.
+  - Giriş ekranı: 'Tekrar hoş geldin' + açıklama → sadece 'Hoş geldin'
+    (AuthScaffold subtitle isteğe bağlı).
+  - Keşfet sloganı kaldırıldı (kullanıcı kararı); arama kutusu en üstte.
+  - Hizmet/ilan formunda uygun beceri yoksa kullanıcı takılıyordu → her
+    kategoriye 'Diğer {kategori}' becerisi (ör. 'Diğer müzik'); listede
+    en sonda; ayrıntı başlığa yazılır. 'Kataloğu güncelle' bunları ekler.
+  - Favori kalbi siyah yerine koyu pembe (AppColors.heart #E0367A).
+  - Bildirim iki yöne de kaydırınca silinir.
+  - Gizlenen ilan yöneticide bulunamıyordu → Moderatör paneline 3. sekme
+    'Gizli ilanlar' (isHidden == true; 'Tekrar göster').
+  - Açıklama: ilana teklif veren hizmeti VEREN taraftır, kredisi olmasa da
+    teklif verebilir; kredi kontrolü kabulde ödeyende yapılır (değişiklik
+    yok).

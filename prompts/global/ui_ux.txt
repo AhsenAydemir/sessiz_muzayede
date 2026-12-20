@@ -89,8 +89,8 @@ harf avatarlarıyla gösterilir.
   Keşfet: CustomScrollView + SliverAppBar (floating, snap: aşağı kaydırınca
     gizlenir, yukarıda geri gelir); başlık kullanıcının avatarı (r18,
     fotoğraf varsa fotoğraf) + adı (titleMedium w700); sağda CreditBadge
-    (sağ boşluk 4), zil, favoriler. Gövdede slogan 'Yeteneğini\nsahnede
-    göster!' (headlineLarge 38; tümü büyük harf DEĞİL), SearchField, yatay
+    (sağ boşluk 4), zil, favoriler. Gövde (slogan YOK, 2026-12-20 kararı):
+    SearchField, yatay
     FilterChip'ler (Sana uygun, Yeni, 3 krediye kadar, Son 2 gün),
     'Kategoriler' ve TÜM kategoriler renkli ızgarada (NeoBox, order →
     accentAt, sabit yükseklik 128: ikon 26 + ad en çok 2 satır + beceriler
@@ -133,3 +133,6 @@ harf avatarlarıyla gösterilir.
     ızgarası > 560 px'te 3 sütun.
   - Erişilebilirlik: ikon butonlarda tooltip; renk tek başına anlam taşımaz
     (seviye rozetinde metin var); vurgu zeminlerinde metin ink.
+
+GİRİŞ EKRANI (2026-12-20): başlık 'Hoş geldin', alt açıklama yok.
+FAVORİ KALBİ: seçiliyken AppColors.heart (#E0367A), değilken çizgi ikon.

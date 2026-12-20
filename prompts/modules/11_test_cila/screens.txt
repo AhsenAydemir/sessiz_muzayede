@@ -23,3 +23,11 @@ TEST SENARYOLARI
         listesinde fotoğraf görünür; kaldır → baş harfler.
   T11.4 Başkasının profilinde açık ilanları 'Aradıkları' altında.
   T11.5 'Son 2 gün' sadece 48 saatten az kalan açık ilanları gösterir.
+  T11.6 Giriş ekranında sadece 'Hoş geldin'; profil menüsünde 'Ayarlar' yok,
+        sağ üst dişli Ayarlar'ı açar; Keşfet'te slogan yok.
+  T11.7 Hizmet/ilan formunda kategori seçilince beceri listesinin sonunda
+        'Diğer {kategori}' var (Kataloğu güncelle sonrası).
+  T11.8 Favori kalbi koyu pembe; bildirim sağa ve sola kaydırınca silinir.
+  T11.9 Moderatör paneli > Gizli ilanlar: gizlenen ilan listede, 'Tekrar
+        göster' ile Keşfet'e döner.
+
