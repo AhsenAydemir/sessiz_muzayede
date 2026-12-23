@@ -1,6 +1,9 @@
 ################################################################################
 # AŞAMA 4 — İLANLAR | base.txt
 ################################################################################
+[NOT 2026-12-23, 8. tur: ilanı ÖĞRETEN açar; maxCredits → minCredits; form tek
+ aramalı beceri alanı; Keşfet'te ilan listesi yerine 'Tüm açık ilanlar' sayfası.
+ Son hal: modules/11_test_cila/base.txt.]
 
 AMAÇ
   Kullanıcı ihtiyacını ilan olarak açar ("Python ödevimde 2 saat yardım").

@@ -9,7 +9,7 @@ $basePath = Join-Path $root 'prompts\global\base.txt'
 
 if (-not (Test-Path $lockPath)) { throw "pubspec.lock yok. Önce 'flutter pub get' çalıştır." }
 
-$packages = @('firebase_core','firebase_auth','cloud_firestore','provider','go_router','intl','google_fonts','url_launcher','image_picker','shared_preferences')
+$packages = @('firebase_core','firebase_auth','cloud_firestore','provider','go_router','intl','google_fonts','url_launcher','image_picker','shared_preferences','permission_handler')
 $lock = Get-Content $lockPath -Raw -Encoding UTF8
 $lines = @()
 

@@ -10,18 +10,24 @@
 "Sessiz Müzayede", kullanıcıların zamanlarını ve becerilerini KREDİ üzerinden
 takas ettiği bir Flutter mobil uygulamasıdır (yetenek takası pazarı).
 
-- 1 kredi = 1 saatlik hizmet. Para YOKTUR, sadece kredi (puan) vardır.
+- Para YOKTUR, sadece KREDİ vardır (adı her yerde "kredi"). Her ders sabit
+  1 SAATTİR; kaç kredi olduğunu teklifler belirler (9. tur, 2026-12-23;
+  önceki "1 kredi = 1 saat" kuralı müzayedeyle çeliştiği için kaldırıldı).
 - Her yeni kullanıcı kayıtta 3 "hoş geldin" kredisi alır.
-- Bir kullanıcı bir ihtiyacını İLAN olarak yayınlar (ör. "Python ödevime 2 saat
-  yardım"). İlanda en fazla kaç kredi ödeyeceğini (maxCredits) yazar.
-- Hizmet verebilecek diğer kullanıcılar ilana TEKLİF verir. Teklifler SESSİZDİR
-  (kapalı zarf): bir teklif veren, diğer teklif verenlerin tekliflerini ve
-  teklif tutarlarını GÖREMEZ. Teklifleri yalnızca ilan sahibi görür.
-- İlan sahibi bir teklifi kabul eder, reddeder veya KARŞI TEKLİF yapar.
-  Karşı teklif alan teklif sahibi, teklifini karşı teklif tutarına güncelleyerek
-  tekrar gönderebilir veya teklifini geri çekebilir.
-- Kabul edilen teklif ANLAŞMA olur. Anlaşma oluştuğu anda ilan sahibinin
-  cüzdanından anlaşma tutarı kadar kredi BLOKE edilir.
+- (8. tur, 2026-12-23 son model) İLANI ÖĞRETEN AÇAR: bildiği bir şeyi
+  öğretmek için ilan verir (ör. "Denklemler: 1 saatte temel çözüm yolları").
+  İlanda kabul edeceği EN AZ krediyi (minCredits, zorunlu, ≥1) yazar.
+- Öğrenmek isteyenler ilanı Keşfet'ten (arama / kategori) ya da öğretmenin
+  profilinden bulur ve KREDİ TEKLİF EDER (teklif ≥ minCredits ve kendi
+  kullanılabilir kredisi kadar). Teklifler SESSİZDİR (kapalı zarf): teklif
+  verenler birbirinin tutarını GÖREMEZ; teklifleri yalnızca ilan sahibi görür.
+- İlan sahibi bir teklifi KABUL eder ya da REDDEDER. Karşı teklif YOKTUR
+  (9. tur: "iki kişi karşılıklı sürekli artıramaz"). Teklif veren bekleyen
+  teklifini düzenler ya da geri çeker. Tek kazanan: kabul edilince ilan kapanır, diğer
+  teklifler reddedilir.
+- Kabul edilen teklif ANLAŞMA olur. Anlaşma oluştuğu anda ÖDEYENİN (teklif
+  veren öğrencinin) cüzdanından anlaşma tutarı kadar kredi BLOKE edilir.
+- Kimsenin sunmadığı bir şeyi isteme (talep ilanı) yolu yoktur (README sınırlama).
 - Hizmet veren işi bitirince TESLİMAT bildirir; hizmet alan teslimatı onaylar.
   İki taraf da onaylayınca bloke kredi hizmet verene AKTARILIR.
 - Anlaşma teslimattan önce iptal edilirse bloke kredi hizmet alana İADE edilir.
@@ -80,6 +86,9 @@ Paketler ELLE pubspec.yaml'a yazılmaz; proje kökünde şu komutlarla eklenir:
   flutter pub add url_launcher          (Aşama 6, görüşme bağlantısını açmak)
   flutter pub add image_picker          (Aşama 11, profil fotoğrafı seçmek)
   flutter pub add shared_preferences    (Aşama 11, tema ve tanıtım cihazda kalsın)
+  flutter pub add permission_handler    (Aşama 11 8. tur, kamera izni penceresi)
+  flutter pub add dev:flutter_launcher_icons  (Aşama 11, uygulama simgesi;
+      flutter_launcher_icons.yaml + assets/icon/*.png → dart run flutter_launcher_icons)
 
 (Sıra önemli: flutter_localizations önce eklenir ki intl onunla uyumlu
 sürümde çözülsün.)
@@ -111,6 +120,9 @@ Sürümler yazılmamışsa güncel stable sürümleri flutter pub add ile alır.
 - İnternet izni Flutter şablonunda debug için vardır; release için
   android/app/src/main/AndroidManifest.xml içine
   <uses-permission android:name="android.permission.INTERNET"/> eklenir.
+  Aşama 11 (8. tur): kamera için
+  <uses-permission android:name="android.permission.CAMERA"/> eklenir ve
+  çalışma zamanında permission_handler ile istenir.
 
 ## 6. PROJE OLUŞTURMA ADIMLARI (Windows, PowerShell)
 

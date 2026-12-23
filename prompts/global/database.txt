@@ -1,7 +1,7 @@
 ################################################################################
 # SESSİZ MÜZAYEDE — GLOBAL DATABASE PROMPT
-# Cloud Firestore veri modeli: 18 koleksiyon (messages alt koleksiyonu dahil;
-# deliveries, user_skills ve services kaldırıldı, avatars eklendi), alanlar, tipler, belge id
+# Cloud Firestore veri modeli: 17 koleksiyon (messages alt koleksiyonu dahil;
+# deliveries, user_skills, services ve counter_offers kaldırıldı, avatars eklendi), alanlar, tipler, belge id
 # kuralları, kim okur/yazar özeti, bileşik indeksler.
 # Alan adları camelCase. Koleksiyon adları snake_case. Bu şema değiştirilmez;
 # yeni alan gerekiyorsa önce bu dosya güncellenir ve log.txt'ye yazılır.
@@ -19,14 +19,15 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   city         str   0–40 karakter, varsayılan ""
   role         str   "user" | "moderator" | "admin"   (kayıtta "user")
   isBanned     bool  varsayılan false
-  skillIds     list<str>  (7. tur) profildeki beceri etiketleri, skills id'leri,
-               en çok 10. Kayıtta yok; Profili düzenle'de eklenir.
+  termsAcceptedAt ts?  (8. tur) kayıtta koşullar/KVKK onayı = request.time;
+               eksik kayıt onarımında null
   createdAt    ts
   updatedAt    ts
-  Okuma: giriş yapmış herkes (profil). Oluşturma: sadece kendisi,
-  role="user", isBanned=false (skillIds yok). Güncelleme: kendisi sadece
-  displayName, bio, city, skillIds, updatedAt; admin sadece role, isBanned,
-  updatedAt. Silme: yok.
+  (skillIds 7. turda eklendi, 8. turda kaldırıldı.)
+  Okuma: giriş yapmış herkes (profil, kişi araması). Oluşturma: sadece
+  kendisi, role="user", isBanned=false. Güncelleme: kendisi sadece
+  displayName, bio, city, updatedAt; admin sadece role, isBanned, updatedAt.
+  Silme (8. tur, hesap silme): sadece kendisi ve wallets/{uid}.blocked == 0.
 
 ### 2) wallets/{uid}                       (id = uid)
   balance      int   >= 0, harcanabilir kredi
@@ -95,14 +96,15 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   Okuma: giriş yapmış herkes. Oluşturma/güncelleme/silme: sahibi.
   Silme kalıcıdır; geçici gizlemek için isActive=false.
 
-### 8) listings/{listingId}                (otomatik id) — ilanlar
-  ownerId      str
+### 8) listings/{listingId}                (otomatik id) — öğretenin ilanları
+  (8. tur: ilanı ÖĞRETEN açar; öğrenmek isteyenler kredi teklif eder)
+  ownerId      str   öğretmen (hizmeti veren)
   ownerName    str
   title        str   5–80
   description  str   20–1000
   categoryId   str
   skillId      str
-  maxCredits   int   1–40
+  minCredits   int   1–40, kabul edilecek en az kredi (8. tur; eski maxCredits)
   expiresAt    ts    oluşturmadan 1–30 gün sonra (rules: en fazla 31 gün)
   status       str   "open" | "in_agreement" | "completed" | "cancelled" | "expired"
   isHidden     bool  moderatör gizlediyse true
@@ -115,36 +117,29 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   agreementId null iken.
 
 ### 9) bids/{bidId}                        — ilanlara verilen teklifler
-  id kuralı: "{listingId}_{providerId}" (ilan başına kişi başı 1)
+  id kuralı: "{listingId}_{teklif veren uid}" (ilan başına kişi başı 1)
   type         str   her zaman "listing" (7. turda "direct" kaldırıldı; alan
                      eski kayıtları sorguda ayırmak için durur)
   listingId    str
   serviceId    str?  her zaman null (eski kayıtlarla uyum)
   title        str   ilan başlığı kopyası
-  requesterId  str   ÖDEYEN taraf (ilan sahibi)
-  providerId   str   HİZMET VEREN taraf (teklifi veren)
+  requesterId  str   ÖDEYEN taraf = teklifi veren öğrenci (8. tur)
+  providerId   str   HİZMET VEREN taraf = ilan sahibi öğretmen
   requesterName str
   providerName str
-  createdBy    str   = providerId
-  credits      int   1–40 (listing tipinde <= listing.maxCredits)
+  createdBy    str   = requesterId (teklif veren)
+  credits      int   1–40, >= listing.minCredits; teklifte ödeyenin
+                     balance'ı yetmeli (rules canAfford)
   message      str   0–500
-  status       str   "pending" | "accepted" | "rejected" | "countered" | "withdrawn"
-  counterCredits int?  ilan sahibinin karşı teklif tutarı
-  counterMessage str?
+  status       str   "pending" | "accepted" | "rejected" | "withdrawn"
+  (counterCredits / counterMessage ve "countered" 9. turda kaldırıldı.)
   createdAt    ts
   updatedAt    ts
   Okuma (SESSİZ): sadece requesterId, providerId ve personel. Başka teklif
   verenler okuyamaz.
 
-### 10) counter_offers/{id}                (otomatik id) — karşı teklif geçmişi
-  bidId        str
-  listingId    str
-  fromUid      str   ilan sahibi
-  toUid        str   teklif sahibi
-  credits      int
-  message      str
-  createdAt    ts
-  Okuma: fromUid, toUid, personel. Oluşturma: fromUid == auth.uid. Değişmez.
+### 10) counter_offers/{id}                KALDIRILDI (2026-12-23, 9. tur)
+  Karşı teklif yok; ilan sahibi kabul eder ya da reddeder.
 
 ### 11) agreements/{agreementId}           (id = bidId)
   type         str   "listing" (teklifin kopyası)
@@ -175,7 +170,9 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   requesterReady bool  "Hazırım"
   providerReady  bool
   sessionStartedAt ts?  ikisi de hazır olunca (sunucu saati)
-  (Bitiş saklanmaz: sessionStartedAt + credits saat, uygulamada hesaplanır.)
+  (Bitiş saklanmaz: sessionStartedAt + 1 saat (Agreement.lessonLength), uygulamada
+  hesaplanır; 9. tur.) meetingType/link/place/meetingAt'i sadece öğretmen
+  (providerId) yazar; meetingAt zorunlu (rules).
   Okuma: participants ve personel. Yazma: rules durum makinesi (rule.txt D3).
 
 ### 12) deliveries/{agreementId}           KALDIRILDI (2026-12-12)
@@ -223,7 +220,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
 ### 16) notifications/{id}                 (otomatik id)
   toUid        str
   fromUid      str
-  type         str   "bid_new" | "bid_countered" | "bid_accepted" | "bid_rejected" |
+  type         str   "bid_new" | "bid_accepted" | "bid_rejected" |
                      "agreement_cancelled" | "delivery_submitted" |
                      "delivery_revision" | "agreement_completed" | "message_new" |
                      "review_new" | "dispute_opened" | "dispute_resolved" |
@@ -339,16 +336,20 @@ T6 Uyuşmazlık açma (Aşama 10): agreements in_session|delivered → disputed 
   İlanlarım:  listings where ownerId==uid (sıralama istemcide)
   Favoriler:  favorites where uid==uid (sıralama istemcide)
   Tekliflerim: bids where createdBy==uid orderBy updatedAt desc
-  İlana gelen: bids where listingId==X && requesterId==uid orderBy credits asc
-  Bana gelen: bids where requesterId==uid && type=="listing" (sıralama istemcide)
+  İlana gelen: bids where listingId==X && providerId==uid (en yüksek kredi
+              üstte, istemcide)
+  Bana gelen: bids where providerId==uid && type=="listing" (sıralama istemcide)
   Anlaşmalar: agreements where participants array-contains uid orderBy updatedAt desc
   Hareketler: credit_transactions where participants array-contains uid
               (sıralama istemcide; from/to ben olmayanlar ayıklanır)
   Sohbetler:  conversations where participants array-contains uid orderBy updatedAt desc
   Mesajlar:   conversations/{id}/messages orderBy createdAt desc limit 50
   Bildirimler: notifications where toUid==uid orderBy createdAt desc limit 50
-  Sana uygun: sorgu yok; açık ilanlar istemcide users.skillIds ve bu
-              becerilerin kategorileriyle süzülür
+  Kişi araması: users (tümü; askıdakiler hariç) + reviews (tümü), istemcide
+              ada göre süzülüp sıralanır (küçük topluluk; README sınırlama)
+  Hesap silme: listings where ownerId==uid && status=="open" → cancelled;
+              bids where createdBy==uid (bekleyenler withdrawn); favorites
+              where uid==uid sil; avatars/{uid} ve users/{uid} sil (tek batch)
   Değerlendirmeler: reviews where revieweeId==X (sıralama ve ortalama istemcide)
   Şikâyetler: reports where status=="open" (sıralama istemcide)
   İstatistik: count() aggregate (admin; belge indirilmez); kredi toplamı

@@ -54,3 +54,15 @@ TEST SENARYOLARI
   T11.18 Keşfet'te aşağı kaydır → Profil → Keşfet: sayfa en üstten açılır
         (Profil için de aynı).
   T11.19 Profil menüsünün en altında 'Çıkış yap' (her rolde) → onay → giriş.
+
+8. TUR EKRANLARI
+  ExploreScreen: SearchField 'Beceri ya da kişi ara' → sarı 'Tüm açık
+    ilanlar' kutusu → 'Kategoriler'. Aramada 'Kişiler (n)' + 'İlanlar (n)'.
+  AllListingsScreen (/listings): arama, filtre çipleri, kategori çipleri, liste.
+  ListingFormScreen: 'Ne öğretiyorsun?', Beceri (aramalı), Başlık,
+    Açıklama, En az kredi, Teklif süresi.
+  ListingDetailScreen: 'En az X kredi', 'Teklif ver' / 'Kredin yetmiyor'.
+  VerifyEmailScreen, TermsScreen, DeleteAccountScreen (bkz. ui_ux HESAP).
+  TESTLER: docs/test_senaryolari.md '8. tur' bölümü (T12.1–T12.12) ve
+  yeniden denenecek T4.1, T4.2, T4.4, T4.5, T4.9, T5.1, T5.3, T5.4, T5.9, T5.10.
+

@@ -5,7 +5,7 @@ Sessiz Müzayede'nin elle test senaryoları. Kaynak: her modülün `prompts/modu
 Sonuç sütunu: ✅ geçti, ❌ hata (not düşülür), ⏳ henüz denenmedi.
 
 Test turları: 12 Aralık 2026 (teklif, anlaşma, görüşme, aktarım, değerlendirme, uyuşmazlık, askı, istatistik, katalog, profil fotoğrafı) ve 20 Aralık 2026 (ayarlar, hesap, katalog, hizmetler, ilanlar, favori, gizleme, bildirimler, teklif geri çekme/ret, rol değiştirme, istatistik tutarlılığı). Cihaz: Android telefon (G510).
-Toplam 95 senaryo.
+Toplam 116 senaryo.
 
 ## Kurulum
 
@@ -54,33 +54,33 @@ Toplam 95 senaryo.
 
 | No | Senaryo | Sonuç |
 |---|---|---|
-| T4.1 | Yeni ilan: geçerli form → 'İlan yayınlandı.', detay açılır, Keşfet'te en üstte görünür. | ✅ |
-| T4.2 | Doğrulama: 4 karakterlik başlık → 'En az 5 karakter'; kategori seçmeden → 'Kategori seç'. | ✅ |
+| T4.1 | Yeni ilan (öğreten): 'Ne öğretiyorsun?' formu → 'İlan yayınlandı.', detay açılır, Tüm açık ilanlar'da en üstte. | ✅ |
+| T4.2 | Doğrulama: 4 karakterlik başlık → 'En az 5 karakter'; ders/beceri seçmeden → 'Ne öğrettiğini seç'. | ⏳ 8. tur |
 | T4.3 | Arama: 'python' ve 'PYTHON' aynı sonucu verir; 'ıstanbul' ↔ 'Istanbul'. | ✅ |
-| T4.4 | Filtre: '3 krediye kadar' seçilince 5 kredilik ilan kaybolur; tekrar basınca geri gelir. Seçili çip yazısı okunur (beyaz). | ✅ |
-| T4.5 | Kategori kartı → sadece o kategori; InputChip x ile kalkar. | ✅ |
+| T4.4 | Tüm açık ilanlar > '3 krediden başlayan': en az 5 kredilik ilan kaybolur; tekrar basınca geri gelir. | ⏳ 8. tur |
+| T4.5 | Keşfet'te kategori kartı → o kategorinin ilanları açılır; 'Tüm kategoriler' çipiyle hepsi. | ⏳ 8. tur |
 | T4.6 | Favori: kalbe bas → Favorilerim'de görünür; tekrar bas → kalkar. | ✅ |
 | T4.7 | Düzenle: başlığı değiştir → detayda yeni başlık. | ✅ |
 | T4.8 | İptal → Keşfet'ten kalkar, İlanlarım > Geçmiş'te 'İptal edildi'; 'İlanı sil' görünür, silince listeden gider. | ✅ |
-| T4.9 | Başka kullanıcı: kendi olmayan ilanda düzenle/sil yok; 'Teklif ver' var. | ✅ |
+| T4.9 | Başka kullanıcı: kendi olmayan ilanda düzenle/sil yok; 'Teklif ver' var. | ⏳ 8. tur |
 | T4.10 | Moderatör gizler → normal kullanıcının Keşfet'inden kalkar, detay linki 'Bu ilan artık yayında değil'; sahibi hâlâ görür; admin_logs'ta hide_listing kaydı. | ✅ |
 | T4.11 | Rules: Console Rules Playground'da başka uid ile listings update → reddedilir. | ⏳ Rules Playground ile denenecek |
 
 ## Teklifler
-*iki hesap gerekir: A ilan sahibi, B teklif veren*
+*iki hesap gerekir: A ilan sahibi (öğretmen), B teklif veren (öğrenmek isteyen, öder) — 8. tur modeli*
 
 | No | Senaryo | Sonuç |
 |---|---|---|
-| T5.1 | B, A'nın ilanına 2 kredi teklif verir → B detayda 'Teklifin' kartını, A 'Gelen teklifler'de teklifi görür. | ✅ |
+| T5.1 | B (öğrenmek isteyen), A'nın (öğretmen) ilanına 2 kredi teklif eder → B detayda 'Teklifin' kartını, A 'Gelen teklifler'de teklifi görür. | ✅ |
 | T5.2 | Üçüncü kullanıcı C aynı ilana teklif verir; B, C'nin teklifini hiçbir ekranda göremez (kapalı teklif). | ⏳ üçüncü hesap gerekir |
-| T5.3 | B tavandan yüksek teklif veremez (stepper izin vermez). | ✅ |
-| T5.4 | A karşı teklif: aynı tutarı yazarsa 'Karşı teklif, gelen tekliften farklı olmalı.'; farklı tutar → B'de turuncu kutu. | ✅ |
-| T5.5 | B karşı teklifi kabul eder → teklif yeni tutarla 'Bekliyor'. | ✅ |
+| T5.3 | B ilanın en az kredisinin altında teklif veremez (stepper izin vermez); kullanılabilir kredisinden fazlasını yazarsa 'Kredin yetmiyor'. | ✅ |
+| T5.4 | (Kaldırıldı: karşı teklif 9. turda kaldırıldı.) | — |
+| T5.5 | (Kaldırıldı: karşı teklif 9. turda kaldırıldı.) | — |
 | T5.6 | B geri çeker → detayda tekrar 'Teklif ver'; yeniden verebilir. | ✅ |
 | T5.7 | A reddeder → B'de 'Reddedildi', yeniden teklif butonu yok. | ✅ |
 | T5.8 | (Kaldırıldı: doğrudan talep 7. turda kaldırıldı.) | — |
-| T5.9 | Bakiyesi 0 olan kullanıcı talep edemez. | ⏳ denenecek |
-| T5.10 | A kendi ilanında 'Teklif ver' görmez. | ✅ |
+| T5.9 | Kredisi ilanın en az kredisine yetmeyen kullanıcıda buton 'Kredin yetmiyor' (kapalı) ve açıklama görünür. | ⏳ 8. tur |
+| T5.10 | A kendi ilanında 'Teklif ver' görmez. | ⏳ 8. tur |
 
 ## Anlaşma ve görüşme
 *A ilan sahibi, B teklif veren*
@@ -90,7 +90,7 @@ Toplam 95 senaryo.
 | T6.1 | A, B'nin teklifini kabul eder → A'nın cüzdanında kullanılabilir kredi düşer, bloke artar; ilan Keşfet'ten kalkar ('Anlaşmada'). | ✅ |
 | T6.2 | Aynı ilana C'nin teklifi varsa otomatik 'Reddedildi' olur. | ⏳ iki teklif gerekir |
 | T6.3 | A'nın kredisi yetmezse 'Kredin yetmiyor...' ve kabul olmaz. | ✅ |
-| T6.4 | Görüşmeyi planla: 'meet.google.com' (https yok) → hata; doğru bağlantı → kart; 'Bağlantıyı aç' Meet/tarayıcıyı açar. | ✅ |
+| T6.4 | Öğretmen 'Görüşmeyi planla': 'Meet'te toplantı oluştur' Meet'i açar; 'meet.google.com' (https yok) → hata; tarih-saat seçmeden → 'Görüşmenin tarihini ve saatini seç.'; doğru bilgi → kart 'Görüşme zamanı: ... (1 saat)'; 'Bağlantıyı aç' Meet'i açar. | ✅ |
 | T6.5 | A 'Hazırım' → B'de A 'Hazır'; B 'Hazırım' → ikisinde de sayaç. | ✅ |
 | T6.6 | 'Görüşmeyi erken bitir' → 'Görüşme bitti'. | ✅ |
 | T6.7 | Yeni anlaşmada iptal (sebep yaz) → kredi iade, ilan tekrar açık. | ✅ |
@@ -156,14 +156,40 @@ Toplam 95 senaryo.
 | T11.7 | Hizmet/ilan formunda kategori seçilince beceri listesinin sonunda 'Diğer {kategori}' var (Kataloğu güncelle sonrası). | ✅ |
 | T11.8 | Favori kalbi koyu pembe; bildirim sağa ve sola kaydırınca silinir. | ✅ |
 | T11.9 | Moderatör paneli > Gizli ilanlar: gizlenen ilan listede, 'Tekrar göster' ile Keşfet'e döner. | ✅ |
-| T11.10 | Profili düzenle > Becerilerim > 'Beceri ekle' → kategori → beceri; etiket eklenir, çarpıyla silinir; Kaydet → profilin pembe alanında konum ve tarihin yanında limon etiket olarak görünür. | ✅ |
-| T11.11 | Başkasının profilinde: üstte beceri etiketleri, altında 'Mesaj gönder' (sohbet açılır), İlanları, Değerlendirmeler; 'Krediyle talep et' yok. | ✅ |
-| T11.12 | 'Sana uygun' filtresi profildeki beceri etiketleri ve onların kategorileriyle eşleşen ilanları gösterir; etiket yoksa 'Profili düzenle'den ekle' yazar. | ✅ |
+| T11.10 | (Kaldırıldı: beceri etiketleri 8. turda kaldırıldı.) | — |
+| T11.11 | Başkasının profilinde: 'Mesaj gönder' (sohbet açılır), İlanları, Değerlendirmeler; 'Krediyle talep et' yok. | ✅ |
+| T11.12 | (Kaldırıldı: 'Sana uygun' 8. turda kaldırıldı.) | — |
 | T11.13 | Profil menüsünde sadece Teklifler, Favorilerim (+ yetkiliye panel); 'Yeteneklerim' ve 'Herkese açık profilim' yok. | ✅ |
 | T11.14 | Profil sekmesi: 'Profili düzenle', cüzdan, menü, İlanlarım ('Tümü' İlanlarım ekranını açar), Değerlendirmeler. | ✅ |
 | T11.15 | Keşfet'te İlanlar / Yetenekler seçicisi yok; arama, filtreler, kategoriler ve açık ilanlar. | ✅ |
 | T11.16 | Ayarlar > Koyu seç, uygulamayı tamamen kapatıp aç → koyu kalır. | ✅ |
-| T11.17 | Ayarlar > 'Nasıl çalışır?' → 3 sayfalık tanıtım; 'Başla' geri döner. Tanıtım cihazda bir kez gösterilir (ilk açılış); görüldükten sonra çıkışta tekrar çıkmaz. | ✅ |
+| T11.17 | Ayarlar > 'Nasıl çalışır?' → 3 sayfalık tanıtım; 'Başla' geri döner. Tanıtım cihazda bir kez gösterilir (ilk açılış; release APK kurulumunda görüldü); görüldükten sonra çıkışta tekrar çıkmaz. | ✅ |
 | T11.18 | Keşfet'te aşağı kaydır → Profil → Keşfet: sayfa en üstten açılır (Profil için de aynı). | ✅ |
 | T11.19 | Profil menüsünün en altında 'Çıkış yap' (her rolde) → onay → giriş. | ✅ |
 
+## 8. tur: ilanı öğreten açar, arama ve hesap
+*A öğretmen (ilanı açan), B öğrenmek isteyen (teklif veren, öder)*
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| T12.1 | Kabul: A (öğretmen) B'nin teklifini kabul eder → anlaşma başlar, B'nin kredisi bloke, A'nın kredisi değişmez; ilanın diğer teklifleri 'Reddedildi'. | ✅ |
+| T12.2 | Gelen teklifler en yüksek kredi üstte sıralı; ilan kartında ve detayda 'En az X kredi'. | ⏳ |
+| T12.3 | İlan ver: ders/beceri alanına 'gitar' yaz → 'Gitar · Müzik' çıkar, seçilince kategori kendiliğinden gelir. | ✅ |
+| T12.4 | Keşfet: arama kutusu, altında 'Tüm açık ilanlar' (sayıyla), sonra kategoriler; Keşfet'te ilan listesi yok. | ✅ |
+| T12.5 | Keşfet araması 'şey' → Kişiler'de Şeyma en üstte (puanı ve şehri yazar), İlanlar bölümünde eşleşen ilanlar; kişiye dokununca profili. | ✅ |
+| T12.6 | Profil fotoğrafına dokun → tam ekran açılır, iki parmakla yakınlaşır, X ile kapanır; yeni yüklenen fotoğraf net (800 px). | ✅ |
+| T12.7 | Profil > kamera rozeti > Kamerayla çek → Android izin penceresi (Uygulamayı kullanırken / Yalnızca bu sefer / İzin verme); izin verince kamera açılır. | ✅ |
+| T12.8 | Kamera iznini reddet (iki kez) → 'Kamera izni kapalı' penceresi, 'Ayarları aç' uygulama ayarlarını açar. | ⏳ |
+| T12.9 | Kayıt: koşullar kutusu işaretlenmeden 'Kayıt ol' → 'Kayıt olmak için onaylamalısın.'; 'Metni oku' koşullar ekranını açar. | ⏳ |
+| T12.10 | Yeni hesap: kayıttan sonra 'E-postanı doğrula' ekranı; maildeki linke tıkla → birkaç saniyede uygulama açılır. | ⏳ |
+| T12.11 | Ayarlar > Hesabımı sil: yanlış şifre → hata; süren anlaşması olan hesapta → 'Süren bir anlaşman var'. | ⏳ |
+| T12.12 | Test hesabıyla Hesabımı sil → giriş ekranına döner; o kişinin profili 'bulunamadı', açık ilanları Keşfet'te yok. | ⏳ |
+| T12.13 | Öğrenci anlaşma detayında 'Görüşmeyi planla' butonunu görmez; '... dersin bağlantısını ve zamanını ekleyince burada görünür' yazar; plan sonrası 'Düzenle' sadece öğretmende. | ✅ |
+| T12.14 | İkisi 'Hazırım' deyince sayaç 1:00:00'dan başlar (kredi 3 olsa da). | ⏳ |
+| T12.15 | '1 kredi = 1 saat' yazısı hiçbir ekranda yok (tanıtım, kayıt, cüzdan, profil, ilan formu, teklif sayfası). | ✅ |
+| T12.16 | İlan detayında '1 saatlik görüşme' çipi; anlaşmada '1 saatlik görüşme', taraflar 'Teklifi veren' / 'İlanın sahibi'; öğrenci/öğretmen kelimesi yok. | ⏳ 10. tur ("ders" → "görüşme") |
+| T12.17 | Teklif kartında 'Karşı teklif' butonu yok; ilan sahibinde sadece Reddet / Kabul et. | ✅ |
+| T12.18 | Meet'te 'Toplantı bağlantısını paylaş' ile kopyalanan metni yapıştır → kutuda sadece https://meet.google.com/... kalır, kayıt olur; 'meet.google.com/abc-defg-hij' (https'siz) da kabul edilir. | ✅ |
+| T12.19 | Anlaşmada kredi metni bakana göre: teklif verende 'kredin bloke ... X adlı kişiye aktarılır', ilan sahibinde '... senin hesabına aktarılır'. | ✅ |
+| T12.20 | Uygulama açılırken 'Profilin hazırlanıyor' yazısı yok (sadece logo ve gösterge). | ✅ |
+| T12.21 | Buton ve alt sayfa başlığı 'Teklif ver'; arayüzde 'ders' kelimesi yok ('1 saatlik görüşme', 'Görüşmeyi planla', 'Görüşme zamanı'). | ⏳ |

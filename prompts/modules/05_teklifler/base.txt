@@ -1,6 +1,11 @@
 ################################################################################
 # AŞAMA 5 — TEKLİFLER | base.txt
 ################################################################################
+[NOT 2026-12-23, 8. tur: teklif veren ÖĞRENCİ öder (requesterId = createdBy),
+ ilan sahibi öğretmen kabul eder; teklif ≥ minCredits ve canAfford.
+ Son hal: modules/11_test_cila/base.txt.]
+[NOT 2026-12-23, 9. tur: KARŞI TEKLİF ve counter_offers kaldırıldı.]
+
 [NOT 2026-12-20, 7. tur: doğrudan talep (type "direct") kaldırıldı; her
  teklif bir ilana verilir. Son hal: modules/11_test_cila/base.txt.]
 

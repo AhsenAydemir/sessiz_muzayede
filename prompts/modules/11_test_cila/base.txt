@@ -145,3 +145,106 @@ PAKET
     children[shell.currentIndex]; dönüşte sayfa en üstten açılır.
   - 'Çıkış yap' sayfanın en altındaydı (ilanları kaydırmak gerekiyordu) →
     profil menüsünün en altına (herkeste, Admin panelinin altında).
+
+YAYIN HAZIRLIĞI (2026-12-20)
+  - Uygulama simgesi Flutter logosuydu, adı paket adıydı → simge: limon zemin
+    (#C6F432) + mürekkep tokmak (Material Icons Round 'gavel', AppLogo ile
+    aynı); assets/icon/icon.png (1024, tam) ve icon_foreground.png (1024,
+    şeffaf, adaptive). flutter_launcher_icons.yaml (proje kökü):
+    android: true, ios: false, image_path, adaptive_icon_background
+    "#C6F432", adaptive_icon_foreground, min_sdk_android 21.
+      flutter pub add dev:flutter_launcher_icons
+      dart run flutter_launcher_icons
+  - Görünen ad: android/app/src/main/AndroidManifest.xml
+    android:label="Sessiz Müzayede".
+  - APK: flutter build apk --release → GitHub Releases (v1.0.0).
+
+8. TUR (2026-12-23) — KAVRAM DÜZELTMESİ VE GERÇEK UYGULAMA PROSEDÜRLERİ
+  Kullanıcı: "ilanı sadece ihtiyacı olan açabiliyor; oysa matematik öğretmeni
+  denklemler dersi ilanı verebilir, kullanıcılar teklif verir." Son model:
+  ilanı sadece ÖĞRETEN açar (ortadaki buton "İlan ver" kalır, form başlığı
+  "Ne öğretiyorsun?"); öğrenmek isteyen ilanı Keşfet'ten/profilden bulur ve
+  "Teklif ver"; ödeyen = teklif veren; öğretmen birini seçer (tek
+  kazanan, sessiz müzayede). Notlar: docs/8_tur_notlar.md.
+  - listings.maxCredits → minCredits ("En az kredi", ≥1, zorunlu).
+  - bids: requesterId = createdBy = teklif veren (öder), providerId = ilan
+    sahibi. id {listingId}_{teklif veren}. Gelen: providerId==uid, en yüksek
+    üstte. Rules: create'te requesterId==uid, providerId==listing.ownerId,
+    credits >= minCredits, canAfford(uid, credits) (yeniden eklendi);
+    yeniden teklifte de canAfford. Kabul/bloke kuralları değişmedi (genel:
+    ödeyen = requesterId, kabul eden = alan taraf).
+  - İstemci: teklif alt sayfası kullanılabilir krediyi yazar, aşarsa
+    'Kredin yetmiyor'; kredisi en az krediye yetmeyende buton kapalı +
+    açıklama; karşı teklifi kabulde ve düzenlemede de bakiye kontrolü.
+  - İlan formu tek alan: SkillPickerField (aramalı; kategori beceriden).
+  - Keşfet: arama → 'Tüm açık ilanlar' girişi → kategoriler; ilan listesi
+    yok. Arama sonuçları: Kişiler (users + reviews istemcide; isme benzerlik
+    > puan > değerlendirme sayısı > ad) ve İlanlar (en çok 5, 'Tümünü gör').
+    Yeni AllListingsScreen (/listings?category=&q=): arama, Yeni / 3 krediden
+    başlayan / Son 2 gün, kategori çipleri. Ortak süzme core/utils/
+    listing_filter.dart, kişi sıralama core/utils/people_search.dart.
+  - Beceri etiketleri (users.skillIds), SkillTags ve 'Sana uygun' kaldırıldı.
+  - Profil fotoğrafı: dokununca tam ekran (widgets/photo_viewer.dart);
+    kayıt boyutu 512 px. Kamera: permission_handler ile Android izin
+    penceresi; kalıcı redde 'Ayarları aç' (widgets/camera_permission.dart).
+    AndroidManifest: <uses-permission android:name="android.permission.CAMERA"/>.
+      flutter pub add permission_handler
+  - Kayıt: koşullar/KVKK onay kutusu + TermsScreen (/terms);
+    users.termsAcceptedAt (rules: null ya da request.time).
+  - E-posta doğrulama: kayıtta sendEmailVerification; VerifyEmailScreen
+    (/verify-email; 5 sn'de bir reload, 60 sn tekrar gönder). Router 3b:
+    emailVerificationSince (2026-12-23 12:00 UTC) sonrası açılmış ve
+    doğrulanmamış hesap sadece bu ekranı görür (istemci kapısı; eski test
+    hesapları muaf — README sınırlama).
+  - Hesap silme: Ayarlar > Hesabımı sil (/settings/delete-account): şifreyle
+    reauthenticate, bloke kredi varsa engel; tek batch: açık ilanlar
+    cancelled, bekleyen teklifler withdrawn, favoriler + avatars + users
+    silinir; sonra Auth hesabı silinir. Rules: users delete = kendisi ve
+    wallets.blocked == 0. Cüzdan/kredi hareketleri kayıt bütünlüğü için kalır.
+  - Telefon bildirimi (push) yok: Spark planında Cloud Functions yok →
+    README sınırlama.
+  - Yayın: eski modeldeki test verisi Console'dan silinir (listings, bids,
+    counter_offers, favorites); sürüm 1.1.0, yeni GitHub release.
+  - Ekran sayısı 35, koleksiyon 18.
+
+9. TUR (2026-12-23 20:40) — 8. tur testinden sonra
+  Testte ilk 5 madde geçti (Keşfet, İlan ver tek alan, En az kredi, kişi
+  araması, kamera izin penceresi). Kullanıcı: "1 kredi 1 saat yazıyor ama
+  insanlar 1 saat için 2 kredi teklif ediyor; çelişki." Karar: adı kredi
+  kalır, her ders sabit 1 saat, değişen kredi miktarı (ders süresi alanı yok).
+  - "1 kredi = 1 saat" metinleri kaldırıldı (tanıtım 2. sayfa 'Para yok,
+    kredi var', kayıt, cüzdan, profil, form ipucu, teklif sayfası, rozet).
+  - Gizli hata düzeltildi: Agreement.sessionLength = credits saat idi →
+    sabit Agreement.lessonLength = 1 saat.
+  - Ders planı: sadece öğretmen (providerId) planlar/düzenler; tarih-saat
+    zorunlu (istemci + rules: providerId == uid, meetingAt is timestamp).
+    'Meet'te toplantı oluştur' butonu zaten vardı (meet.google.com/new).
+    Öğrenciye bilgi metni; uymazsa mesajlaşma.
+  - Fotoğraf 512 → 800 px, kalite 65 (tam ekranda net; eski fotoğraflar
+    yeniden yüklenmeli).
+  - compileSdk = 37 (permission_handler_android istedi; android/app/build.gradle).
+  - 9. tur testi (21:17): fotoğraf net, yazılar doğru, Deneme 3 kredi
+    teklif etti. Kullanıcı: "öğretmen karşı teklif gönderemez, iki kişi
+    sürekli artıramaz → kaldır"; "öğrenci/öğretmen yazma, hizmet alan
+    yetişkin olabilir"; "krediyi öder / dersi verir ifadelerini kaldır";
+    "Ahsen Aydemir adlı kişiye aktarılır yazıyor, ben Ahsen'im → senin
+    hesabına aktarılır yaz"; "açılışta Profilin hazırlanıyor yazmasın";
+    "Meet bağlantısını yapıştırınca https uyarısı alıyorum".
+    Yapılan: karşı teklif tamamen kaldırıldı (UI, servis, provider,
+    BidStatus.countered, counterCredits/Message, counter_offers koleksiyonu,
+    CounterOffer modeli, bid_countered bildirimi, rules dalları) →
+    koleksiyon 17; taraf etiketleri 'Teklifi veren' / 'İlanın sahibi';
+    kredi ve onay metinleri bakana göre; açılış yazısı kaldırıldı;
+    extractMeetingLink (metinden ilk bağlantı, https'siz meet.google.com
+    kabul, sondaki noktalama atılır) yapıştırmada ve kayıtta.
+
+10. TUR (2026-12-23 21:45): Testler geçti (kabul, nötr etiketler, bakana göre
+  metin, https'siz bağlantı kabul, öğrencide plan butonu yok, açılış yazısı
+  yok). Kullanıcı: "buton 'Teklif ver' olabilir"; "'ders bitip' demişsin,
+  bunun adı ders değil." → buton/başlık 'Teklif ver' / 'Yeniden teklif
+  ver'; arayüzde 'ders' yerine 'görüşme' (1 saatlik görüşme, Görüşmeyi
+  planla, Görüşme zamanı, Her görüşme 1 saat); beceri alanının etiketi
+  'Beceri'; Keşfet araması 'Beceri ya da kişi ara'. Not: örnek bağlantı
+  (abc-defg-hij) uydurma olduğu için Meet "böyle bir toplantı yok" dedi;
+  gerçek bağlantı Meet'te oluşturulmalı.
+

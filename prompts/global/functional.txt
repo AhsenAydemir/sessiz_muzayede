@@ -16,8 +16,15 @@ FR-1.5 Uygulama açılışta oturumu hatırlar; rol/ban değişikliği anında y
 FR-1.6 Askıya alınmış kullanıcı sadece uyarı ekranını görür, işlem yapamaz. ✅
 
 ## 2. PROFİL VE AYARLAR (Aşama 2–3)
-FR-2.1 U profilini (ad, şehir, hakkında, beceri etiketleri) görüntüler ve
-       düzenler; beceriler katalogdan seçilir (en çok 10). ✅
+FR-2.1 U profilini (ad, şehir, hakkında) görüntüler ve düzenler; profil
+       fotoğrafına dokununca tam ekran açılır; kamera için Android izni
+       istenir (reddedilirse Ayarlar'a yönlendirilir). ✅
+FR-2.6 Kayıtta kullanım koşulları / KVKK aydınlatma metni onaylanır
+       (users.termsAcceptedAt). ✅
+FR-2.7 Yeni hesap e-postasını doğrulamadan uygulamaya giremez (doğrulama
+       ekranı, tekrar gönder, otomatik kontrol). ✅
+FR-2.8 U hesabını kalıcı olarak siler (şifreyle doğrulama; süren anlaşma
+       varsa engellenir). ✅
 FR-2.2 U, Profil sekmesinde başkalarının gördüğü profilini (beceri
        etiketleri, ilanlar, değerlendirmeler) ve başkalarının profilini
        görüntüler; başkasının profilinden 'Mesaj gönder' ile sohbet açar. ✅
@@ -35,20 +42,27 @@ FR-3.4 U becerilerini profil etiketi olarak ekler, siler (7. tur; önceki
 FR-3.6 U, Keşfet'te kategorileri ızgara halinde görür. ✅
 
 ## 4. İLANLAR (Aşama 4) ✅
-FR-4.1 U ihtiyaç ilanı açar (başlık, açıklama, kategori, beceri, en fazla
-       kredi, bitiş tarihi).
-FR-4.2 U açık ilanları listeler; metinle arar; kategori ve krediyle süzer.
+FR-4.1 U öğretmek için ilan verir ("Ne öğretiyorsun?": tek aramalı beceri
+       alanı — kategori beceriden gelir —, başlık, açıklama, en az kredi,
+       teklif süresi). (8. tur)
+FR-4.2 U Keşfet'te arar (sonuçlar: Kişiler + İlanlar), "Tüm açık ilanlar"
+       sayfasında kategori ve hızlı filtrelerle (Yeni, 3 krediden başlayan,
+       Son 2 gün) süzer; kategoriye dokununca o kategorinin ilanları açılır.
+FR-4.6 U kişileri adıyla arar; sonuçlar isme benzerlik (ile başlayan >
+       kelimesi başlayan > içeren), sonra puan sırasıyla gelir.
 FR-4.3 U ilan detayını görür, favoriye ekler/çıkarır.
 FR-4.4 U kendi ilanlarını listeler, açıkken düzenler/iptal eder; iptal veya
        süresi dolmuş ilanını siler.
 FR-4.5 M uygunsuz ilanı gizler/gösterir. (FR-4.1–4.5 ✅)
 
 ## 5. TEKLİFLER (Aşama 5) ✅ (kabul → Aşama 6)
-FR-5.1 U başkasının açık ilanına tek teklif verir (kredi ≤ ilan tavanı, mesaj);
-       bekleyen teklifini düzenler, geri çektiğini yeniler.
+FR-5.1 U (öğrenmek isteyen) başkasının açık ilanına tek kredi teklifi verir
+       (kredi ≥ ilanın en az kredisi ve ≤ kullanılabilir kredisi, mesaj);
+       bekleyen teklifini düzenler, geri çektiğini yeniler. (8. tur)
 FR-5.2 Teklifler gizlidir: sadece ilan sahibi ve teklif veren görür.
-FR-5.3 Teklifi alan taraf reddeder ya da karşı teklif yapar (kabul Aşama 6).
-FR-5.4 Teklif veren karşı teklifi kabul eder (tutar güncellenir) ya da
+FR-5.3 İlan sahibi teklifi reddeder ya da kabul eder (kabul Aşama 6).
+       Karşı teklif 9. turda kaldırıldı.
+FR-5.4 Teklif veren bekleyen teklifini düzenler ya da
        teklifini geri çeker.
 FR-5.5 (Kaldırıldı, 7. tur) Profilden doğrudan talep yok; her iş ilanla
        başlar.
@@ -57,7 +71,8 @@ FR-5.6 U, "Teklifler" ekranında başkalarının ilanlarına gönderdiği
        durumlarıyla görür.
 
 ## 6. ANLAŞMA, GÖRÜŞME VE KREDİ (Aşama 6, 8, 9) ⏳
-FR-6.1 Kabul anında anlaşma oluşur ve ödeyenin kredisi bloke edilir. ✅
+FR-6.1 İlan sahibi (öğretmen) kabul edince anlaşma oluşur ve ödeyenin
+       (teklif veren öğrencinin) kredisi bloke edilir. ✅
 FR-6.2 Görüşme başlamadan önce iptalde bloke kredi iade edilir. ✅
 FR-6.3 Anlaşmada görüşme şekli seçilir: Online (Google Meet vb. bağlantı,
        uygulama dışarıda açar) ya da Yüz yüze (yer + tarih/saat).
@@ -90,10 +105,9 @@ FR-8b.2 Katalog Udemy benzeri geniş: 22 kategori. Akademik dersler Udemy'nin
         (Matematik, Fizik, Kimya, Biyoloji, Türkçe, Edebiyat, Tarih...);
         Yabancı Dil, Sınav Hazırlık, yazılım, tasarım, sanat, iş, yaşam ayrı.
         A "Kataloğu güncelle" ile mevcut kataloğu silmeden genişletir.
-FR-8b.3 Profil üst alanında konum ve tarihin yanında beceri etiketleri;
-        altta İlanları ve Değerlendirmeler.
-FR-8b.4 "Sana uygun" filtresi profildeki beceri etiketleri ve onların
-        kategorileriyle eşleşen açık ilanları gösterir.
+FR-8b.3 Profil: İlanları (verdiği dersler) ve Değerlendirmeler. Beceri
+        etiketleri ve "Sana uygun" filtresi 8. turda kaldırıldı (öğretmenin
+        becerileri ilanlarında görünür).
 
 ## 9. GÜVENLİK VE YÖNETİM (Aşama 10) ✅
 FR-9.1 U anlaşmada uyuşmazlık açar; kredi bloke kalır.
@@ -110,3 +124,15 @@ NFR-3 Kredi değiştiren her işlem tek transaction'dır (atomik).
 NFR-4 Android (Pixel 8 emülatör / gerçek cihaz) üzerinde çalışır.
 NFR-5 Ücretsiz Firebase Spark planı; Cloud Functions/Storage/FCM yok.
 NFR-6 Arayüz ui_ux.txt'ye uyar; responsive; açık/koyu tema.
+
+## 9. TUR EKLERİ (2026-12-23)
+FR-6.9 Dersi sadece öğretmen planlar: Meet bağlantısı (Meet'te toplantı
+       oluştur butonu) ya da buluşma yeri + zorunlu tarih-saat; öğrenciye
+       uymazsa mesajlaşıp öğretmen düzenler.
+FR-6.10 Her görüşme 1 saat: sayaç kredi miktarından bağımsız 1 saattir.
+FR-6.11 Ders bağlantısı yapıştırılırken metinden bağlantı ayıklanır (Meet'in
+        paylaşım metni, https'siz "meet.google.com/..." kabul edilir).
+FR-6.12 Anlaşma metinleri bakan kişiye göre yazılır ("senin hesabına
+        aktarılır", "kredin bloke"); arayüzde öğrenci/öğretmen gibi rol
+        etiketleri kullanılmaz ("Teklifi veren", "İlanın sahibi").
+

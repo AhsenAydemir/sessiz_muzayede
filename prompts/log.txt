@@ -285,3 +285,52 @@
   kaldığı yerden açılmasın, en üstten başlasın; çıkış için tüm ilanları
   kaydırmak istemiyorum, menünün en altına koy. → Sadece seçili sekme ağaçta
   (navigatorContainerBuilder); 'Çıkış yap' menünün en altında.
+
+[2026-12-20 23:25] YAYIN v1.0.0 | global/base.txt, modules/11_test_cila/base.txt, docs/indir_qr.png
+  Uygulama simgesi (limon zemin + tokmak, flutter_launcher_icons 0.14;
+  ilk eklemede 0.9.3 geldi, ^0.14.4 ile güncellendi), görünen ad 'Sessiz
+  Müzayede'. Release APK telefonda denendi (tanıtım, giriş, sekmeler).
+  GitHub Releases v1.0.0 (SessizMuzayede-v1.0.0.apk, 60 MB). Paylaşım linki
+  ve QR: https://github.com/AhsenAydemir/sessiz_muzayede/releases/latest
+  (her zaman son sürüm).
+
+[2026-12-23 20:30] AŞAMA 11 (8. tur) | firestore.rules, global/{base,database,functional,ui_ux,rule,architecture}.txt, modules/04_ilanlar/base.txt, modules/05_teklifler/base.txt, modules/11_test_cila/{base,screens}.txt, docs/test_senaryolari.md, docs/8_tur_notlar.md, tools/surumleri_yaz.ps1
+  Kullanıcı eksikleri tek tek bildirdi, önce konuşulup netleştirildi
+  ("en son tamamını düzeltiriz"): ilan formunda kategori+beceri tekrarı;
+  fotoğraf büyümeli; kamera için gerçek uygulama gibi izin; kişi araması ve
+  sıralama; Keşfet'te ilan listesi olmasın, 'Tüm açık ilanlar' girişi olsun.
+  Claude ekledi ve kullanıcı onayladı: e-posta doğrulama, hesap silme,
+  koşullar/KVKK onayı; push yok (sınırlama). Sonra kavram düzeltmesi:
+  "ilanı sadece öğreten açsın, öğrenmek isteyen ilanı bulup teklif versin;
+  buton 'İlan ver' kalsın, başlık 'Ne öğretiyorsun?', kredi sayısı zorunlu."
+  Uygulandı: ters model (ödeyen = teklif veren), minCredits, canAfford,
+  tek alanlı form, yeni Keşfet + AllListingsScreen + kişi araması, beceri
+  etiketleri ve 'Sana uygun' kaldırıldı, tam ekran fotoğraf, kamera izni
+  (permission_handler), VerifyEmailScreen, TermsScreen, DeleteAccountScreen.
+  Sürüm 1.1.0. Testler T12.1–T12.12 + yeniden denenecek T4/T5 satırları (107).
+
+[2026-12-23 20:45] AŞAMA 11 (9. tur) | firestore.rules, global/{base,database,functional,ui_ux,rule,architecture}.txt, modules/11_test_cila/base.txt, docs/test_senaryolari.md
+  8. tur kurulumunda: permission_handler_android compileSdk 37 istedi →
+  android/app/build.gradle(.kts) compileSdk = 37; route_paths null-aware
+  uyarısı düzeltildi. Testte ilk 5 madde geçti. Kullanıcı: kredi-saat
+  çelişkisi; fotoğraf bulanık; Meet: "linki öğretmen koysun, tarihi saati de
+  öğretmen belirlesin, uymazsa mesajlaşıp karar verirler, zorunlu olmalı."
+  Uygulandı: her ders 1 saat (sayaç sabit), 1 kredi = 1 saat metinleri
+  kaldırıldı, ders planı sadece öğretmende + zorunlu tarih-saat (rules),
+  fotoğraf 800 px. Testler T12.13–T12.16.
+
+[2026-12-23 21:40] AŞAMA 11 (9. tur, test sonrası) | firestore.rules, global/{base,database,functional,ui_ux,rule,architecture}.txt, modules/05_teklifler/base.txt, modules/11_test_cila/base.txt, docs/test_senaryolari.md
+  Telefonda: fotoğraf net, yazılar doğru, Deneme teklif verdi. Kullanıcı
+  karşı teklifi, öğrenci/öğretmen etiketlerini, "krediyi öder/dersi verir"
+  ifadelerini ve açılıştaki "Profilin hazırlanıyor" yazısını istemedi;
+  kendi adının "adlı kişiye" diye yazılmasını düzeltmek istedi; Meet
+  bağlantısı yapıştırınca https hatası aldı. Uygulandı: karşı teklif ve
+  counter_offers tamamen kaldırıldı (17 koleksiyon), nötr etiketler,
+  bakana göre metinler, bağlantı ayıklama, açılış yazısı yok.
+  Testler T12.17–T12.20.
+
+[2026-12-23 21:45] AŞAMA 11 (10. tur) | global/*.txt, modules/11_test_cila/{base,screens}.txt, docs/test_senaryolari.md
+  9. tur testleri geçti. Kullanıcı: buton adı 'Teklif ver' olsun; "ders"
+  kelimesi yanlış ("bunun adı ders değil"). Arayüzde 'ders' → 'görüşme',
+  'Kredi teklif et' → 'Teklif ver'. Test T12.21.
+

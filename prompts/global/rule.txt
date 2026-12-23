@@ -47,7 +47,8 @@ A11. Stream dinleyen provider'lar StreamSubscription'ı dispose()'da iptal eder.
 A12. Yorumlar Türkçe ve kısadır; her public sınıfın üstünde 1 satırlık
     açıklama vardır.
 A13. Arayüz metinleri Türkçe. Tarihler intl DateFormat('d MMM y HH:mm', 'tr_TR').
-    Kredi gösterimi: "5 kredi" (1 kredi = 1 saat, gerekirse "(5 saat)").
+    Kredi gösterimi: "5 kredi". Her görüşme 1 saat ("1 saatlik görüşme"); kredi
+    ile saat ilişkilendirilmez (9. tur).
 A14. `print` kullanılmaz; gerekirse debugPrint.
 A15. Navigasyon yalnızca go_router ile: context.go / context.push / context.pop.
     Navigator.push kullanılmaz (dialog ve bottom sheet hariç).
@@ -82,7 +83,8 @@ B6. Silme (DELETE) SADECE şu durumlarda istemciden yapılır ve rules ile
 
 ## C. KREDİ KURALLARI
 
-C1. 1 kredi = 1 saat. Kredi tutarları POZİTİF TAM SAYIDIR (int, > 0).
+C1. Her görüşme 1 saat; kredi tutarı teklifle belirlenir. Kredi tutarları POZİTİF
+    TAM SAYIDIR (int, > 0).
 C2. Cüzdan: wallets/{uid} = { balance, blocked, lastTxId, updatedAt }
       balance: harcanabilir kredi, blocked: anlaşmalarda tutulan kredi.
     balance >= 0 ve blocked >= 0 HER ZAMAN.
@@ -103,15 +105,17 @@ C5. Kredi hareketi belge id'leri DETERMİNİSTİKTİR (çift işlemi engeller):
     Bir anlaşma için refund ve transfer'den yalnızca biri olabilir.
 C6. "Anlaşma kabulünde fark bloke" kararı şöyle uygulanır: ilan yayınlanırken
     kredi bloke EDİLMEZ; anlaşma oluştuğunda anlaşılan tutarın tamamı
-    (ilan sahibinin ödeyeceği miktar) bloke edilir.
-C7. Teklif verirken/kabul ederken ödeyenin balance'ı tutara yetmiyorsa işlem
-    istemcide engellenir ("Yetersiz kredi"); rules da balance < 0'ı reddeder.
+    (ödeyenin = teklif veren öğrencinin ödeyeceği miktar) bloke edilir.
+C7. Teklif verirken, düzenlerken ve kabulde ödeyenin
+    (teklif veren öğrencinin) balance'ı tutara yetmiyorsa işlem istemcide
+    engellenir ("Kredin yetmiyor"); rules teklifte canAfford, kabulde
+    balance < 0'ı reddeder. Teklif ≥ listing.minCredits.
 C8. Kendi ilanına teklif verilemez.
 
 ## D. DURUM MAKİNELERİ (izin verilen geçişler dışında geçiş YOK)
 
 D1. İlan (listings.status):
-      open → in_agreement   (ilan sahibi bir teklifi kabul edince)
+      open → in_agreement   (ilan sahibi öğretmen bir teklifi kabul edince)
       open → cancelled      (ilan sahibi iptal eder)
       open → expired        (expiresAt geçtiyse ilan sahibi veya sistem açılışta)
       in_agreement → completed  (bağlı anlaşma completed olunca)
@@ -120,14 +124,11 @@ D1. İlan (listings.status):
 D2. Teklif (bids.status): gönderen = createdBy, alan = diğer taraf.
       pending → accepted    (alan taraf kabul eder; anlaşma oluşur — Aşama 6)
       pending → rejected    (alan taraf reddeder)
-      pending → countered   (alan taraf karşı teklif yapar; tutar farklı)
       pending → pending     (gönderen tutarı/mesajı düzenler)
       pending → withdrawn   (gönderen geri çeker)
-      countered → pending   (gönderen karşı teklifi kabul eder; tutar = karşı teklif)
-      countered → withdrawn (gönderen vazgeçer)
       withdrawn → pending   (gönderen yeniden teklif verir; ilan hâlâ açık olmalı)
     Teklifler silinmez. Bir teklif kabul edilince aynı ilanın diğer
-    pending/countered teklifleri rejected yapılır (Aşama 6).
+    pending teklifleri rejected yapılır (Aşama 6). Karşı teklif yok (9. tur).
 D3. Anlaşma (agreements.status) — görüşme modeli (karar 2026-12-07):
       active → in_session   (iki taraf da "Hazırım"; sessionEndsAt yazılır)
       active → cancelled    (taraflardan biri, görüşme başlamadan; kredi iade)
@@ -150,7 +151,7 @@ E2. Boşluk ölçüleri AppSpacing (xs 4, sm 8, md 16, lg 24, xl 32), köşeler
 E3. Kartlar beyaz, elevation 0, radius 24, kenarlıksız; input ve buton
     radius 16.
 E4. Durum rozetleri (StatusChip) renkleri: open/pending/active → primary,
-    in_agreement/countered/delivered → tertiary, completed/accepted → yeşil
+    in_agreement/delivered → tertiary, completed/accepted → yeşil
     (Colors.green.shade700), cancelled/rejected/withdrawn/expired → outline,
     disputed → error.
 E5. Ana kullanıcı gezinmesi alt NavigationBar ile 4 sekmedir:
