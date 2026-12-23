@@ -9,7 +9,11 @@ rules_version = '2';
 // Aşama 8-9: + çift onay, kredi aktarımı, reviews.
 // Aşama 10: + disputes, reports, admin kararları (T5), kullanıcı yönetimi.
 // Aşama 11: + avatars, geniş katalog ikonları; user_skills → services.level.
-// Aşama 11 (7. tur): services ve doğrudan talep kaldırıldı; users.skillIds etiketleri.
+// Aşama 11 (7. tur): services ve doğrudan talep kaldırıldı.
+// Aşama 11 (9. tur): karşı teklif ve counter_offers kaldırıldı; ders planını
+//   sadece ilan sahibi yazar, tarih-saat zorunlu.
+// Aşama 11 (8. tur): ilanı öğreten açar, teklif veren öder (minCredits, canAfford);
+//   users.skillIds kaldırıldı; termsAcceptedAt; e-posta doğrulama; hesap silme.
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -74,8 +78,12 @@ service cloud.firestore {
       // Cüzdan ve hoş geldin kredisi AYNI transaction'da oluşmak zorunda.
       allow create: if signedIn() && uid() == userId
         && hasExactly(request.resource.data,
-             ['displayName', 'email', 'bio', 'city', 'role', 'isBanned', 'createdAt', 'updatedAt'])
+             ['displayName', 'email', 'bio', 'city', 'role', 'isBanned',
+              'termsAcceptedAt', 'createdAt', 'updatedAt'])
         && validProfileFields(request.resource.data)
+        // Koşullar onayı kayıt anında (eksik kayıt onarımında null)
+        && (request.resource.data.termsAcceptedAt == null
+            || request.resource.data.termsAcceptedAt == request.time)
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.bio == ''
         && request.resource.data.city == ''
@@ -87,13 +95,10 @@ service cloud.firestore {
         && getAfter(docPath('credit_transactions', userId + '_welcome')).data.type == 'welcome';
 
       allow update: if signedIn() && (
-        // Kendi profili: ad, şehir, hakkımda, beceri etiketleri (en çok 10)
+        // Kendi profili: sadece ad, şehir, hakkımda
         (uid() == userId && isActiveUser()
-          && onlyChanged(['displayName', 'bio', 'city', 'skillIds', 'updatedAt'])
+          && onlyChanged(['displayName', 'bio', 'city', 'updatedAt'])
           && validProfileFields(request.resource.data)
-          && (!('skillIds' in request.resource.data)
-              || (request.resource.data.skillIds is list
-                  && request.resource.data.skillIds.size() <= 10))
           && request.resource.data.updatedAt == request.time)
         ||
         // Admin: başkasının rolü ve engeli (ekranı Aşama 10'da)
@@ -104,7 +109,9 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time)
       );
 
-      allow delete: if false;
+      // Hesap silme (KVKK): sadece kendisi, süren anlaşması (bloke kredi) yoksa
+      allow delete: if signedIn() && uid() == userId
+        && get(docPath('wallets', userId)).data.blocked == 0;
     }
 
     // ---------- wallets ----------
@@ -260,14 +267,15 @@ service cloud.firestore {
     // user_skills ve services kaldırıldı (2026-12-20, 6.–7. tur): beceriler
     // users.skillIds'te etiket; her iş ilanla başlar.
 
-    // ---------- listings: ihtiyaç ilanları ----------
+    // ---------- listings: öğretenin ilanları (8. tur) ----------
+    // Sahibi öğretmendir; minCredits = kabul edeceği en az kredi.
     function validListing(d) {
       return d.title is string && d.title.size() >= 5 && d.title.size() <= 80
         && d.description is string && d.description.size() >= 20 && d.description.size() <= 1000
         && d.ownerName is string
         && d.categoryId is string && exists(docPath('categories', d.categoryId))
         && d.skillId is string && exists(docPath('skills', d.skillId))
-        && d.maxCredits is int && d.maxCredits >= 1 && d.maxCredits <= 40
+        && d.minCredits is int && d.minCredits >= 1 && d.minCredits <= 40
         && d.expiresAt is timestamp
         && d.expiresAt > request.time
         && d.expiresAt <= request.time + duration.value(31, 'd');
@@ -282,7 +290,7 @@ service cloud.firestore {
       allow create: if isActiveUser()
         && hasExactly(request.resource.data,
              ['ownerId', 'ownerName', 'title', 'description', 'categoryId', 'skillId',
-              'maxCredits', 'expiresAt', 'status', 'isHidden', 'agreementId',
+              'minCredits', 'expiresAt', 'status', 'isHidden', 'agreementId',
               'createdAt', 'updatedAt'])
         && request.resource.data.ownerId == uid()
         && validListing(request.resource.data)
@@ -297,7 +305,7 @@ service cloud.firestore {
           && resource.data.ownerId == uid()
           && resource.data.status == 'open'
           && onlyChanged(['ownerName', 'title', 'description', 'categoryId', 'skillId',
-                          'maxCredits', 'expiresAt', 'updatedAt'])
+                          'minCredits', 'expiresAt', 'updatedAt'])
           && validListing(request.resource.data))
         // 2) Sahibi açık ilanı iptal eder
         || (signedIn()
@@ -372,14 +380,16 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == uid();
     }
 
-    // ---------- bids: ilanlara verilen teklifler ----------
+    // ---------- bids: ilanlara verilen kapalı kredi teklifleri ----------
+    // 8. tur: teklif veren öğrenci ÖDER (requesterId = createdBy = teklif veren),
+    // ilan sahibi öğretmen hizmeti verir (providerId) ve teklifi kabul eder.
     // type her zaman 'listing', serviceId her zaman null (eski kayıtlarla uyum).
     // requester = ödeyen, provider = hizmeti veren,
     // createdBy = gönderen, diğer taraf = teklifi alan (receiver).
     function bidFields() {
       return ['type', 'listingId', 'serviceId', 'title', 'requesterId', 'providerId',
               'requesterName', 'providerName', 'createdBy', 'credits', 'message',
-              'status', 'counterCredits', 'counterMessage', 'createdAt', 'updatedAt'];
+              'status', 'createdAt', 'updatedAt'];
     }
 
     function validCredits(n) {
@@ -394,7 +404,13 @@ service cloud.firestore {
     function listingAccepts(listingId, credits) {
       let l = get(docPath('listings', listingId)).data;
       return l.status == 'open' && l.isHidden == false
-        && l.expiresAt > request.time && credits <= l.maxCredits;
+        && l.expiresAt > request.time && credits >= l.minCredits;
+    }
+
+    // Teklif veren (ödeyen) öğrencinin kullanılabilir kredisi yetiyor mu?
+    // Kesin kontrol kabulde: cüzdan bakiyesi eksiye düşemez.
+    function canAfford(payerId, credits) {
+      return get(docPath('wallets', payerId)).data.balance >= credits;
     }
 
     function isReceiver(b) {
@@ -423,27 +439,25 @@ service cloud.firestore {
         && request.resource.data.requesterId != request.resource.data.providerId
         && validCredits(request.resource.data.credits)
         && validMessage(request.resource.data.message)
-        && request.resource.data.counterCredits == null
-        && request.resource.data.counterMessage == null
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        // İlana teklif: id = {listingId}_{benim uid}, ödeyen ilan sahibi
+        // id = {listingId}_{benim uid}; ödeyen benim, hizmeti veren ilan sahibi
         && request.resource.data.type == 'listing'
         && bidId == request.resource.data.listingId + '_' + uid()
-        && request.resource.data.providerId == uid()
+        && request.resource.data.requesterId == uid()
         && request.resource.data.serviceId == null
-        && request.resource.data.requesterId
+        && request.resource.data.providerId
              == get(docPath('listings', request.resource.data.listingId)).data.ownerId
-        && listingAccepts(request.resource.data.listingId, request.resource.data.credits);
+        && listingAccepts(request.resource.data.listingId, request.resource.data.credits)
+        && canAfford(uid(), request.resource.data.credits);
 
       allow update: if request.resource.data.updatedAt == request.time
-        && onlyChanged(['status', 'credits', 'message', 'counterCredits',
-                        'counterMessage', 'updatedAt'])
+        && onlyChanged(['status', 'credits', 'message', 'updatedAt'])
         && (
-          // 1) Alan taraf reddeder (karşı teklif bekliyorken de; ör. başka
-          //    teklif kabul edilince ilanın diğer teklifleri)
+          // 1) Alan taraf (ilan sahibi) reddeder (ör. başka teklif kabul
+          //    edilince ilanın diğer teklifleri)
           (isReceiver(resource.data)
-            && resource.data.status in ['pending', 'countered']
+            && resource.data.status == 'pending'
             && request.resource.data.status == 'rejected'
             && onlyChanged(['status', 'updatedAt']))
           // 1b) Alan taraf kabul eder: aynı işlemde anlaşma oluşmalı
@@ -452,59 +466,27 @@ service cloud.firestore {
             && request.resource.data.status == 'accepted'
             && onlyChanged(['status', 'updatedAt'])
             && getAfter(docPath('agreements', bidId)).data.status == 'active')
-          // 2) Alan taraf karşı teklif verir (tutar farklı olmalı)
-          || (isReceiver(resource.data)
-            && resource.data.status == 'pending'
-            && request.resource.data.status == 'countered'
-            && validCredits(request.resource.data.counterCredits)
-            && request.resource.data.counterCredits != resource.data.credits
-            && validMessage(request.resource.data.counterMessage)
-            && onlyChanged(['status', 'counterCredits', 'counterMessage', 'updatedAt']))
           // 3) Gönderen geri çeker
           || (isCreator(resource.data)
-            && resource.data.status in ['pending', 'countered']
+            && resource.data.status == 'pending'
             && request.resource.data.status == 'withdrawn'
             && onlyChanged(['status', 'updatedAt']))
-          // 4) Gönderen karşı teklifi kabul eder: tutar = karşı teklif
-          || (isCreator(resource.data)
-            && resource.data.status == 'countered'
-            && request.resource.data.status == 'pending'
-            && request.resource.data.credits == resource.data.counterCredits
-            && request.resource.data.counterCredits == null
-            && request.resource.data.counterMessage == null)
           // 5) Gönderen bekleyen teklifi düzenler ya da geri çektiğini yeniler
           || (isCreator(resource.data)
             && resource.data.status in ['pending', 'withdrawn']
             && request.resource.data.status == 'pending'
             && validCredits(request.resource.data.credits)
             && validMessage(request.resource.data.message)
-            && request.resource.data.counterCredits == null
-            && request.resource.data.counterMessage == null
             && resource.data.type == 'listing'
-            && listingAccepts(resource.data.listingId, request.resource.data.credits))
+            && listingAccepts(resource.data.listingId, request.resource.data.credits)
+            && canAfford(uid(), request.resource.data.credits))
         );
       // Teklif kaydı silinmez; geri çekilir (iz kalsın)
       allow delete: if false;
     }
 
-    // ---------- counter_offers: karşı teklif geçmişi ----------
-    match /counter_offers/{offerId} {
-      allow read: if signedIn()
-        && (resource.data.fromUid == uid() || resource.data.toUid == uid() || isStaff());
-      // Sadece teklif aynı batch'te "countered" olurken, aynı tutarla yazılır
-      allow create: if signedIn()
-        && hasExactly(request.resource.data,
-             ['bidId', 'listingId', 'fromUid', 'toUid', 'credits', 'message', 'createdAt'])
-        && request.resource.data.fromUid == uid()
-        && request.resource.data.createdAt == request.time
-        && getAfter(docPath('bids', request.resource.data.bidId)).data.status == 'countered'
-        && getAfter(docPath('bids', request.resource.data.bidId)).data.counterCredits
-             == request.resource.data.credits
-        && getAfter(docPath('bids', request.resource.data.bidId)).data.createdBy
-             == request.resource.data.toUid
-        && isReceiver(get(docPath('bids', request.resource.data.bidId)).data);
-      allow update, delete: if false;
-    }
+    // counter_offers kaldırıldı (9. tur): karşı teklif yok; ilan sahibi
+    // teklifi kabul eder ya da reddeder.
 
     // ---------- agreements: id = bidId ----------
     function agreementFields() {
@@ -577,13 +559,14 @@ service cloud.firestore {
 
       allow update: if request.resource.data.updatedAt == request.time && ((
         isParty(resource.data) && (
-          // 1) Görüşme bilgisi (sadece active); iki tarafın "hazır"ı sıfırlanır
+          // 1) Ders bilgisi (sadece active, sadece öğretmen = providerId; 8. tur):
+          //    tarih-saat zorunlu; iki tarafın "hazır"ı sıfırlanır
           (resource.data.status == 'active'
+            && resource.data.providerId == uid()
             && onlyChanged(['meetingType', 'meetingLink', 'meetingPlace', 'meetingAt',
                             'requesterReady', 'providerReady', 'updatedAt'])
             && validMeeting(request.resource.data)
-            && (request.resource.data.meetingAt == null
-                || request.resource.data.meetingAt is timestamp)
+            && request.resource.data.meetingAt is timestamp
             && request.resource.data.requesterReady == false
             && request.resource.data.providerReady == false)
           // 2) Kendi "hazır" durumumu değiştiririm (görüşme planlıysa)
@@ -743,7 +726,7 @@ service cloud.firestore {
         && request.resource.data.fromUid == uid()
         && request.resource.data.toUid != uid()
         && exists(docPath('users', request.resource.data.toUid))
-        && request.resource.data.type in ['bid_new', 'bid_countered',
+        && request.resource.data.type in ['bid_new',
              'bid_accepted', 'bid_rejected', 'agreement_cancelled', 'meeting_planned',
              'delivery_submitted', 'delivery_revision', 'agreement_completed',
              'message_new', 'review_new', 'dispute_opened', 'dispute_resolved', 'system']
