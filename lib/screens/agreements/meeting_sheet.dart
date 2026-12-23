@@ -11,8 +11,9 @@ import '../../providers/agreement_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/primary_button.dart';
 
-/// Görüşmeyi planla / düzenle: Online (bağlantı) ya da Yüz yüze (yer).
-/// Tarih-saat isteğe bağlı. Kaydedilince true döner.
+/// Dersi planla / düzenle (sadece öğretmen): Online (Meet bağlantısı) ya da
+/// Yüz yüze (yer) + zorunlu tarih-saat. Öğrenciye uymazsa mesajlaşıp
+/// öğretmen düzenler. Kaydedilince true döner.
 Future<bool> showMeetingSheet(BuildContext context, Agreement agreement) async {
   final result = await showModalBottomSheet<bool>(
     context: context,
@@ -50,7 +51,8 @@ class _MeetingSheetState extends State<_MeetingSheet> {
   /// Panodaki bağlantıyı kutuya yapıştırır.
   Future<void> _paste() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text?.trim() ?? '';
+    // Meet'in paylaşım metninden sadece bağlantıyı al
+    final text = extractMeetingLink(data?.text ?? '');
     if (!mounted) return;
     if (text.isEmpty) {
       setState(() => _error = 'Panoda bağlantı yok. Önce Meet\'ten kopyala.');
@@ -81,7 +83,15 @@ class _MeetingSheetState extends State<_MeetingSheet> {
 
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    // Elle yapıştırılan metin de temizlensin (önündeki yazı, eksik https)
+    final cleaned = extractMeetingLink(_link.text);
+    if (cleaned != _link.text) _link.text = cleaned;
+    final formOk = _formKey.currentState?.validate() ?? false;
+    if (_at == null) {
+      setState(() => _error = 'Görüşmenin tarihini ve saatini seç.');
+      return;
+    }
+    if (!formOk) return;
     final provider = context.read<AgreementProvider>();
     final ok = await provider.saveMeeting(
       agreement: widget.agreement,
@@ -115,7 +125,8 @@ class _MeetingSheetState extends State<_MeetingSheet> {
             Text('Görüşmeyi planla', style: theme.textTheme.titleLarge),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Bilgi değişirse ikinizin de tekrar "Hazırım" demesi gerekir.',
+              'Görüşme 1 saat. Karşı tarafa uymazsa mesajlaşın, sonra buradan '
+              'düzenle. Bilgi değişirse ikinizin de tekrar "Hazırım" demesi gerekir.',
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -164,9 +175,9 @@ class _MeetingSheetState extends State<_MeetingSheet> {
                     onPressed: _paste,
                   ),
                 ),
-                validator: (v) => isValidMeetingLink(v ?? '')
+                validator: (v) => isValidMeetingLink(extractMeetingLink(v ?? ''))
                     ? null
-                    : 'https:// ile başlayan geçerli bir bağlantı yapıştır',
+                    : 'Geçerli bir bağlantı yapıştır (ör. meet.google.com/abc-defg-hij)',
               ),
             ] else
               TextFormField(
@@ -184,7 +195,7 @@ class _MeetingSheetState extends State<_MeetingSheet> {
             OutlinedButton.icon(
               onPressed: _pickDateTime,
               icon: const Icon(Icons.event_outlined),
-              label: Text(_at == null ? 'Tarih ve saat seç (isteğe bağlı)' : formatDateTime(_at)),
+              label: Text(_at == null ? 'Tarih ve saat seç' : formatDateTime(_at)),
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.sm),

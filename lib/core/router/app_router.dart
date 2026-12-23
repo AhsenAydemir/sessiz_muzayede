@@ -26,8 +26,12 @@ import '../../screens/listings/listing_form_screen.dart';
 import '../../screens/listings/my_listings_screen.dart';
 import '../../screens/moderation/dispute_detail_screen.dart';
 import '../../screens/moderator/moderator_home_screen.dart';
+import '../../screens/listings/all_listings_screen.dart';
 import '../../screens/not_found_screen.dart';
 import '../../screens/onboarding_screen.dart';
+import '../../screens/auth/terms_screen.dart';
+import '../../screens/auth/verify_email_screen.dart';
+import '../../screens/settings/delete_account_screen.dart';
 import '../../screens/notifications/notifications_screen.dart';
 import '../../screens/profile/edit_profile_screen.dart';
 import '../../screens/profile/my_profile_screen.dart';
@@ -56,6 +60,8 @@ GoRouter createRouter(SessionProvider session, SettingsProvider settings) {
 
       // 2. Giriş yok → ilk açılışta tanıtım, sonra giriş/kayıt/şifre ekranları
       if (!session.isLoggedIn) {
+        // Koşullar metni kayıt ekranından açılır
+        if (location == RoutePaths.terms) return null;
         if (!settings.onboardingSeen) {
           return location == RoutePaths.onboarding ? null : RoutePaths.onboarding;
         }
@@ -68,6 +74,11 @@ GoRouter createRouter(SessionProvider session, SettingsProvider settings) {
         return location == RoutePaths.splash ? null : RoutePaths.splash;
       }
 
+      // 3b. E-postasını doğrulamamış yeni hesap sadece doğrulama ekranını görür
+      if (session.needsEmailVerification) {
+        return location == RoutePaths.verifyEmail ? null : RoutePaths.verifyEmail;
+      }
+
       // 4. Askıya alınmış kullanıcı sadece uyarı ekranını görür
       if (session.isBanned) {
         return location == RoutePaths.banned ? null : RoutePaths.banned;
@@ -76,6 +87,7 @@ GoRouter createRouter(SessionProvider session, SettingsProvider settings) {
       // 5. Hazır kullanıcı giriş/açılış ekranında kalmasın
       if (isAuthRoute ||
           location == RoutePaths.splash ||
+          location == RoutePaths.verifyEmail ||
           location == RoutePaths.banned) {
         return RoutePaths.home;
       }
@@ -99,6 +111,18 @@ GoRouter createRouter(SessionProvider session, SettingsProvider settings) {
         builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
+        path: RoutePaths.verifyEmail,
+        builder: (context, state) => const VerifyEmailScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.terms,
+        builder: (context, state) => const TermsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.deleteAccount,
+        builder: (context, state) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
         path: RoutePaths.login,
         builder: (context, state) => const LoginScreen(),
       ),
@@ -117,6 +141,13 @@ GoRouter createRouter(SessionProvider session, SettingsProvider settings) {
       GoRoute(
         path: RoutePaths.editProfile,
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.allListings,
+        builder: (context, state) => AllListingsScreen(
+          initialCategoryId: state.uri.queryParameters['category'],
+          initialQuery: state.uri.queryParameters['q'],
+        ),
       ),
       GoRoute(
         path: RoutePaths.listingNew,

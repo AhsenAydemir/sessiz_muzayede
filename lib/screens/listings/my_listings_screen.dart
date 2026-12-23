@@ -76,8 +76,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   empty: const EmptyState(
                     icon: Icons.campaign_outlined,
                     title: 'Açık ilanın yok',
-                    message: 'İhtiyacın olan bir yardım için ilan ver; '
-                        'teklifler buraya gelir.',
+                    message: 'Bildiğin bir şeyi öğretmek için ilan ver; '
+                        'öğrenmek isteyenlerin teklifleri buraya gelir.',
                   ),
                 ),
                 _List(

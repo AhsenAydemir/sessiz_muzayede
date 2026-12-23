@@ -70,10 +70,6 @@ class _SplashScreenState extends State<SplashScreen> {
                   height: 24,
                   child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
-              if (session.isLoggedIn && !stuck) ...[
-                const SizedBox(height: AppSpacing.md),
-                const Text('Profilin hazırlanıyor...'),
-              ],
               if (stuck) ...[
                 const Text(
                   'Profilin yüklenemedi. Bağlantını kontrol edip tekrar dene.',

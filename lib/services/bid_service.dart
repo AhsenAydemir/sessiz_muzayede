@@ -7,7 +7,8 @@ import '../models/bid.dart';
 import '../models/listing.dart';
 import 'firebase_error_mapper.dart';
 
-/// bids ve counter_offers koleksiyonları.
+/// bids koleksiyonu. Karşı teklif yok (9. tur): ilan sahibi kabul eder ya
+/// da reddeder; teklif veren düzenler ya da geri çeker.
 /// Kurallar: rule.txt D2 (teklif durum makinesi), 05_teklifler/authorization.txt.
 class BidService {
   BidService({FirebaseFirestore? firestore})
@@ -17,8 +18,6 @@ class BidService {
 
   CollectionReference<Map<String, dynamic>> get _bids =>
       _db.collection(FirestoreCollections.bids);
-  CollectionReference<Map<String, dynamic>> get _counters =>
-      _db.collection(FirestoreCollections.counterOffers);
 
   List<Bid> _toList(QuerySnapshot<Map<String, dynamic>> snap) =>
       snap.docs.map((d) => Bid.fromMap(d.id, d.data())).toList();
@@ -35,31 +34,32 @@ class BidService {
     });
   }
 
-  /// İlan sahibine gelen teklifler: aktifler önce, sonra ucuzdan pahalıya.
+  /// İlan sahibine (öğretene) gelen teklifler: aktifler önce, sonra en
+  /// yüksek kredi üstte (müzayede).
   Stream<List<Bid>> watchBidsForListing(String listingId, String ownerId) {
     return _bids
         .where('listingId', isEqualTo: listingId)
-        .where('requesterId', isEqualTo: ownerId)
+        .where('providerId', isEqualTo: ownerId)
         .snapshots()
         .map((snap) {
       final list = _toList(snap);
       list.sort((a, b) {
         if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
-        return a.credits.compareTo(b.credits);
+        return b.credits.compareTo(a.credits);
       });
       return list;
     });
   }
 
-  /// Benim gönderdiğim teklif ve talepler (yeniden eskiye).
+  /// Benim gönderdiğim teklifler (yeniden eskiye).
   Stream<List<Bid>> watchSentBy(String uid) {
     return _bids.where('createdBy', isEqualTo: uid).snapshots().map(_newestFirst);
   }
 
-  /// Bana gelen: ilanlarıma gelen teklifler (ödeyen = ilan sahibi = ben).
+  /// Bana gelen: ilanlarıma (verdiğim derslere) gelen teklifler.
   Stream<List<Bid>> watchIncoming(String uid) {
     return _bids
-        .where('requesterId', isEqualTo: uid)
+        .where('providerId', isEqualTo: uid)
         .where('type', isEqualTo: BidType.listing.value)
         .snapshots()
         .map(_newestFirst);
@@ -74,23 +74,24 @@ class BidService {
 
   // ---------- Teklif gönderen (createdBy) ----------
 
-  /// İlana teklif ver. Daha önce geri çektiği teklif varsa onu yeniler.
+  /// İlana kredi teklif et (teklif veren öğrenir ve öder).
+  /// Daha önce geri çektiği teklif varsa onu yeniler.
   Future<void> placeListingBid({
     required Listing listing,
-    required String providerId,
-    required String providerName,
+    required String bidderId,
+    required String bidderName,
     required int credits,
     required String message,
     Bid? existing,
   }) async {
-    if (listing.ownerId == providerId) {
+    if (listing.ownerId == bidderId) {
       throw const AppException('Kendi ilanına teklif veremezsin.');
     }
-    if (credits > listing.maxCredits) {
-      throw AppException('Teklif en fazla ${listing.maxCredits} kredi olabilir.');
+    if (credits < listing.minCredits) {
+      throw AppException('Teklif en az ${listing.minCredits} kredi olmalı.');
     }
     try {
-      final ref = _bids.doc(Bid.listingBidId(listing.id, providerId));
+      final ref = _bids.doc(Bid.listingBidId(listing.id, bidderId));
       if (existing != null) {
         await ref.update(_reofferData(credits, message));
         return;
@@ -102,11 +103,12 @@ class BidService {
           type: BidType.listing,
           listingId: listing.id,
           title: listing.title,
-          requesterId: listing.ownerId,
-          providerId: providerId,
-          requesterName: listing.ownerName,
-          providerName: providerName,
-          createdBy: providerId,
+          // Ödeyen = teklif veren öğrenci; hizmeti veren = ilan sahibi
+          requesterId: bidderId,
+          providerId: listing.ownerId,
+          requesterName: bidderName,
+          providerName: listing.ownerName,
+          createdBy: bidderId,
           credits: credits,
           message: message.trim(),
           status: BidStatus.pending,
@@ -126,49 +128,10 @@ class BidService {
   Future<void> withdraw(String bidId) =>
       _update(bidId, {'status': BidStatus.withdrawn.value});
 
-  /// Karşı teklifi kabul et: tutar karşı teklif olur, teklif tekrar
-  /// "bekliyor"a döner; son onay (anlaşma) karşı tarafta (Aşama 6).
-  Future<void> acceptCounter(Bid bid) => _update(bid.id, {
-        'status': BidStatus.pending.value,
-        'credits': bid.counterCredits,
-        'counterCredits': null,
-        'counterMessage': null,
-      });
-
   // ---------- Teklifi alan (receiver) ----------
 
   Future<void> reject(String bidId) =>
       _update(bidId, {'status': BidStatus.rejected.value});
-
-  /// Karşı teklif: teklif güncellenir + geçmişe kayıt, tek batch.
-  Future<void> counter({
-    required Bid bid,
-    required String fromUid,
-    required int credits,
-    required String message,
-  }) async {
-    try {
-      final batch = _db.batch();
-      batch.update(_bids.doc(bid.id), {
-        'status': BidStatus.countered.value,
-        'counterCredits': credits,
-        'counterMessage': message.trim(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-      batch.set(_counters.doc(), {
-        'bidId': bid.id,
-        'listingId': bid.listingId,
-        'fromUid': fromUid,
-        'toUid': bid.createdBy,
-        'credits': credits,
-        'message': message.trim(),
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-      await batch.commit();
-    } catch (e) {
-      throw mapFirebaseError(e);
-    }
-  }
 
   // ---------- Yardımcılar ----------
 
@@ -176,8 +139,6 @@ class BidService {
         'status': BidStatus.pending.value,
         'credits': credits,
         'message': message.trim(),
-        'counterCredits': null,
-        'counterMessage': null,
       };
 
   Future<void> _update(String bidId, Map<String, dynamic> data) async {

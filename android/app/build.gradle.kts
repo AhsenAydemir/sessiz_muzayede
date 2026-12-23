@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace = "com.sessizmuzayede.sessiz_muzayede"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -9,7 +9,6 @@ class FirestoreCollections {
   static const String skills = 'skills';
   static const String listings = 'listings';
   static const String bids = 'bids';
-  static const String counterOffers = 'counter_offers';
   static const String agreements = 'agreements';
   static const String reviews = 'reviews';
   static const String conversations = 'conversations';

@@ -14,6 +14,7 @@ import '../../providers/catalog_provider.dart';
 import '../../providers/favorite_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../providers/session_provider.dart';
+import '../../providers/wallet_provider.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/bid_tile.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -27,7 +28,8 @@ import '../../widgets/status_chip.dart';
 import '../../widgets/tag_chip.dart';
 import '../../widgets/user_avatar.dart';
 
-/// İlan detayı. Sahibine düzenle/iptal/sil, diğerlerine teklif ver/favori,
+/// İlan detayı. Sahibine (öğretmen) düzenle/iptal/sil/gelen teklifler,
+/// diğerlerine kredi teklif et/favori,
 /// moderatör ve admine gizle/göster.
 class ListingDetailScreen extends StatefulWidget {
   const ListingDetailScreen({super.key, required this.listingId});
@@ -167,7 +169,8 @@ class _Content extends StatelessWidget {
               runSpacing: AppSpacing.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                CreditPill(credits: listing.maxCredits),
+                CreditPill(credits: listing.minCredits, prefix: 'En az'),
+                const TagChip(label: '1 saatlik görüşme'),
                 if (skill != null) TagChip(label: skill.name),
                 TagChip(label: formatTimeLeft(listing.expiresAt)),
                 TagChip(label: 'Bitiş: ${formatDateTime(listing.expiresAt)}'),
@@ -175,8 +178,8 @@ class _Content extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Teklifler en fazla ${listing.maxCredits} kredi olabilir. '
-              'Teklifleri sadece ilan sahibi görür.',
+              'Teklifler en az ${listing.minCredits} kredi olmalı. Teklifleri '
+              'sadece ilanın sahibi görür ve birini seçer.',
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -316,7 +319,8 @@ class _OwnerActions extends StatelessWidget {
   }
 }
 
-/// Diğer kullanıcılar: favori + teklif ver; teklif verdiyse durumu.
+/// Diğer kullanıcılar (öğrenmek isteyenler): favori + kredi teklif et;
+/// teklif verdiyse durumu. Kredisi en az krediye yetmiyorsa buton kapalı.
 class _VisitorActions extends StatefulWidget {
   const _VisitorActions({required this.listing});
 
@@ -341,19 +345,25 @@ class _VisitorActionsState extends State<_VisitorActions> {
     final session = context.read<SessionProvider>();
     final provider = context.read<BidProvider>();
     final listing = widget.listing;
+    final balance = context.read<WalletProvider>().wallet?.balance ?? 0;
     final ok = await showCreditOfferSheet(
       context,
       title: existing == null ? 'Teklif ver' : 'Yeniden teklif ver',
-      subtitle: 'En fazla ${listing.maxCredits} kredi. Teklifini sadece '
-          '${listing.ownerName} görür.',
+      subtitle: 'En az ${listing.minCredits} kredi. Kullanılabilir kredin: '
+          '$balance. Teklifini sadece ${listing.ownerName} görür; kabul '
+          'edilirse kredin bloke edilir.',
       submitLabel: 'Teklifi gönder',
-      initialCredits: existing?.credits ?? listing.maxCredits,
-      maxCredits: listing.maxCredits,
-      messageHint: 'Neden uygunsun? Deneyimin, ne zaman müsait olduğun...',
+      initialCredits: existing?.credits ?? listing.minCredits,
+      minCredits: listing.minCredits,
+      messageHint: 'Seviyen, neyi öğrenmek istediğin, ne zaman müsait olduğun...',
+      // Ödeyen teklif veren: kullanılabilir kredisini aşamaz
+      validator: (credits) => credits > balance
+          ? 'Kredin yetmiyor: $credits kredi teklif etmek için $balance kredin var.'
+          : null,
       onSubmit: (credits, message) => provider.placeListingBid(
         listing: listing,
-        providerId: _uid,
-        providerName: session.appUser?.displayName ?? '',
+        bidderId: _uid,
+        bidderName: session.appUser?.displayName ?? '',
         credits: credits,
         message: message,
         existing: existing,
@@ -367,6 +377,8 @@ class _VisitorActionsState extends State<_VisitorActions> {
     final listing = widget.listing;
     final favorites = context.watch<FavoriteProvider>();
     final isFav = favorites.isFavorite(listing.id);
+    final balance = context.watch<WalletProvider>().wallet?.balance ?? 0;
+    final canAfford = balance >= listing.minCredits;
     return StreamBuilder<Bid?>(
       stream: _myBid,
       builder: (context, snapshot) {
@@ -380,7 +392,7 @@ class _VisitorActionsState extends State<_VisitorActions> {
             if (bid != null && bid.status != BidStatus.withdrawn) ...[
               Text('Teklifin', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
-              BidTile(bid: bid, viewerUid: _uid, maxCredits: listing.maxCredits),
+              BidTile(bid: bid, viewerUid: _uid, minCredits: listing.minCredits),
               const SizedBox(height: AppSpacing.md),
             ],
             Row(
@@ -404,14 +416,27 @@ class _VisitorActionsState extends State<_VisitorActions> {
                     flex: 2,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-                      onPressed: canBid ? () => _placeBid(bid) : null,
+                      onPressed: canBid && canAfford ? () => _placeBid(bid) : null,
                       icon: const Icon(Icons.gavel_rounded),
-                      label: Text(canBid ? 'Teklif ver' : 'Teklife kapalı'),
+                      label: Text(!canBid
+                          ? 'Teklife kapalı'
+                          : canAfford
+                              ? 'Teklif ver'
+                              : 'Kredin yetmiyor'),
                     ),
                   ),
                 ],
               ],
             ),
+            if (canBid && !canAfford) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'Bu ilana teklif vermek için en az ${listing.minCredits} kredin olmalı '
+                '(şu an $balance). Kredi kazanmak için bildiğin bir şeyi öğreten '
+                'bir ilan aç.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ],
         );
       },

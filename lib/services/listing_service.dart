@@ -83,7 +83,7 @@ class ListingService {
     required String description,
     required String categoryId,
     required String skillId,
-    required int maxCredits,
+    required int minCredits,
     required DateTime expiresAt,
   }) async {
     try {
@@ -95,7 +95,7 @@ class ListingService {
         'description': description.trim(),
         'categoryId': categoryId,
         'skillId': skillId,
-        'maxCredits': maxCredits,
+        'minCredits': minCredits,
         'expiresAt': Timestamp.fromDate(expiresAt),
         'status': ListingStatus.open.value,
         'isHidden': false,
@@ -116,7 +116,7 @@ class ListingService {
     required String description,
     required String categoryId,
     required String skillId,
-    required int maxCredits,
+    required int minCredits,
     required DateTime expiresAt,
   }) async {
     try {
@@ -126,7 +126,7 @@ class ListingService {
         'description': description.trim(),
         'categoryId': categoryId,
         'skillId': skillId,
-        'maxCredits': maxCredits,
+        'minCredits': minCredits,
         'expiresAt': Timestamp.fromDate(expiresAt),
         'updatedAt': FieldValue.serverTimestamp(),
       });

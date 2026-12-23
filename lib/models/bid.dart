@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/constants/app_enums.dart';
 
-/// bids/{id}: ilana verilen teklif. requester = ödeyen (ilan sahibi),
-/// provider = hizmeti veren (teklifi gönderen). serviceId her zaman null
-/// (doğrudan talep 7. turda kaldırıldı; alan eski kayıtlarla uyum için).
+/// bids/{id}: öğretenin ilanına verilen kapalı kredi teklifi (8. tur).
+/// requester = ödeyen (teklifi gönderen öğrenci), provider = hizmeti veren
+/// (ilan sahibi öğretmen). serviceId her zaman null (eski kayıtlarla uyum).
 class Bid {
   Bid({
     required this.id,
@@ -20,8 +20,6 @@ class Bid {
     required this.status,
     this.listingId,
     this.serviceId,
-    this.counterCredits,
-    this.counterMessage,
     this.createdAt,
     this.updatedAt,
   });
@@ -41,14 +39,12 @@ class Bid {
   final int credits;
   final String message;
   final BidStatus status;
-  final int? counterCredits;
-  final String? counterMessage;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  /// İlan teklifinin id'si: ilan başına kişi başı tek teklif.
-  static String listingBidId(String listingId, String providerId) =>
-      '${listingId}_$providerId';
+  /// id = {ilan}_{teklif veren}: ilan başına kişi başı 1 teklif.
+  static String listingBidId(String listingId, String bidderId) =>
+      '${listingId}_$bidderId';
 
   /// Teklifi alan (yanıtlayan) taraf.
   String get receiverId => createdBy == providerId ? requesterId : providerId;
@@ -58,7 +54,7 @@ class Bid {
   String otherId(String uid) => uid == requesterId ? providerId : requesterId;
 
   /// Yanıt bekleyen (aktif) teklif mi?
-  bool get isActive => status == BidStatus.pending || status == BidStatus.countered;
+  bool get isActive => status == BidStatus.pending;
 
   factory Bid.fromMap(String id, Map<String, dynamic> map) {
     return Bid(
@@ -75,8 +71,6 @@ class Bid {
       credits: (map['credits'] as num?)?.toInt() ?? 1,
       message: map['message'] as String? ?? '',
       status: BidStatus.fromValue(map['status'] as String?),
-      counterCredits: (map['counterCredits'] as num?)?.toInt(),
-      counterMessage: map['counterMessage'] as String?,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate(),
       updatedAt: (map['updatedAt'] as Timestamp?)?.toDate(),
     );
@@ -96,8 +90,6 @@ class Bid {
       'credits': credits,
       'message': message,
       'status': status.value,
-      'counterCredits': counterCredits,
-      'counterMessage': counterMessage,
     };
   }
 }

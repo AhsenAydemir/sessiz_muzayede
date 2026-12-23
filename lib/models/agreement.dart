@@ -67,8 +67,9 @@ class Agreement {
 
   List<String> get participants => [requesterId, providerId];
 
-  /// 1 kredi = 1 saat
-  Duration get sessionLength => Duration(hours: credits);
+  /// Her ders sabit 1 saat; kredi miktarını teklifler belirler (8. tur).
+  static const Duration lessonLength = Duration(hours: 1);
+  Duration get sessionLength => lessonLength;
 
   /// Görüşme bitiş anı (başlamadıysa null).
   DateTime? get sessionEndsAt => sessionStartedAt?.add(sessionLength);

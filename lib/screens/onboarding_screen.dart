@@ -9,7 +9,7 @@ import '../providers/session_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/neo_box.dart';
 
-/// İlk açılış tanıtımı: 3 sayfa (beceri, kredi, ilan-teklif).
+/// İlk açılış tanıtımı: 3 sayfa (öğret, kredi, sessiz müzayede).
 /// Bir kez görülür; Ayarlar > Nasıl çalışır? ile tekrar açılabilir.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -26,24 +26,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _PageData(
       icon: Icons.volunteer_activism_outlined,
       color: AppColors.yellow,
-      title: 'Bildiğini paylaş',
-      text: 'Gitar, matematik, kod, yemek... Bildiğin şeyleri profiline beceri '
-          'olarak ekle. Keşfet\'te sana uygun ilanlara teklif ver.',
+      title: 'Bildiğini öğret',
+      text: 'Gitar, matematik, kod, yemek... Bildiğin bir şey için ilan ver; '
+          'öğrenmek isteyenler sana teklif versin.',
     ),
     _PageData(
       icon: Icons.toll_rounded,
       color: AppColors.lime,
-      title: '1 kredi = 1 saat',
-      text: 'Para yok, kredi var. Yardım ettiğin her saat için kredi kazanır, '
-          'öğrenmek için harcarsın. Kayıt olunca '
+      title: 'Para yok, kredi var',
+      text: 'Her görüşme 1 saat. Öğreterek kredi kazanır, öğrenmek için '
+          'harcarsın; kaç kredi olduğunu teklifler belirler. Kayıt olunca '
           '${AppConstants.welcomeCredits} kredi hediye.',
     ),
     _PageData(
       icon: Icons.gavel_rounded,
       color: AppColors.pink,
-      title: 'İlan aç, teklif al',
-      text: 'Öğrenmek istediğini ilan et, gelen teklifleri karşılaştır, '
-          'en uygununu seç. Kredin iş bitene kadar güvende bekler.',
+      title: 'Sessiz müzayede',
+      text: 'Öğrenmek istediğin şeyi Keşfet\'te bul, teklif ver. '
+          'Teklifleri sadece ilan sahibi görür ve birini seçer. Kredin görüşme '
+          'bitene kadar güvende bekler.',
     ),
   ];
 

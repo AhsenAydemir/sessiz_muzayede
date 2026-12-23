@@ -91,7 +91,7 @@ class ListingCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              CreditPill(credits: listing.maxCredits),
+              CreditPill(credits: listing.minCredits, prefix: 'En az'),
               if (!isMine) _FavoriteButton(listing: listing),
             ],
           ),

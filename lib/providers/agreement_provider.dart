@@ -62,8 +62,8 @@ class AgreementProvider extends ChangeNotifier {
         fromUid: actorId,
         type: NotificationTypes.meetingPlanned,
         title: 'Görüşme planlandı',
-        body: '${agreement.nameOf(actorId)} "${agreement.title}" için '
-            '${type.label.toLowerCase()} görüşme bilgisini ekledi.',
+        body: '${agreement.nameOf(actorId)} "${agreement.title}" görüşmesinin '
+            '${type.label.toLowerCase()} bilgisini ve zamanını ekledi.',
         route: '/agreement/${agreement.id}',
       );
     }

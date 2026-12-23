@@ -21,6 +21,7 @@ class ReviewProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Stream<List<Review>> watchReviewsOf(String uid) => _service.watchReviewsOf(uid);
+  Stream<List<Review>> watchAllReviews() => _service.watchAllReviews();
   Stream<Review?> watchMyReview(String agreementId, String uid) =>
       _service.watchMyReview(agreementId, uid);
 

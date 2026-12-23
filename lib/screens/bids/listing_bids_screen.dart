@@ -12,8 +12,9 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 
-/// İlan sahibine gelen teklifler. Teklifleri sadece ilan sahibi görür;
-/// teklif verenler birbirinin tutarını göremez (kapalı teklif).
+/// İlan sahibine (öğretmene) gelen kredi teklifleri. Teklifleri sadece ilan
+/// sahibi görür; teklif verenler birbirinin tutarını göremez (kapalı teklif).
+/// En yüksek teklif üstte; sahibi istediğini seçer.
 class ListingBidsScreen extends StatefulWidget {
   const ListingBidsScreen({super.key, required this.listingId});
 
@@ -56,7 +57,7 @@ class _ListingBidsScreenState extends State<ListingBidsScreen> {
                 return const EmptyState(
                   icon: Icons.inbox_outlined,
                   title: 'Henüz teklif yok',
-                  message: 'Teklifler geldikçe burada en ucuzdan pahalıya sıralanır.',
+                  message: 'Teklifler geldikçe burada en yüksek kredi üstte sıralanır.',
                 );
               }
               final active = bids.where((b) => b.isActive).length;
@@ -105,8 +106,8 @@ class _Summary extends StatelessWidget {
         if (title.isNotEmpty) Text(title, style: theme.textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '$total teklif, $active tanesi yanıt bekliyor. '
-          'Bu tutarları sadece sen görüyorsun.',
+          '$total teklif, $active tanesi yanıt bekliyor. Bu tutarları sadece '
+          'sen görüyorsun. Birini kabul edince diğerleri reddedilir.',
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),

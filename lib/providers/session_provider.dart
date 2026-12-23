@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../core/constants/app_constants.dart';
 import '../core/constants/app_enums.dart';
+import '../core/utils/app_exception.dart';
 import '../models/app_user.dart';
 import '../services/auth_service.dart';
 import '../services/user_service.dart';
@@ -37,6 +39,47 @@ class SessionProvider extends ChangeNotifier {
   bool get isAdmin => role == UserRole.admin;
   bool get isStaff => role == UserRole.admin || role == UserRole.moderator;
   bool get isBanned => _appUser?.isBanned ?? false;
+
+  /// E-postası doğrulanmamış yeni hesap: sadece doğrulama ekranını görür.
+  bool get needsEmailVerification {
+    final user = _firebaseUser;
+    if (user == null || user.emailVerified) return false;
+    final created = user.metadata.creationTime;
+    return created != null && created.isAfter(AppConstants.emailVerificationSince);
+  }
+
+  /// "Doğruladım": kullanıcı bilgisini yeniler, doğrulandıysa router geçirir.
+  Future<bool> reloadUser() async {
+    final user = await _authService.reloadUser();
+    if (user != null) _firebaseUser = user;
+    notifyListeners();
+    return !needsEmailVerification;
+  }
+
+  Future<void> resendVerification() => _authService.sendEmailVerification();
+
+  /// Hesabı kalıcı olarak sil: şifreyle doğrula, bloke kredi yoksa verileri
+  /// sil, en son giriş hesabını sil. Hata mesajı ya da null döner.
+  Future<String?> deleteAccount(String password) async {
+    final id = uid;
+    if (id == null) return 'Oturum bulunamadı.';
+    try {
+      await _authService.reauthenticate(password);
+      final blocked = await _userService.fetchBlockedCredits(id);
+      if (blocked > 0) {
+        return 'Süren bir anlaşman var ($blocked kredi bloke). Önce anlaşmayı '
+            'tamamla ya da iptal et.';
+      }
+      // Profil silinince "profil yok" ekranına düşmesin diye dinlemeyi bırak
+      await _userSub?.cancel();
+      _userSub = null;
+      await _userService.deleteUserData(id);
+      await _authService.deleteCurrentUser();
+      return null;
+    } on AppException catch (e) {
+      return e.message;
+    }
+  }
 
   void _onAuthChanged(User? user) {
     _userSub?.cancel();
@@ -89,7 +132,6 @@ class SessionProvider extends ChangeNotifier {
     required String displayName,
     required String city,
     required String bio,
-    required List<String> skillIds,
   }) async {
     final id = uid;
     if (id == null) return;
@@ -98,7 +140,6 @@ class SessionProvider extends ChangeNotifier {
       displayName: displayName,
       city: city,
       bio: bio,
-      skillIds: skillIds,
     );
   }
 

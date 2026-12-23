@@ -151,7 +151,7 @@ class AgreementService {
 
     // İlanın diğer açık teklifleri reddedilir (transaction dışı, batch)
     if (bid.type == BidType.listing && bid.listingId != null) {
-      await _rejectOtherBids(bid.listingId!, bid.requesterId, bid.id);
+      await _rejectOtherBids(bid.listingId!, bid.providerId, bid.id);
     }
     return bid.id;
   }
@@ -160,14 +160,14 @@ class AgreementService {
     try {
       final snap = await _bids
           .where('listingId', isEqualTo: listingId)
-          .where('requesterId', isEqualTo: ownerId)
+          .where('providerId', isEqualTo: ownerId)
           .get();
       final batch = _db.batch();
       var count = 0;
       for (final d in snap.docs) {
         final status = d.data()['status'];
         if (d.id == keepId) continue;
-        if (status == BidStatus.pending.value || status == BidStatus.countered.value) {
+        if (status == BidStatus.pending.value) {
           batch.update(d.reference, {
             'status': BidStatus.rejected.value,
             'updatedAt': FieldValue.serverTimestamp(),

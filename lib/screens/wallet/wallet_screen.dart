@@ -75,8 +75,8 @@ class _WalletScreenState extends State<WalletScreen> {
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         const Text(
-                          '1 kredi 1 saatlik yardım demek. Yardım ettikçe kazanır, '
-                          'yardım aldıkça harcarsın.',
+                          'Her görüşme 1 saat. Öğrettikçe kazanır, öğrendikçe '
+                          'harcarsın; kaç kredi olduğunu teklifler belirler.',
                           style: TextStyle(color: AppColors.ink, fontSize: 12),
                         ),
                       ],

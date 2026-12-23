@@ -49,7 +49,6 @@ enum BidStatus {
   pending('pending', 'Bekliyor'),
   accepted('accepted', 'Kabul edildi'),
   rejected('rejected', 'Reddedildi'),
-  countered('countered', 'Karşı teklif'),
   withdrawn('withdrawn', 'Geri çekildi');
 
   const BidStatus(this.value, this.label);

@@ -52,7 +52,7 @@ class _ProfileListingsSectionState extends State<ProfileListingsSection> {
             icon: Icons.campaign_outlined,
             title: widget.isMe ? 'Açık ilanın yok' : 'Açık ilanı yok',
             message: widget.isMe
-                ? 'Öğrenmek ya da yaptırmak istediğin bir şey için ortadaki + ile ilan aç.'
+                ? 'Bildiğin bir şeyi öğretmek için ortadaki + ile ilan ver.'
                 : null,
           );
         }

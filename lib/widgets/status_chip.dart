@@ -51,7 +51,6 @@ class BidStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = switch (status) {
       BidStatus.pending => AppColors.yellow,
-      BidStatus.countered => AppColors.orange,
       BidStatus.accepted => AppColors.mint,
       _ => Colors.white,
     };

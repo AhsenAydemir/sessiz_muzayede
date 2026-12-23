@@ -10,7 +10,6 @@ class AppUser {
     required this.email,
     this.bio = '',
     this.city = '',
-    this.skillIds = const [],
     this.role = UserRole.user,
     this.isBanned = false,
     this.createdAt,
@@ -22,9 +21,6 @@ class AppUser {
   final String email;
   final String bio;
   final String city;
-  // Profilde etiket olarak görünen beceriler (katalogdaki skills id'leri).
-  // Kayıtta yoktur; Profili düzenle'de eklenir.
-  final List<String> skillIds;
   final UserRole role;
   final bool isBanned;
   final DateTime? createdAt;
@@ -37,9 +33,6 @@ class AppUser {
       email: map['email'] as String? ?? '',
       bio: map['bio'] as String? ?? '',
       city: map['city'] as String? ?? '',
-      skillIds: (map['skillIds'] as List<dynamic>? ?? const [])
-          .whereType<String>()
-          .toList(),
       role: UserRole.fromValue(map['role'] as String?),
       isBanned: map['isBanned'] as bool? ?? false,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate(),

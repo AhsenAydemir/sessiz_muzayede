@@ -31,16 +31,16 @@ class BidProvider extends ChangeNotifier {
 
   Future<bool> placeListingBid({
     required Listing listing,
-    required String providerId,
-    required String providerName,
+    required String bidderId,
+    required String bidderName,
     required int credits,
     required String message,
     Bid? existing,
   }) async {
     final ok = await _run(() => _service.placeListingBid(
           listing: listing,
-          providerId: providerId,
-          providerName: providerName,
+          bidderId: bidderId,
+          bidderName: bidderName,
           credits: credits,
           message: message,
           existing: existing,
@@ -48,10 +48,10 @@ class BidProvider extends ChangeNotifier {
     if (ok) {
       await _notifications.send(
         toUid: listing.ownerId,
-        fromUid: providerId,
+        fromUid: bidderId,
         type: NotificationTypes.bidNew,
         title: 'Yeni teklif',
-        body: '$providerName "${listing.title}" ilanına $credits kredi teklif verdi.',
+        body: '$bidderName "${listing.title}" ilanına $credits kredi teklif etti.',
         route: '/listings/${listing.id}/bids',
       );
     }
@@ -62,22 +62,6 @@ class BidProvider extends ChangeNotifier {
       _run(() => _service.editBid(bid.id, credits, message));
 
   Future<bool> withdraw(Bid bid) => _run(() => _service.withdraw(bid.id));
-
-  Future<bool> acceptCounter(Bid bid) async {
-    final ok = await _run(() => _service.acceptCounter(bid));
-    if (ok) {
-      await _notifications.send(
-        toUid: bid.receiverId,
-        fromUid: bid.createdBy,
-        type: NotificationTypes.system,
-        title: 'Karşı teklif kabul edildi',
-        body: '"${bid.title}": teklif ${bid.counterCredits} kredi olarak '
-            'güncellendi. Son onay sende.',
-        route: _routeFor(bid, toCreator: false),
-      );
-    }
-    return ok;
-  }
 
   Future<bool> reject(Bid bid) async {
     final ok = await _run(() => _service.reject(bid.id));
@@ -98,31 +82,6 @@ class BidProvider extends ChangeNotifier {
   String _routeFor(Bid bid, {required bool toCreator}) {
     if (bid.listingId == null) return '/bids';
     return toCreator ? '/listings/${bid.listingId}' : '/listings/${bid.listingId}/bids';
-  }
-
-  Future<bool> counter({
-    required Bid bid,
-    required String fromUid,
-    required int credits,
-    required String message,
-  }) async {
-    final ok = await _run(() => _service.counter(
-          bid: bid,
-          fromUid: fromUid,
-          credits: credits,
-          message: message,
-        ));
-    if (ok) {
-      await _notifications.send(
-        toUid: bid.createdBy,
-        fromUid: fromUid,
-        type: NotificationTypes.bidCountered,
-        title: 'Karşı teklif geldi',
-        body: '"${bid.title}" için $credits kredi karşı teklif var.',
-        route: _routeFor(bid, toCreator: true),
-      );
-    }
-    return ok;
   }
 
   Future<bool> _run(Future<void> Function() action) async {

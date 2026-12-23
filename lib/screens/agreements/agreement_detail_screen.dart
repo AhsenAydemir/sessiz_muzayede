@@ -114,7 +114,7 @@ class _Content extends StatelessWidget {
                       CreditPill(credits: a.credits),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
-                        '${a.credits} saatlik görüşme',
+                        '1 saatlik görüşme',
                         style: const TextStyle(
                             color: AppColors.ink, fontWeight: FontWeight.w600),
                       ),
@@ -125,7 +125,7 @@ class _Content extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             _PartyTile(
-              label: 'Hizmet alan',
+              label: 'Teklifi veren',
               name: a.requesterName,
               uid: a.requesterId,
               isMe: a.requesterId == uid,
@@ -134,7 +134,7 @@ class _Content extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             _PartyTile(
-              label: 'Hizmet veren',
+              label: 'İlanın sahibi',
               name: a.providerName,
               uid: a.providerId,
               isMe: a.providerId == uid,
@@ -149,7 +149,7 @@ class _Content extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              _creditText(a),
+              _creditText(a, uid),
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -179,16 +179,24 @@ class _Content extends StatelessWidget {
     context.push(RoutePaths.chatPath(id));
   }
 
-  String _creditText(Agreement a) {
+  /// Kredi durumu, bakan kişiye göre ("senin hesabına", "kredin").
+  String _creditText(Agreement a, String uid) {
+    final iPay = a.requesterId == uid;
     switch (a.status) {
       case AgreementStatus.cancelled:
-        return '${a.credits} kredi ${a.requesterName} adlı kişiye iade edildi.';
+        return iPay
+            ? '${a.credits} kredi hesabına iade edildi.'
+            : '${a.credits} kredi ${a.requesterName} adlı kişiye iade edildi.';
       case AgreementStatus.completed:
-        return '${a.credits} kredi ${a.providerName} adlı kişiye aktarıldı.';
+        return iPay
+            ? '${a.credits} kredi ${a.providerName} adlı kişiye aktarıldı.'
+            : '${a.credits} kredi hesabına aktarıldı.';
       default:
-        return '${a.credits} kredi ${a.requesterName} adlı kişinin cüzdanında '
-            'bloke. Görüşme bitip iki taraf onaylayınca ${a.providerName} '
-            'adlı kişiye aktarılır.';
+        return iPay
+            ? '${a.credits} kredin bloke. Görüşme bitip ikiniz de onaylayınca '
+                '${a.providerName} adlı kişiye aktarılır.'
+            : '${a.requesterName} adlı kişinin ${a.credits} kredisi bloke. Görüşme '
+                'bitip ikiniz de onaylayınca senin hesabına aktarılır.';
     }
   }
 
@@ -196,7 +204,7 @@ class _Content extends StatelessWidget {
     switch (a.status) {
       case AgreementStatus.active:
         return [
-          _MeetingCard(agreement: a, editable: true),
+          _MeetingCard(agreement: a, uid: uid, editable: true),
           const SizedBox(height: AppSpacing.lg),
           if (a.meetingType != null) _ReadyButton(agreement: a, uid: uid),
           const SizedBox(height: AppSpacing.md),
@@ -206,7 +214,7 @@ class _Content extends StatelessWidget {
         return [
           _SessionBox(agreement: a),
           const SizedBox(height: AppSpacing.lg),
-          _MeetingCard(agreement: a, editable: false),
+          _MeetingCard(agreement: a, uid: uid, editable: false),
         ];
       case AgreementStatus.delivered:
         return [_ApproveSection(agreement: a, uid: uid)];
@@ -287,12 +295,16 @@ class _PartyTile extends StatelessWidget {
   }
 }
 
-/// Görüşme bilgisi kartı (şekil, bağlantı/yer, tarih).
+/// Görüşme bilgisi kartı (şekil, bağlantı/yer, tarih). Sadece ilan sahibi
+/// (providerId) planlar ve düzenler; teklifi veren görür, uymazsa mesajlaşır.
 class _MeetingCard extends StatelessWidget {
-  const _MeetingCard({required this.agreement, required this.editable});
+  const _MeetingCard({required this.agreement, required this.uid, required this.editable});
 
   final Agreement agreement;
+  final String uid;
   final bool editable;
+
+  bool get _isListingOwner => agreement.providerId == uid;
 
   Future<void> _edit(BuildContext context) async {
     final ok = await showMeetingSheet(context, agreement);
@@ -309,20 +321,26 @@ class _MeetingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Görüşme nasıl olacak?',
+            Text(_isListingOwner ? 'Görüşmeyi planla' : 'Görüşme henüz planlanmadı',
                 style: theme.textTheme.titleMedium?.copyWith(color: AppColors.ink)),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'Online ise görüşme bağlantısını, yüz yüze ise buluşma yerini '
-              'ekleyin. İkiniz de ekleyebilirsiniz.',
-              style: TextStyle(color: AppColors.ink),
+            Text(
+              _isListingOwner
+                  ? 'Online ise Meet bağlantısını, yüz yüze ise buluşma yerini ve '
+                      'görüşmenin tarih-saatini ekle. Uymazsa ${a.requesterName} ile mesajlaşıp '
+                      'sonra düzenleyebilirsin.'
+                  : '${a.providerName} görüşmenin bağlantısını ve zamanını ekleyince '
+                      'burada görünür. Zaman uymazsa yukarıdan mesajlaşın.',
+              style: const TextStyle(color: AppColors.ink),
             ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton.icon(
-              onPressed: () => _edit(context),
-              icon: const Icon(Icons.event_available_outlined),
-              label: const Text('Görüşmeyi planla'),
-            ),
+            if (_isListingOwner) ...[
+              const SizedBox(height: AppSpacing.md),
+              FilledButton.icon(
+                onPressed: () => _edit(context),
+                icon: const Icon(Icons.event_available_outlined),
+                label: const Text('Görüşmeyi planla'),
+              ),
+            ],
           ],
         ),
       );
@@ -340,7 +358,7 @@ class _MeetingCard extends StatelessWidget {
                 child: Text('${a.meetingType!.label} görüşme',
                     style: theme.textTheme.titleMedium),
               ),
-              if (editable)
+              if (editable && _isListingOwner)
                 TextButton(onPressed: () => _edit(context), child: const Text('Düzenle')),
             ],
           ),
@@ -371,7 +389,7 @@ class _MeetingCard extends StatelessWidget {
             Text(a.meetingPlace!, style: theme.textTheme.bodyLarge),
           if (a.meetingAt != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text('Planlanan zaman: ${formatDateTime(a.meetingAt)}',
+            Text('Görüşme zamanı: ${formatDateTime(a.meetingAt)} (1 saat)',
                 style: theme.textTheme.bodyMedium),
           ],
         ],
@@ -406,7 +424,7 @@ class _ReadyButton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'İkiniz de "Hazırım" deyince ${agreement.credits} saatlik sayaç başlar. '
+          'İkiniz de "Hazırım" deyince 1 saatlik sayaç başlar. '
           'Süre dolunca görüşme kendiliğinden biter.',
           style: theme.textTheme.bodyMedium,
         ),
@@ -515,11 +533,16 @@ class _ApproveSection extends StatelessWidget {
     final ok = await showConfirmDialog(
       context,
       title: 'Görüşmeyi onayla',
-      message: otherApproved
-          ? 'Onaylarsan ${a.credits} kredi ${a.providerName} adlı kişiye '
-              'aktarılır. Bu işlem geri alınamaz.'
-          : 'Görüşmenin gerçekleştiğini onaylıyorsun. Karşı taraf da '
-              'onaylayınca ${a.credits} kredi ${a.providerName} adlı kişiye aktarılır.',
+      message: () {
+        // Kredinin gideceği yer bakan kişiye göre: "senin hesabına" ya da ad
+        final target = a.providerId == uid
+            ? 'senin hesabına'
+            : '${a.providerName} adlı kişiye';
+        return otherApproved
+            ? 'Onaylarsan ${a.credits} kredi $target aktarılır. Bu işlem geri alınamaz.'
+            : 'Görüşmenin yapıldığını onaylıyorsun. Karşı taraf da onaylayınca '
+                '${a.credits} kredi $target aktarılır.';
+      }(),
       confirmLabel: 'Onayla',
     );
     if (!ok || !context.mounted) return;

@@ -7,7 +7,6 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/listing.dart';
-import '../../providers/catalog_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
@@ -15,8 +14,10 @@ import '../../widgets/credit_stepper.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/skill_picker_field.dart';
 
-/// İlan aç (listingId null) ya da açık ilanı düzenle.
+/// İlan ver ("Ne öğretiyorsun?") ya da açık ilanı düzenle. İlanı öğreten
+/// açar; öğrenmek isteyenler kredi teklif eder (8. tur).
 class ListingFormScreen extends StatefulWidget {
   const ListingFormScreen({super.key, this.listingId});
 
@@ -35,7 +36,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   final _descriptionController = TextEditingController();
   String? _categoryId;
   String? _skillId;
-  int _maxCredits = 2;
+  int _minCredits = 1;
   // Yeni ilanda 7 gün; düzenlemede null = bitiş tarihine dokunma
   int? _durationDays = 7;
   DateTime? _currentExpiresAt;
@@ -80,7 +81,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     _descriptionController.text = l.description;
     _categoryId = l.categoryId;
     _skillId = l.skillId;
-    _maxCredits = l.maxCredits;
+    _minCredits = l.minCredits;
     _currentExpiresAt = l.expiresAt;
   }
 
@@ -110,7 +111,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         description: _descriptionController.text,
         categoryId: _categoryId!,
         skillId: _skillId!,
-        maxCredits: _maxCredits,
+        minCredits: _minCredits,
         expiresAt: _expiresAt,
       );
       if (!mounted) return;
@@ -130,7 +131,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       description: _descriptionController.text,
       categoryId: _categoryId!,
       skillId: _skillId!,
-      maxCredits: _maxCredits,
+      minCredits: _minCredits,
       expiresAt: _expiresAt,
     );
     if (!mounted) return;
@@ -161,13 +162,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
-    final catalog = context.watch<CatalogProvider>();
     final busy = context.watch<ListingProvider>().isBusy;
-    final skills = catalog.skillsOf(_categoryId);
-    final selectedSkill = _skillId == null ? null : catalog.skillById(_skillId!);
-    if (selectedSkill != null && !skills.any((s) => s.id == selectedSkill.id)) {
-      skills.add(selectedSkill);
-    }
 
     return Center(
       child: ConstrainedBox(
@@ -178,22 +173,32 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             padding: const EdgeInsets.all(AppSpacing.md + 4),
             children: [
               if (!_isEdit) ...[
-                Text('Neye ihtiyacın var?', style: theme.textTheme.headlineMedium),
+                Text('Ne öğretiyorsun?', style: theme.textTheme.headlineMedium),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Yardım edebilecek kişiler gizli teklif verir; teklifleri sadece sen görürsün.',
+                  'Öğrenmek isteyenler gizli kredi teklifi verir; teklifleri sadece '
+                  'sen görürsün ve birini seçersin.',
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
+              // Tek alan: beceri seçilince kategori de belli olur
+              SkillPickerField(
+                initialSkillId: _skillId,
+                onChanged: (skill) => setState(() {
+                  _skillId = skill.id;
+                  _categoryId = skill.categoryId;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _titleController,
                 maxLength: 80,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   labelText: 'Başlık',
-                  hintText: 'Örn. Python ödevimde 2 saat yardım',
+                  hintText: 'Örn. Denklemler: 1 saatte temel çözüm yolları',
                 ),
                 validator: (v) =>
                     (v?.trim().length ?? 0) < 5 ? 'En az 5 karakter' : null,
@@ -207,52 +212,18 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Açıklama',
                   alignLabelWithHint: true,
-                  hintText: 'Ne yapılmasını istiyorsun, ne zaman, nerede ya da online mı?',
+                  hintText: 'Neyi, hangi seviyede anlatacaksın? Online mı, yüz yüze mi?',
                 ),
                 validator: (v) =>
                     (v?.trim().length ?? 0) < 20 ? 'En az 20 karakter' : null,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              DropdownButtonFormField<String>(
-                initialValue: _categoryId,
-                decoration: const InputDecoration(labelText: 'Kategori'),
-                items: [
-                  for (final c in catalog.activeCategories)
-                    DropdownMenuItem(value: c.id, child: Text(c.name)),
-                  if (_categoryId != null &&
-                      !catalog.activeCategories.any((c) => c.id == _categoryId) &&
-                      catalog.categoryById(_categoryId!) != null)
-                    DropdownMenuItem(
-                      value: _categoryId,
-                      child: Text(catalog.categoryById(_categoryId!)!.name),
-                    ),
-                ],
-                validator: (v) => v == null ? 'Kategori seç' : null,
-                onChanged: (v) => setState(() {
-                  _categoryId = v;
-                  _skillId = null;
-                }),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<String>(
-                key: ValueKey('skill_$_categoryId'),
-                initialValue: _skillId,
-                decoration: const InputDecoration(labelText: 'Beceri'),
-                items: [
-                  for (final s in skills)
-                    DropdownMenuItem(value: s.id, child: Text(s.name)),
-                ],
-                validator: (v) => v == null ? 'Beceri seç' : null,
-                onChanged: _categoryId == null
-                    ? null
-                    : (v) => setState(() => _skillId = v),
-              ),
               const SizedBox(height: AppSpacing.lg),
               CreditStepper(
-                title: 'En fazla ödeyeceğin kredi',
-                hint: '1 kredi 1 saat demek. Kredi, anlaşma olunca bloke edilir.',
-                value: _maxCredits,
-                onChanged: (v) => setState(() => _maxCredits = v),
+                title: 'En az kredi',
+                hint: 'Görüşme 1 saat. Teklifler bunun altında olamaz; seçtiğin '
+                    'teklifin kredisi görüşme bitince sana geçer.',
+                value: _minCredits,
+                onChanged: (v) => setState(() => _minCredits = v),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text('Teklif süresi', style: theme.textTheme.titleSmall),

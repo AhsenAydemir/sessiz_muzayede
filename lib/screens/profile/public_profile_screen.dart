@@ -15,10 +15,10 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/photo_viewer.dart';
 import '../../widgets/profile_sections.dart';
 import '../../widgets/report_sheet.dart';
 import '../../widgets/section_title.dart';
-import '../../widgets/skill_tags.dart';
 import '../../widgets/user_avatar.dart';
 
 /// Başka bir kullanıcının profili (ilan, sohbet veya yorumdan açılır).
@@ -159,7 +159,11 @@ class _Header extends StatelessWidget {
           AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.lg),
       child: Column(
         children: [
-          UserAvatar(name: user.displayName, uid: user.id, radius: 52),
+          // Dokununca fotoğraf tam ekran (fotoğraf yoksa bir şey olmaz)
+          GestureDetector(
+            onTap: () => showPhotoViewer(context, uid: user.id, name: user.displayName),
+            child: UserAvatar(name: user.displayName, uid: user.id, radius: 52),
+          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -189,10 +193,7 @@ class _Header extends StatelessWidget {
                   style: const TextStyle(color: muted)),
             ],
           ),
-          if (user.skillIds.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm + 2),
-            SkillTags(skillIds: user.skillIds, alignment: WrapAlignment.center),
-          ],
+
           if (user.bio.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             Text(

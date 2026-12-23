@@ -15,6 +15,12 @@ class ReviewService {
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection(FirestoreCollections.reviews);
 
+  /// Tüm değerlendirmeler: kişi aramasında puana göre sıralamak için.
+  Stream<List<Review>> watchAllReviews() {
+    return _col.snapshots().map(
+        (snap) => snap.docs.map((d) => Review.fromMap(d.id, d.data())).toList());
+  }
+
   /// Bir kullanıcı hakkındaki değerlendirmeler (yeniden eskiye).
   Stream<List<Review>> watchReviewsOf(String uid) {
     return _col.where('revieweeId', isEqualTo: uid).snapshots().map((snap) {

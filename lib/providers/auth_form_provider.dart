@@ -21,7 +21,8 @@ class AuthFormProvider extends ChangeNotifier {
     return _run(() => _authService.signIn(email, password));
   }
 
-  /// Auth hesabı → görünen ad → profil + cüzdan + 3 kredi (tek transaction).
+  /// Auth hesabı → görünen ad → profil + cüzdan + 3 kredi (tek transaction)
+  /// → doğrulama e-postası. Koşullar onayı kayıt anında saklanır.
   Future<bool> register(String name, String email, String password) {
     return _run(() async {
       final user = await _authService.register(email, password);
@@ -30,7 +31,9 @@ class AuthFormProvider extends ChangeNotifier {
         uid: user.uid,
         email: user.email ?? email.trim(),
         displayName: name,
+        termsAccepted: true,
       );
+      await _authService.sendEmailVerification();
     });
   }
 

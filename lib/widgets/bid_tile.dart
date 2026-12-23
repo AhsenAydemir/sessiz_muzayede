@@ -20,23 +20,23 @@ import 'tag_chip.dart';
 import 'user_avatar.dart';
 
 /// Tek teklif kartı. Bakan kişiye göre doğru butonları gösterir:
-/// teklifi alan → Reddet / Karşı teklif / Kabul et,
-/// gönderen → Düzenle / Geri çek / Karşı teklifi kabul et.
+/// teklifi alan (ilan sahibi) → Reddet / Kabul et,
+/// gönderen → Düzenle / Geri çek.
 class BidTile extends StatelessWidget {
   const BidTile({
     super.key,
     required this.bid,
     required this.viewerUid,
     this.showTitle = false,
-    this.maxCredits,
+    this.minCredits,
   });
 
   final Bid bid;
   final String viewerUid;
-  // Listelerde hangi ilan/hizmet olduğunu göstermek için
+  // Listelerde hangi ilan olduğunu göstermek için
   final bool showTitle;
-  // İlan teklifini düzenlerken üst sınır (bilinmiyorsa ilan detayına gidilir)
-  final int? maxCredits;
+  // İlanın en az kredisi (düzenlemede alt sınır); bilinmiyorsa ilan açılır
+  final int? minCredits;
 
   bool get _isCreator => bid.createdBy == viewerUid;
 
@@ -93,10 +93,6 @@ class BidTile extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(bid.message, style: theme.textTheme.bodyMedium),
           ],
-          if (bid.status == BidStatus.countered) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _CounterBox(bid: bid, isCreator: _isCreator),
-          ],
           ..._actions(context),
         ],
       ),
@@ -118,23 +114,11 @@ class BidTile extends StatelessWidget {
           child: const Text('Geri çek'),
         ));
       }
-      if (bid.status == BidStatus.countered) {
-        buttons.add(FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-          onPressed: () => _acceptCounter(context),
-          child: const Text('Karşı teklifi kabul et'),
-        ));
-      }
     } else if (bid.status == BidStatus.pending) {
       buttons
         ..add(TextButton(
           onPressed: () => _reject(context),
           child: const Text('Reddet'),
-        ))
-        ..add(OutlinedButton(
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-          onPressed: () => _counter(context),
-          child: const Text('Karşı teklif'),
         ))
         ..add(FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
@@ -211,11 +195,13 @@ class BidTile extends StatelessWidget {
   }
 
   Future<void> _edit(BuildContext context) async {
-    if (maxCredits == null && bid.listingId != null) {
+    if (minCredits == null && bid.listingId != null) {
       context.push(RoutePaths.listingDetailPath(bid.listingId!));
       return;
     }
     final provider = context.read<BidProvider>();
+    final balance = context.read<WalletProvider>().wallet?.balance ?? 0;
+    final iPay = bid.requesterId == viewerUid;
     final ok = await showCreditOfferSheet(
       context,
       title: 'Teklifi düzenle',
@@ -223,7 +209,10 @@ class BidTile extends StatelessWidget {
       submitLabel: 'Güncelle',
       initialCredits: bid.credits,
       initialMessage: bid.message,
-      maxCredits: maxCredits ?? 40,
+      minCredits: minCredits ?? 1,
+      validator: (credits) => iPay && credits > balance
+          ? 'Kredin yetmiyor: kullanılabilir $balance kredi.'
+          : null,
       onSubmit: (credits, message) => provider.editBid(bid, credits, message),
     );
     if (ok && context.mounted) showAppSnackBar(context, 'Teklif güncellendi.');
@@ -242,19 +231,6 @@ class BidTile extends StatelessWidget {
     if (context.mounted) await _report(context, ok, 'Teklif geri çekildi.');
   }
 
-  Future<void> _acceptCounter(BuildContext context) async {
-    final confirmed = await showConfirmDialog(
-      context,
-      title: 'Karşı teklifi kabul et',
-      message: 'Teklifin ${bid.counterCredits} kredi olarak güncellenir. '
-          'Anlaşma, karşı taraf son onayı verince başlar.',
-      confirmLabel: 'Kabul et',
-    );
-    if (!confirmed || !context.mounted) return;
-    final ok = await context.read<BidProvider>().acceptCounter(bid);
-    if (context.mounted) await _report(context, ok, 'Karşı teklif kabul edildi.');
-  }
-
   Future<void> _reject(BuildContext context) async {
     final confirmed = await showConfirmDialog(
       context,
@@ -267,59 +243,5 @@ class BidTile extends StatelessWidget {
     if (!confirmed || !context.mounted) return;
     final ok = await context.read<BidProvider>().reject(bid);
     if (context.mounted) await _report(context, ok, 'Teklif reddedildi.');
-  }
-
-  Future<void> _counter(BuildContext context) async {
-    final provider = context.read<BidProvider>();
-    final ok = await showCreditOfferSheet(
-      context,
-      title: 'Karşı teklif ver',
-      subtitle: '${bid.otherName(viewerUid)} ${bid.credits} kredi önerdi. '
-          'Kendi tutarını yaz.',
-      submitLabel: 'Karşı teklifi gönder',
-      initialCredits: bid.credits,
-      validator: (credits) => credits == bid.credits
-          ? 'Karşı teklif, gelen tekliften farklı olmalı.'
-          : null,
-      onSubmit: (credits, message) => provider.counter(
-        bid: bid,
-        fromUid: viewerUid,
-        credits: credits,
-        message: message,
-      ),
-    );
-    if (ok && context.mounted) showAppSnackBar(context, 'Karşı teklif gönderildi.');
-  }
-}
-
-class _CounterBox extends StatelessWidget {
-  const _CounterBox({required this.bid, required this.isCreator});
-
-  final Bid bid;
-  final bool isCreator;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = isCreator
-        ? 'Karşı teklif: ${bid.counterCredits} kredi'
-        : 'Karşı teklifin: ${bid.counterCredits} kredi. Yanıt bekleniyor.';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.orange.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: AppColors.ink, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text,
-              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
-          if ((bid.counterMessage ?? '').isNotEmpty)
-            Text(bid.counterMessage!, style: const TextStyle(color: AppColors.ink)),
-        ],
-      ),
-    );
   }
 }

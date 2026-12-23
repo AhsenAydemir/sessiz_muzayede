@@ -7,7 +7,7 @@ import '../providers/bid_provider.dart';
 import 'credit_stepper.dart';
 import 'primary_button.dart';
 
-/// Teklif ver / talep et / karşı teklif için ortak alt sayfa.
+/// Kredi teklif et / teklifi düzenle için ortak alt sayfa.
 /// onSubmit başarılıysa sayfa kapanır ve true döner.
 Future<bool> showCreditOfferSheet(
   BuildContext context, {
@@ -16,6 +16,7 @@ Future<bool> showCreditOfferSheet(
   required String submitLabel,
   required Future<bool> Function(int credits, String message) onSubmit,
   int initialCredits = 1,
+  int minCredits = AppConstants.minCredits,
   int maxCredits = AppConstants.maxCredits,
   String initialMessage = '',
   String messageHint = 'Kısa bir not ekle (isteğe bağlı)',
@@ -30,7 +31,8 @@ Future<bool> showCreditOfferSheet(
       subtitle: subtitle,
       submitLabel: submitLabel,
       onSubmit: onSubmit,
-      initialCredits: initialCredits.clamp(AppConstants.minCredits, maxCredits),
+      initialCredits: initialCredits.clamp(minCredits, maxCredits),
+      minCredits: minCredits,
       maxCredits: maxCredits,
       initialMessage: initialMessage,
       messageHint: messageHint,
@@ -47,6 +49,7 @@ class _CreditOfferSheet extends StatefulWidget {
     required this.submitLabel,
     required this.onSubmit,
     required this.initialCredits,
+    required this.minCredits,
     required this.maxCredits,
     required this.initialMessage,
     required this.messageHint,
@@ -58,6 +61,7 @@ class _CreditOfferSheet extends StatefulWidget {
   final String submitLabel;
   final Future<bool> Function(int credits, String message) onSubmit;
   final int initialCredits;
+  final int minCredits;
   final int maxCredits;
   final String initialMessage;
   final String messageHint;
@@ -117,8 +121,9 @@ class _CreditOfferSheetState extends State<_CreditOfferSheet> {
           const SizedBox(height: AppSpacing.lg),
           CreditStepper(
             title: 'Kredi',
-            hint: '$_credits kredi, $_credits saatlik görüşme demek.',
+            hint: '1 saatlik görüşme için $_credits kredi.',
             value: _credits,
+            min: widget.minCredits,
             max: widget.maxCredits,
             onChanged: (v) => setState(() => _credits = v),
           ),

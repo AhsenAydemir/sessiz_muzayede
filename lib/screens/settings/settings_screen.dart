@@ -11,7 +11,8 @@ import '../../providers/settings_provider.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/confirm_dialog.dart';
 
-/// Tema seçimi (cihaza kaydedilir), şifre sıfırlama, tanıtım, hakkında, çıkış.
+/// Tema seçimi (cihaza kaydedilir), şifre sıfırlama, çıkış, hesap silme,
+/// tanıtım, koşullar, hakkında.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -91,6 +92,14 @@ class SettingsScreen extends StatelessWidget {
                       title: const Text('Çıkış yap'),
                       onTap: () => confirmSignOut(context),
                     ),
+                    ListTile(
+                      leading: Icon(Icons.delete_forever_outlined,
+                          color: Theme.of(context).colorScheme.error),
+                      title: Text('Hesabımı sil',
+                          style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                      subtitle: const Text('Hesabını ve verilerini kalıcı olarak sil'),
+                      onTap: () => context.push(RoutePaths.deleteAccount),
+                    ),
                   ],
                 ),
               ),
@@ -104,6 +113,11 @@ class SettingsScreen extends StatelessWidget {
                       title: const Text('Nasıl çalışır?'),
                       subtitle: const Text('Tanıtımı tekrar göster'),
                       onTap: () => context.push(RoutePaths.onboarding),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.description_outlined),
+                      title: const Text('Koşullar ve KVKK'),
+                      onTap: () => context.push(RoutePaths.terms),
                     ),
                     const ListTile(
                       leading: Icon(Icons.info_outline),

@@ -8,7 +8,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
 import '../../models/app_user.dart';
 import '../../providers/avatar_provider.dart';
-import '../../providers/catalog_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/wallet_provider.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -16,15 +15,16 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/credit_badge.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/camera_permission.dart';
 import '../../widgets/neo_box.dart';
+import '../../widgets/photo_viewer.dart';
 import '../../widgets/profile_sections.dart';
 import '../../widgets/section_title.dart';
-import '../../widgets/skill_tags.dart';
 import '../../widgets/square_icon_button.dart';
 import '../../widgets/user_avatar.dart';
 
 /// Profil sekmesi (tek profil ekranı): başkalarının gördüğü profil
-/// (fotoğraf, ad, beceri etiketleri, hakkında, İlanlarım, Değerlendirmeler)
+/// (fotoğraf, ad, hakkında, İlanlarım, Değerlendirmeler)
 /// + sadece bana görünen: Profili düzenle, cüzdan, kısa menü (en altta Çıkış yap).
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
@@ -114,10 +114,6 @@ class _ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const ink = AppColors.ink;
-    final catalog = context.watch<CatalogProvider>();
-    final skillNames = [
-      for (final id in user.skillIds) ?catalog.skillById(id)?.name,
-    ];
 
     return NeoBox(
       color: AppColors.pink,
@@ -169,8 +165,6 @@ class _ProfileHero extends StatelessWidget {
                 icon: Icons.calendar_today_outlined,
                 text: '${formatDate(user.createdAt)} tarihinden beri',
               ),
-              // Beceriler: konum ve tarihin yanında etiket
-              for (final n in skillNames) SkillTag(label: n),
             ],
           ),
           if (user.bio.isNotEmpty) ...[
@@ -270,7 +264,7 @@ class _WalletCard extends StatelessWidget {
           content,
           const SizedBox(height: AppSpacing.md),
           const Text(
-            '1 kredi 1 saatlik yardım demek. Blokede kredi, devam eden anlaşmalarda bekler.',
+            'Her görüşme 1 saat. Blokede kredi, devam eden anlaşmalarda bekler.',
             style: TextStyle(color: ink, fontSize: 12),
           ),
         ],
@@ -402,6 +396,12 @@ class _EditableAvatar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (hasPhoto)
+              ListTile(
+                leading: const Icon(Icons.fullscreen),
+                title: const Text('Fotoğrafı görüntüle'),
+                onTap: () => Navigator.of(sheetContext).pop('view'),
+              ),
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
               title: const Text('Kamerayla çek'),
@@ -423,6 +423,13 @@ class _EditableAvatar extends StatelessWidget {
       ),
     );
     if (action == null || !context.mounted) return;
+    if (action == 'view') {
+      await showPhotoViewer(context, uid: uid, name: name);
+      return;
+    }
+    // Kamera: önce Android izin penceresi
+    if (action == 'camera' && !await ensureCameraPermission(context)) return;
+    if (!context.mounted) return;
     final error = action == 'remove'
         ? await avatars.remove(uid)
         : await avatars.pickAndSave(uid, fromCamera: action == 'camera');
@@ -435,18 +442,32 @@ class _EditableAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final busy = context.watch<AvatarProvider>().isBusy;
-    return Semantics(
-      button: true,
-      label: 'Profil fotoğrafını değiştir',
-      child: GestureDetector(
-        onTap: busy ? null : () => _openSheet(context),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            UserAvatar(name: name, uid: uid, radius: 34),
-            Positioned(
-              right: -4,
-              bottom: -4,
+    // Fotoğrafa dokun: varsa tam ekran, yoksa değiştirme menüsü.
+    // Kamera rozeti her zaman değiştirme menüsünü açar.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Semantics(
+          button: true,
+          label: 'Profil fotoğrafı',
+          child: GestureDetector(
+            onTap: busy
+                ? null
+                : () async {
+                    final shown = await showPhotoViewer(context, uid: uid, name: name);
+                    if (!shown && context.mounted) await _openSheet(context);
+                  },
+            child: UserAvatar(name: name, uid: uid, radius: 34),
+          ),
+        ),
+        Positioned(
+          right: -4,
+          bottom: -4,
+          child: Semantics(
+            button: true,
+            label: 'Profil fotoğrafını değiştir',
+            child: GestureDetector(
+              onTap: busy ? null : () => _openSheet(context),
               child: Container(
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
@@ -463,9 +484,9 @@ class _EditableAvatar extends StatelessWidget {
                     : const Icon(Icons.photo_camera, size: 14, color: AppColors.ink),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

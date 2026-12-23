@@ -17,7 +17,7 @@ class CreditBadge extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: Tooltip(
-        message: 'Cüzdanı aç (1 kredi = 1 saat)',
+        message: 'Cüzdanı aç',
         child: NeoBox(
           onTap: () => context.push(RoutePaths.wallet),
           color: AppColors.yellow,

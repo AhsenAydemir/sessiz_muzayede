@@ -2,7 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/constants/app_enums.dart';
 
-/// listings/{id}: kullanıcının ihtiyaç ilanı. Teklifler gizli (Aşama 5).
+/// listings/{id}: öğretenin ilanı ("Ne öğretiyorsun?"). Öğrenmek isteyenler
+/// kapalı kredi teklifi verir; sahibi bir teklifi seçer (8. tur).
 class Listing {
   Listing({
     required this.id,
@@ -12,7 +13,7 @@ class Listing {
     required this.description,
     required this.categoryId,
     required this.skillId,
-    required this.maxCredits,
+    required this.minCredits,
     required this.expiresAt,
     this.status = ListingStatus.open,
     this.isHidden = false,
@@ -28,8 +29,8 @@ class Listing {
   final String description;
   final String categoryId;
   final String skillId;
-  // Ödenecek en fazla kredi (1 kredi = 1 saat)
-  final int maxCredits;
+  // 1 saatlik ders için kabul edilen en az kredi; teklif bunun altında olamaz
+  final int minCredits;
   final DateTime expiresAt;
   final ListingStatus status;
   final bool isHidden;
@@ -58,7 +59,7 @@ class Listing {
       description: map['description'] as String? ?? '',
       categoryId: map['categoryId'] as String? ?? '',
       skillId: map['skillId'] as String? ?? '',
-      maxCredits: (map['maxCredits'] as num?)?.toInt() ?? 1,
+      minCredits: (map['minCredits'] as num?)?.toInt() ?? 1,
       expiresAt: (map['expiresAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       status: ListingStatus.fromValue(map['status'] as String?),
       isHidden: map['isHidden'] as bool? ?? false,
@@ -76,7 +77,7 @@ class Listing {
       'description': description,
       'categoryId': categoryId,
       'skillId': skillId,
-      'maxCredits': maxCredits,
+      'minCredits': minCredits,
       'expiresAt': Timestamp.fromDate(expiresAt),
       'status': status.value,
       'isHidden': isHidden,

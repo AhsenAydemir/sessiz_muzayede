@@ -32,7 +32,7 @@ class ListingProvider extends ChangeNotifier {
     required String description,
     required String categoryId,
     required String skillId,
-    required int maxCredits,
+    required int minCredits,
     required DateTime expiresAt,
   }) async {
     String? id;
@@ -44,7 +44,7 @@ class ListingProvider extends ChangeNotifier {
         description: description,
         categoryId: categoryId,
         skillId: skillId,
-        maxCredits: maxCredits,
+        minCredits: minCredits,
         expiresAt: expiresAt,
       );
     });
@@ -58,7 +58,7 @@ class ListingProvider extends ChangeNotifier {
     required String description,
     required String categoryId,
     required String skillId,
-    required int maxCredits,
+    required int minCredits,
     required DateTime expiresAt,
   }) {
     return _run(() => _service.update(
@@ -68,7 +68,7 @@ class ListingProvider extends ChangeNotifier {
           description: description,
           categoryId: categoryId,
           skillId: skillId,
-          maxCredits: maxCredits,
+          minCredits: minCredits,
           expiresAt: expiresAt,
         ));
   }

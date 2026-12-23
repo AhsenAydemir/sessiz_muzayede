@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// wallets/{uid} belgesi. 1 kredi = 1 saat.
+/// wallets/{uid} belgesi. Kredi uygulamanın para birimidir (her ders 1 saat;
+/// kaç kredi olduğunu teklifler belirler).
 class Wallet {
   Wallet({
     required this.uid,

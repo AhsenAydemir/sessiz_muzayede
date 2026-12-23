@@ -4,6 +4,9 @@ class RoutePaths {
 
   static const String splash = '/splash';
   static const String onboarding = '/onboarding';
+  static const String verifyEmail = '/verify-email';
+  static const String terms = '/terms';
+  static const String deleteAccount = '/settings/delete-account';
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
@@ -20,6 +23,7 @@ class RoutePaths {
   static const String settings = '/settings';
 
   // İlanlar ('new' yolu ':id' yolundan önce tanımlanır)
+  static const String allListings = '/listings';
   static const String listingNew = '/listings/new';
   static const String listingDetail = '/listings/:id';
   static const String listingEdit = '/listings/:id/edit';
@@ -44,6 +48,16 @@ class RoutePaths {
   // Parametreli yol üreticileri
   static String publicProfilePath(String uid) => '/users/$uid';
   static String listingDetailPath(String id) => '/listings/$id';
+  /// Tüm açık ilanlar; isteğe bağlı kategori ve arama ile.
+  static String allListingsPath({String? categoryId, String? query}) {
+    final params = {
+      'category': ?categoryId,
+      if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+    };
+    return params.isEmpty
+        ? allListings
+        : Uri(path: allListings, queryParameters: params).toString();
+  }
   static String listingEditPath(String id) => '/listings/$id/edit';
   static String listingBidsPath(String id) => '/listings/$id/bids';
   static String agreementDetailPath(String id) => '/agreement/$id';

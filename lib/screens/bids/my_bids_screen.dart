@@ -57,8 +57,8 @@ class _MyBidsScreenState extends State<MyBidsScreen> {
               empty: const EmptyState(
                 icon: Icons.send_outlined,
                 title: 'Henüz teklif göndermedin',
-                message: 'Keşfet\'teki ilanlara teklif verebilir ya da '
-                    'profillerdeki hizmetleri krediyle talep edebilirsin.',
+                message: 'Öğrenmek istediğin şeyi Keşfet\'te bul ve '
+                    'teklif ver; teklifin burada görünür.',
               ),
             ),
             _BidList(
@@ -67,8 +67,8 @@ class _MyBidsScreenState extends State<MyBidsScreen> {
               empty: const EmptyState(
                 icon: Icons.move_to_inbox_outlined,
                 title: 'Sana gelen teklif yok',
-                message: 'İlanlarına gelen teklifler ve hizmetlerine gelen '
-                    'talepler burada toplanır.',
+                message: 'İlanlarına gelen teklifler '
+                    'burada toplanır.',
               ),
             ),
           ],

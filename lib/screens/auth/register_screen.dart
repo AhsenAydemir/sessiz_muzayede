@@ -11,7 +11,8 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/auth_scaffold.dart';
 import '../../widgets/primary_button.dart';
 
-/// Yeni hesap: ad, e-posta, şifre. Kayıtta 3 hoş geldin kredisi verilir.
+/// Yeni hesap: ad, e-posta, şifre, koşullar onayı. Kayıtta 3 hoş geldin
+/// kredisi verilir ve doğrulama e-postası gönderilir.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -26,6 +27,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _obscure = true;
+  // Kullanım koşulları ve KVKK aydınlatma metni onayı (zorunlu)
+  bool _termsAccepted = false;
+  bool _termsError = false;
 
   @override
   void dispose() {
@@ -44,7 +48,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final formOk = _formKey.currentState?.validate() ?? false;
+    setState(() => _termsError = !_termsAccepted);
+    if (!formOk || !_termsAccepted) return;
 
     final auth = context.read<AuthFormProvider>();
     final ok = await auth.register(
@@ -61,7 +67,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final isLoading = context.watch<AuthFormProvider>().isLoading;
     return AuthScaffold(
       title: 'Hesap oluştur',
-      subtitle: 'Bildiğini paylaş, ihtiyacın olan yeteneği bul.',
+      subtitle: 'Bildiğini öğret, öğrenmek istediğini bul.',
       child: Form(
         key: _formKey,
         child: Column(
@@ -125,7 +131,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             const _WelcomeCreditInfo(),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.sm),
+            CheckboxListTile(
+              value: _termsAccepted,
+              onChanged: (v) => setState(() {
+                _termsAccepted = v ?? false;
+                if (_termsAccepted) _termsError = false;
+              }),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                  'Kullanım koşullarını ve KVKK aydınlatma metnini okudum, kabul ediyorum.'),
+              subtitle: _termsError
+                  ? Text('Kayıt olmak için onaylamalısın.',
+                      style: TextStyle(color: Theme.of(context).colorScheme.error))
+                  : null,
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => context.push(RoutePaths.terms),
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: const Text('Metni oku'),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             PrimaryButton(
               label: 'Kayıt ol',
               isLoading: isLoading,
@@ -169,7 +199,7 @@ class _WelcomeCreditInfo extends StatelessWidget {
           Expanded(
             child: Text(
               'Kayıt olunca hesabına ${AppConstants.welcomeCredits} hoş geldin '
-              'kredisi eklenir. 1 kredi = 1 saatlik yardım.',
+              'kredisi eklenir. Her görüşme 1 saat; kredisini teklifler belirler.',
               style: TextStyle(color: scheme.onSecondaryContainer),
             ),
           ),

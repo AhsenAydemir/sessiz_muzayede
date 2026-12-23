@@ -31,15 +31,16 @@ class AvatarProvider extends ChangeNotifier {
     return null;
   }
 
-  /// Galeriden seç ya da kamerayla çek (fromCamera), 256 px'e küçült,
+  /// Galeriden seç ya da kamerayla çek (fromCamera), 800 px'e küçült
+  /// (tam ekranda da net görünsün; kamera izni ekranda önceden istenir),
   /// kaydet. Hata mesajı ya da null döner. Kullanıcı vazgeçerse de null.
   Future<String?> pickAndSave(String uid, {bool fromCamera = false}) async {
     final file = await ImagePicker().pickImage(
       source: fromCamera ? ImageSource.camera : ImageSource.gallery,
       preferredCameraDevice: CameraDevice.front,
-      maxWidth: 256,
-      maxHeight: 256,
-      imageQuality: 70,
+      maxWidth: 800,
+      maxHeight: 800,
+      imageQuality: 65,
     );
     if (file == null) return null;
     final bytes = await file.readAsBytes();

@@ -19,8 +19,6 @@ class NotificationsScreen extends StatelessWidget {
     switch (type) {
       case NotificationTypes.bidNew:
         return Icons.gavel_rounded;
-      case NotificationTypes.bidCountered:
-        return Icons.swap_horiz;
       case NotificationTypes.bidAccepted:
         return Icons.handshake_outlined;
       case NotificationTypes.bidRejected:

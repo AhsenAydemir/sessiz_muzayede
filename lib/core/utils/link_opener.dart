@@ -33,6 +33,24 @@ bool isValidMeetingLink(String value) {
   return uri != null && uri.scheme == 'https' && uri.host.contains('.');
 }
 
+/// Yapıştırılan metinden bağlantıyı çıkarır (9. tur): Meet'in "paylaş"
+/// metni bağlantının önüne yazı ekleyebiliyor ya da https:// olmadan
+/// veriyor ("meet.google.com/abc-defg-hij"). İlk bağlantıyı bulur, https
+/// ekler. Bulamazsa metni olduğu gibi (kırpılmış) döndürür.
+String extractMeetingLink(String text) {
+  final trimmed = text.trim();
+  // Cümle sonundaki nokta/virgül bağlantıya dahil değil
+  String clean(String url) => url.replaceFirst(RegExp(r'[).,;:!?]+$'), '');
+  final withScheme = RegExp(r'https?://[^\s<>"]+').firstMatch(trimmed);
+  if (withScheme != null) {
+    return clean(withScheme.group(0)!.replaceFirst(RegExp(r'^http://'), 'https://'));
+  }
+  final bare = RegExp(r'(?:[a-z0-9-]+\.)+[a-z]{2,}/[^\s<>"]+', caseSensitive: false)
+      .firstMatch(trimmed);
+  if (bare != null) return clean('https://${bare.group(0)!}');
+  return trimmed;
+}
+
 
 /// Google Meet'te yeni toplantı açar (Meet uygulaması ya da tarayıcı).
 /// Oluşan bağlantı kopyalanıp anlaşmaya yapıştırılır; karşı taraf aynı

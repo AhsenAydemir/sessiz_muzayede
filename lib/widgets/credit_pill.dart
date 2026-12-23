@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// Sarı kredi rozeti: "3 kredi".
+/// Sarı kredi rozeti: "3 kredi" ya da ilanlarda "En az 3 kredi".
 class CreditPill extends StatelessWidget {
-  const CreditPill({super.key, required this.credits});
+  const CreditPill({super.key, required this.credits, this.prefix});
 
   final int credits;
+  final String? prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +24,7 @@ class CreditPill extends StatelessWidget {
           const Icon(Icons.toll_rounded, size: 16, color: AppColors.ink),
           const SizedBox(width: 4),
           Text(
-            '$credits kredi',
+            prefix == null ? '$credits kredi' : '$prefix $credits kredi',
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
