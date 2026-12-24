@@ -79,6 +79,12 @@ class AuthService {
       await user.reauthenticateWithCredential(
         EmailAuthProvider.credential(email: email, password: password),
       );
+    } on FirebaseAuthException catch (e) {
+      // Burada sadece şifre soruluyor: "e-posta veya şifre" demeyelim
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        throw const AppException('Şifre hatalı.');
+      }
+      throw mapFirebaseError(e);
     } catch (e) {
       throw mapFirebaseError(e);
     }

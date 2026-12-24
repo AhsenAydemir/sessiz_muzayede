@@ -71,7 +71,9 @@ class _DisputeSheetState extends State<_DisputeSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final busy = context.watch<ModerationProvider>().isBusy;
-    return Padding(
+    // Klavye açılınca taşmasın: içerik kaydırılabilir
+    return SingleChildScrollView(
+      child: Padding(
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg,
           MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg),
       child: Column(
@@ -127,6 +129,7 @@ class _DisputeSheetState extends State<_DisputeSheet> {
           ),
         ],
       ),
+    ),
     );
   }
 }

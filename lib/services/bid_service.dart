@@ -82,6 +82,7 @@ class BidService {
     required String bidderName,
     required int credits,
     required String message,
+    // Ekran uyumu için duruyor; karar veritabanındaki teklife göre verilir
     Bid? existing,
   }) async {
     if (listing.ownerId == bidderId) {
@@ -92,29 +93,45 @@ class BidService {
     }
     try {
       final ref = _bids.doc(Bid.listingBidId(listing.id, bidderId));
-      if (existing != null) {
-        await ref.update(_reofferData(credits, message));
-        return;
-      }
-      final now = FieldValue.serverTimestamp();
-      await ref.set({
-        ...Bid(
-          id: ref.id,
-          type: BidType.listing,
-          listingId: listing.id,
-          title: listing.title,
-          // Ödeyen = teklif veren öğrenci; hizmeti veren = ilan sahibi
-          requesterId: bidderId,
-          providerId: listing.ownerId,
-          requesterName: bidderName,
-          providerName: listing.ownerName,
-          createdBy: bidderId,
-          credits: credits,
-          message: message.trim(),
-          status: BidStatus.pending,
-        ).toMap(),
-        'createdAt': now,
-        'updatedAt': now,
+      final listingRef =
+          _db.collection(FirestoreCollections.listings).doc(listing.id);
+      // Ekrandaki bilgiye değil veritabanındaki teklife bakılır (13. tur):
+      // geri çekilmiş teklif varsa yenilenir, yoksa yeni teklif açılır.
+      await _db.runTransaction((tx) async {
+        final snap = await tx.get(ref);
+        final now = FieldValue.serverTimestamp();
+        if (snap.exists) {
+          final status = BidStatus.fromValue(snap.data()?['status'] as String?);
+          if (status != BidStatus.pending && status != BidStatus.withdrawn) {
+            throw const AppException('Bu ilana tekrar teklif veremezsin.');
+          }
+          tx.update(ref, {..._reofferData(credits, message), 'updatedAt': now});
+          return;
+        }
+        tx.set(ref, {
+          ...Bid(
+            id: ref.id,
+            type: BidType.listing,
+            listingId: listing.id,
+            title: listing.title,
+            // Ödeyen = teklif veren; görüşmeyi yapan = ilan sahibi
+            requesterId: bidderId,
+            providerId: listing.ownerId,
+            requesterName: bidderName,
+            providerName: listing.ownerName,
+            createdBy: bidderId,
+            credits: credits,
+            message: message.trim(),
+            status: BidStatus.pending,
+          ).toMap(),
+          'createdAt': now,
+          'updatedAt': now,
+        });
+        // İlk teklif: ilanın teklif sayacı aynı işlemde 1 artar
+        tx.update(listingRef, {
+          'bidCount': FieldValue.increment(1),
+          'updatedAt': now,
+        });
       });
     } catch (e) {
       throw mapFirebaseError(e);

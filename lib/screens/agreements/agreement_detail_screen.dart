@@ -385,8 +385,31 @@ class _MeetingCard extends StatelessWidget {
               ],
             ),
           ],
-          if (!isOnline && a.meetingPlace != null)
-            Text(a.meetingPlace!, style: theme.textTheme.bodyLarge),
+          if (!isOnline) ...[
+            if (a.meetingPlace != null) ...[
+              Text(a.meetingPlace!, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            if (a.meetingLink != null)
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => openExternalLink(context, a.meetingLink!),
+                    icon: const Icon(Icons.map_outlined),
+                    label: const Text('Haritada aç'),
+                  ),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => copyToClipboard(context, a.meetingLink!),
+                    icon: const Icon(Icons.copy),
+                    label: const Text('Kopyala'),
+                  ),
+                ],
+              ),
+          ],
           if (a.meetingAt != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text('Görüşme zamanı: ${formatDateTime(a.meetingAt)} (1 saat)',

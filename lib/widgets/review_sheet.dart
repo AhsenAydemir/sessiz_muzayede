@@ -67,7 +67,9 @@ class _ReviewSheetState extends State<_ReviewSheet> {
     final theme = Theme.of(context);
     final busy = context.watch<ReviewProvider>().isBusy;
     final other = widget.agreement.otherName(widget.reviewerId);
-    return Padding(
+    // Klavye açılınca taşmasın: içerik kaydırılabilir
+    return SingleChildScrollView(
+      child: Padding(
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg,
           MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg),
       child: Column(
@@ -123,6 +125,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           ),
         ],
       ),
+    ),
     );
   }
 }

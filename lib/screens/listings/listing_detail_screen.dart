@@ -20,6 +20,7 @@ import '../../widgets/bid_tile.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/credit_offer_sheet.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/listing_card.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/neo_box.dart';
 import '../../widgets/report_sheet.dart';
@@ -145,6 +146,9 @@ class _Content extends StatelessWidget {
                         status: listing.status,
                         isPastDeadline: listing.isPastDeadline,
                       ),
+                      // Kartlardaki gibi: kutunun sağında kalp
+                      if (!isMine)
+                        FavoriteHeartButton(listing: listing, color: AppColors.ink),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -171,6 +175,10 @@ class _Content extends StatelessWidget {
               children: [
                 CreditPill(credits: listing.minCredits, prefix: 'En az'),
                 const TagChip(label: '1 saatlik görüşme'),
+                TagChip(
+                    label: listing.bidCount == 0
+                        ? 'Henüz teklif yok'
+                        : '${listing.bidCount} kişi teklif verdi'),
                 if (skill != null) TagChip(label: skill.name),
                 TagChip(label: formatTimeLeft(listing.expiresAt)),
                 TagChip(label: 'Bitiş: ${formatDateTime(listing.expiresAt)}'),
@@ -178,8 +186,8 @@ class _Content extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Teklifler en az ${listing.minCredits} kredi olmalı. Teklifleri '
-              'sadece ilanın sahibi görür ve birini seçer.',
+              'Teklifler en az ${listing.minCredits} kredi olmalı. Teklif '
+              'miktarlarını sadece ilanın sahibi görür ve birini seçer.',
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -375,8 +383,6 @@ class _VisitorActionsState extends State<_VisitorActions> {
   @override
   Widget build(BuildContext context) {
     final listing = widget.listing;
-    final favorites = context.watch<FavoriteProvider>();
-    final isFav = favorites.isFavorite(listing.id);
     final balance = context.watch<WalletProvider>().wallet?.balance ?? 0;
     final canAfford = balance >= listing.minCredits;
     return StreamBuilder<Bid?>(
@@ -395,39 +401,17 @@ class _VisitorActionsState extends State<_VisitorActions> {
               BidTile(bid: bid, viewerUid: _uid, minCredits: listing.minCredits),
               const SizedBox(height: AppSpacing.md),
             ],
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-                    onPressed: () async {
-                      final error = await favorites.toggle(listing);
-                      if (error != null && context.mounted) {
-                        showAppSnackBar(context, error, isError: true);
-                      }
-                    },
-                    icon: Icon(isFav ? Icons.favorite : Icons.favorite_border),
-                    label: Text(isFav ? 'Favoride' : 'Favori'),
-                  ),
-                ),
-                if (bid == null || bid.status == BidStatus.withdrawn) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-                      onPressed: canBid && canAfford ? () => _placeBid(bid) : null,
-                      icon: const Icon(Icons.gavel_rounded),
-                      label: Text(!canBid
-                          ? 'Teklife kapalı'
-                          : canAfford
-                              ? 'Teklif ver'
-                              : 'Kredin yetmiyor'),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            if (bid == null || bid.status == BidStatus.withdrawn)
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+                onPressed: canBid && canAfford ? () => _placeBid(bid) : null,
+                icon: const Icon(Icons.gavel_rounded),
+                label: Text(!canBid
+                    ? 'Teklife kapalı'
+                    : canAfford
+                        ? 'Teklif ver'
+                        : 'Kredin yetmiyor'),
+              ),
             if (canBid && !canAfford) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(

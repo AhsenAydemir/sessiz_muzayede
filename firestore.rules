@@ -334,6 +334,16 @@ service cloud.firestore {
                == listingId
           && getAfter(docPath('agreements', request.resource.data.agreementId)).data.status
                == 'active')
+        // 5b) Teklif sayacı (13. tur): ilk kez teklif veren, aynı işlemde
+        //     teklifini oluştururken sayacı 1 artırır. Teklif id'si kişiye
+        //     özel olduğu için her kişi sadece bir kez artırabilir.
+        || (isActiveUser()
+          && resource.data.ownerId != uid()
+          && resource.data.status == 'open'
+          && onlyChanged(['bidCount', 'updatedAt'])
+          && request.resource.data.bidCount == resource.data.get('bidCount', 0) + 1
+          && !exists(docPath('bids', listingId + '_' + uid()))
+          && existsAfter(docPath('bids', listingId + '_' + uid())))
         // 6) Anlaşma iptal edilince ilan tekrar açılır (iki taraf da yapabilir)
         || (signedIn()
           && resource.data.status == 'in_agreement'
@@ -524,8 +534,10 @@ service cloud.firestore {
                 && d.meetingLink is string && d.meetingLink.matches('https://.+')
                 && d.meetingLink.size() <= 300 && d.meetingPlace == null)
         || (d.meetingType == 'in_person'
-                && d.meetingPlace is string && d.meetingPlace.size() >= 3
-                && d.meetingPlace.size() <= 120 && d.meetingLink == null);
+                && d.meetingLink is string && d.meetingLink.matches('https://.+')
+                && d.meetingLink.size() <= 300
+                && (d.meetingPlace == null
+                    || (d.meetingPlace is string && d.meetingPlace.size() <= 120)));
     }
 
     match /agreements/{agreementId} {

@@ -92,7 +92,7 @@ class ListingCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               CreditPill(credits: listing.minCredits, prefix: 'En az'),
-              if (!isMine) _FavoriteButton(listing: listing),
+              if (!isMine) FavoriteHeartButton(listing: listing),
             ],
           ),
         ],
@@ -101,10 +101,13 @@ class ListingCard extends StatelessWidget {
   }
 }
 
-class _FavoriteButton extends StatelessWidget {
-  const _FavoriteButton({required this.listing});
+/// Kartlarda ve ilan detayında aynı kalp butonu (favoriye ekle/çıkar).
+class FavoriteHeartButton extends StatelessWidget {
+  const FavoriteHeartButton({super.key, required this.listing, this.color});
 
   final Listing listing;
+  // Boş kalbin rengi (renkli kutuda okunur olsun diye); doluysa hep kırmızı
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +117,7 @@ class _FavoriteButton extends StatelessWidget {
       tooltip: isFav ? 'Favorilerden çıkar' : 'Favorilere ekle',
       icon: Icon(
         isFav ? Icons.favorite : Icons.favorite_border,
-        color: isFav ? AppColors.heart : null,
+        color: isFav ? AppColors.heart : color,
       ),
       onPressed: () async {
         final error = await favorites.toggle(listing);

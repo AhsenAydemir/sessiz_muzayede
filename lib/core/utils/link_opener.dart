@@ -57,3 +57,21 @@ String extractMeetingLink(String text) {
 /// bağlantıyla aynı toplantıya girer. (Otomatik oluşturma Google API +
 /// OAuth ister; kapsam dışı.)
 const String newMeetUrl = 'https://meet.google.com/new';
+
+/// Yüz yüze görüşmede konum seçmek için Google Haritalar'ı açar. Kullanıcı
+/// yeri seçer → Paylaş → Bağlantıyı kopyala → buraya yapıştırır.
+/// (Uygulama içi harita ücretli Maps API anahtarı ister; kapsam dışı.)
+const String mapsUrl = 'https://www.google.com/maps';
+
+/// Google Haritalar konum bağlantısı mı? (paylaş bağlantısı ya da tam adres)
+bool isValidMapsLink(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null || uri.scheme != 'https') return false;
+  final host = uri.host.toLowerCase();
+  final path = uri.path.toLowerCase();
+  return host == 'maps.app.goo.gl' ||
+      host == 'maps.google.com' ||
+      (host == 'goo.gl' && path.startsWith('/maps')) ||
+      (host.endsWith('google.com') && path.startsWith('/maps')) ||
+      (host.endsWith('google.com.tr') && path.startsWith('/maps'));
+}

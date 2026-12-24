@@ -11,9 +11,10 @@ import '../../providers/agreement_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/primary_button.dart';
 
-/// Dersi planla / düzenle (sadece öğretmen): Online (Meet bağlantısı) ya da
-/// Yüz yüze (yer) + zorunlu tarih-saat. Öğrenciye uymazsa mesajlaşıp
-/// öğretmen düzenler. Kaydedilince true döner.
+/// Görüşmeyi planla / düzenle (sadece ilan sahibi): Online (Meet bağlantısı)
+/// ya da Yüz yüze (Haritalar konum bağlantısı + isteğe bağlı not) + zorunlu
+/// tarih-saat. Karşı tarafa uymazsa mesajlaşıp ilan sahibi düzenler.
+/// Kaydedilince true döner.
 Future<bool> showMeetingSheet(BuildContext context, Agreement agreement) async {
   final result = await showModalBottomSheet<bool>(
     context: context,
@@ -36,7 +37,15 @@ class _MeetingSheet extends StatefulWidget {
 class _MeetingSheetState extends State<_MeetingSheet> {
   final _formKey = GlobalKey<FormState>();
   late MeetingType _type = widget.agreement.meetingType ?? MeetingType.online;
-  late final _link = TextEditingController(text: widget.agreement.meetingLink ?? '');
+  // Online ve yüz yüze bağlantıları ayrı tutulur; tür değişince kaybolmasın
+  late final _link = TextEditingController(
+      text: widget.agreement.meetingType == MeetingType.online
+          ? widget.agreement.meetingLink ?? ''
+          : '');
+  late final _mapLink = TextEditingController(
+      text: widget.agreement.meetingType == MeetingType.inPerson
+          ? widget.agreement.meetingLink ?? ''
+          : '');
   late final _place = TextEditingController(text: widget.agreement.meetingPlace ?? '');
   late DateTime? _at = widget.agreement.meetingAt;
   String? _error;
@@ -44,22 +53,23 @@ class _MeetingSheetState extends State<_MeetingSheet> {
   @override
   void dispose() {
     _link.dispose();
+    _mapLink.dispose();
     _place.dispose();
     super.dispose();
   }
 
-  /// Panodaki bağlantıyı kutuya yapıştırır.
-  Future<void> _paste() async {
+  /// Panodaki bağlantıyı kutuya yapıştırır (Meet ya da Haritalar).
+  Future<void> _paste(TextEditingController target, String from) async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
-    // Meet'in paylaşım metninden sadece bağlantıyı al
+    // Paylaşım metninden sadece bağlantıyı al
     final text = extractMeetingLink(data?.text ?? '');
     if (!mounted) return;
     if (text.isEmpty) {
-      setState(() => _error = 'Panoda bağlantı yok. Önce Meet\'ten kopyala.');
+      setState(() => _error = 'Panoda bağlantı yok. Önce $from kopyala.');
       return;
     }
     setState(() {
-      _link.text = text;
+      target.text = text;
       _error = null;
     });
   }
@@ -84,8 +94,9 @@ class _MeetingSheetState extends State<_MeetingSheet> {
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
     // Elle yapıştırılan metin de temizlensin (önündeki yazı, eksik https)
-    final cleaned = extractMeetingLink(_link.text);
-    if (cleaned != _link.text) _link.text = cleaned;
+    final active = _type == MeetingType.online ? _link : _mapLink;
+    final cleaned = extractMeetingLink(active.text);
+    if (cleaned != active.text) active.text = cleaned;
     final formOk = _formKey.currentState?.validate() ?? false;
     if (_at == null) {
       setState(() => _error = 'Görüşmenin tarihini ve saatini seç.');
@@ -97,7 +108,7 @@ class _MeetingSheetState extends State<_MeetingSheet> {
       agreement: widget.agreement,
       actorId: context.read<SessionProvider>().uid ?? '',
       type: _type,
-      link: _link.text,
+      link: active.text,
       place: _place.text,
       at: _at,
     );
@@ -113,7 +124,9 @@ class _MeetingSheetState extends State<_MeetingSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final busy = context.watch<AgreementProvider>().isBusy;
-    return Padding(
+    // Klavye açılınca taşmasın: içerik kaydırılabilir
+    return SingleChildScrollView(
+      child: Padding(
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg,
           MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg),
       child: Form(
@@ -172,25 +185,55 @@ class _MeetingSheetState extends State<_MeetingSheet> {
                   suffixIcon: IconButton(
                     tooltip: 'Panodan yapıştır',
                     icon: const Icon(Icons.content_paste),
-                    onPressed: _paste,
+                    onPressed: () => _paste(_link, 'Meet\'ten'),
                   ),
                 ),
                 validator: (v) => isValidMeetingLink(extractMeetingLink(v ?? ''))
                     ? null
                     : 'Geçerli bir bağlantı yapıştır (ör. meet.google.com/abc-defg-hij)',
               ),
-            ] else
+            ] else ...[
+              // 1) Haritalar'da yeri seç, 2) Paylaş > Bağlantıyı kopyala, 3) yapıştır
+              OutlinedButton.icon(
+                onPressed: () => openExternalLink(context, mapsUrl),
+                icon: const Icon(Icons.map_outlined),
+                label: const Text('Haritada seç'),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Haritalar\'da buluşma yerine dokun, Paylaş > Bağlantıyı kopyala '
+                'de, buraya yapıştır.',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextFormField(
+                controller: _mapLink,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(
+                  labelText: 'Konum bağlantısı',
+                  hintText: 'https://maps.app.goo.gl/...',
+                  suffixIcon: IconButton(
+                    tooltip: 'Panodan yapıştır',
+                    icon: const Icon(Icons.content_paste),
+                    onPressed: () => _paste(_mapLink, 'Haritalar\'dan'),
+                  ),
+                ),
+                validator: (v) => isValidMapsLink(extractMeetingLink(v ?? ''))
+                    ? null
+                    : 'Google Haritalar konum bağlantısı yapıştır',
+              ),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _place,
                 maxLength: 120,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  labelText: 'Buluşma yeri',
-                  hintText: 'Örn. Kampüs kütüphanesi giriş katı',
+                  labelText: 'Not (isteğe bağlı)',
+                  hintText: 'Örn. Giriş katı, kapının önü',
                 ),
-                validator: (v) =>
-                    (v?.trim().length ?? 0) < 3 ? 'Buluşma yerini yaz' : null,
               ),
+            ],
             const SizedBox(height: AppSpacing.sm),
             OutlinedButton.icon(
               onPressed: _pickDateTime,
@@ -211,6 +254,7 @@ class _MeetingSheetState extends State<_MeetingSheet> {
           ],
         ),
       ),
+    ),
     );
   }
 }

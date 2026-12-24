@@ -195,8 +195,13 @@ class AgreementService {
     try {
       await _agreements.doc(id).update({
         'meetingType': type.value,
-        'meetingLink': type == MeetingType.online ? link?.trim() : null,
-        'meetingPlace': type == MeetingType.inPerson ? place?.trim() : null,
+        // Online: Meet bağlantısı. Yüz yüze: Haritalar konum bağlantısı.
+        'meetingLink': link?.trim(),
+        // Yüz yüze için isteğe bağlı kısa not (ör. "Giriş katı")
+        'meetingPlace': type == MeetingType.inPerson &&
+                (place?.trim().isNotEmpty ?? false)
+            ? place!.trim()
+            : null,
         'meetingAt': at == null ? null : Timestamp.fromDate(at),
         'requesterReady': false,
         'providerReady': false,

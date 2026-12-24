@@ -18,6 +18,7 @@ class Listing {
     this.status = ListingStatus.open,
     this.isHidden = false,
     this.agreementId,
+    this.bidCount = 0,
     this.createdAt,
     this.updatedAt,
   });
@@ -35,6 +36,8 @@ class Listing {
   final ListingStatus status;
   final bool isHidden;
   final String? agreementId;
+  // Kaç kişi teklif verdi (miktarlar gizli; 13. tur). Kişi başı bir kez artar.
+  final int bidCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -64,6 +67,7 @@ class Listing {
       status: ListingStatus.fromValue(map['status'] as String?),
       isHidden: map['isHidden'] as bool? ?? false,
       agreementId: map['agreementId'] as String?,
+      bidCount: (map['bidCount'] as num?)?.toInt() ?? 0,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate(),
       updatedAt: (map['updatedAt'] as Timestamp?)?.toDate(),
     );
