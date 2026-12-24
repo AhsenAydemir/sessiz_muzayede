@@ -16,8 +16,9 @@ R5  Cüzdan sadece aynı işlemde yazılan bloke/iade hareketiyle ve tam o tutar
     kadar değişir; aynı hareket iki kez kullanılamaz (lastTxId daha önce
     yoksa).
 R6  Görüşme bilgisi sadece active iken değişir; değişince iki tarafın
-    "hazır"ı sıfırlanır. Online → https bağlantı (≤300), Yüz yüze → yer
-    (3–120).
+    "hazır"ı sıfırlanır. Online → https Meet bağlantısı (≤300), Yüz yüze →
+    https Google Haritalar konum bağlantısı (≤300) + isteğe bağlı not (≤120)
+    (13. tur).
 R7  Görüşme başlangıcı sunucu saati (sessionStartedAt == request.time).
     Bitiş = başlangıç + kredi saat; saklanmaz, hesaplanır.
 R8  Süre dolunca uygulama açık olan taraf in_session → delivered yapar

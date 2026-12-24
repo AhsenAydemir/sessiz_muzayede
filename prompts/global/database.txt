@@ -109,6 +109,7 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   status       str   "open" | "in_agreement" | "completed" | "cancelled" | "expired"
   isHidden     bool  moderatör gizlediyse true
   agreementId  str?  in_agreement olunca dolu
+  bidCount     int?  kaç kişi teklif verdi (yoksa 0); ilk teklifle aynı batch'te +1 (13. tur)
   createdAt    ts
   updatedAt    ts
   Okuma: giriş yapmış herkes (isHidden olanları sadece sahibi ve personel görür;
@@ -164,8 +165,9 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   completedAt  ts?
   --- Görüşme (karar 2026-12-07) ---
   meetingType  str   "online" | "in_person"
-  meetingLink  str?  online: Meet/Zoom bağlantısı (https ile başlar, ≤300)
-  meetingPlace str?  yüz yüze: yer (3–120)
+  meetingLink  str?  online: Meet bağlantısı; yüz yüze: Haritalar konum
+                     bağlantısı (ikisi de https ile başlar, ≤300) (13. tur)
+  meetingPlace str?  yüz yüze: isteğe bağlı not (≤120), online'da null
   meetingAt    ts?   planlanan tarih/saat
   requesterReady bool  "Hazırım"
   providerReady  bool

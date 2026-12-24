@@ -64,3 +64,6 @@ TEST SENARYOLARI
        hide_listing kaydı.
   T4.11 Rules: Console Rules Playground'da başka uid ile listings update →
        reddedilir.
+
+13. tur ek: İlan detayında etiket 'Henüz teklif yok' / '{n} kişi teklif verdi'.
+13. tur ek: Favori detayda da kartlardaki gibi kutunun sağında kalp; 'Teklif ver' tam genişlik.

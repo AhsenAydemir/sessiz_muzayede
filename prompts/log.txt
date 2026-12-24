@@ -350,3 +350,22 @@
   (Şifreyi değiştir ekranı, Hesabı sil, Sürüm satırı), tüm uygulamada kısa
   fiil buton adları. Testler T12.23–T12.25.
 
+[2026-12-24 23:40] AŞAMA 11 (13. tur) | modules/06_anlasma/{rule,screens}.txt, global/database.txt, firestore.rules, docs/test_senaryolari.md
+  Meet uçtan uca testi ✅ (gerçek bağlantı, iki taraf Hazırım, 1:00:00 sayaç,
+  Görüşmeyi bitir, iki onay, kredi aktarımı). Meet'in "katılma isteği"
+  ekranı Meet'in kendi kuralı (toplantı sahibi içeri alır). Kullanıcı: yüz
+  yüzede yer elle yazılmasın, haritadan konum gönderilsin; bağlantı yazarken
+  "BOTTOM OVERFLOWED" şeridi. Uygulandı: Haritalar konum bağlantısı (zorunlu)
+  + isteğe bağlı not, 'Haritada aç'; alt sayfalar kaydırılabilir;
+  Şifreyi değiştir'de yanlış şifre → 'Şifre hatalı.'. Kullanıcı onayıyla ilan
+  detayında teklif sayısı (miktarlar gizli; listings.bidCount + rules 5b).
+  Testler T13.1–T13.5.
+
+[2026-12-25 00:10] AŞAMA 11 (13. tur, devam) | modules/04_ilanlar/screens.txt, modules/05_teklifler/logic.txt
+  Kullanıcı: ilan detayında "Favori" ayrı büyük buton, yazı alt satıra
+  kayıyor; uygulamanın her yerinde kalp var, standart olsun. Geri çekilen
+  teklif tekrar verilince "yetkin yok". Uygulandı: kalp kutunun sağında
+  (FavoriteHeartButton ortak widget), 'Teklif ver' tam genişlik; teklif
+  verme transaction ile veritabanındaki teklife bakar (varsa yeniler, yoksa
+  açar + sayaç). Testler T13.6–T13.7.
+

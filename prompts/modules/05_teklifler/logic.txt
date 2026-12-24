@@ -42,3 +42,6 @@ BID TILE (bakan kişiye göre butonlar)
 DOĞRUDAN TALEP
   Bakiye < 1 → 'Kullanılabilir kredin yok.'; sheet maxCredits = bakiye
   (en fazla 40), başlangıç = hizmetin kredisi.
+
+13. tur: placeListingBid transaction: {listingId}_{uid} teklifi varsa (pending/withdrawn) yenilenir;
+  yoksa teklif + listings.bidCount +1 aynı işlemde. Ekrandaki eski bilgiye güvenilmez.

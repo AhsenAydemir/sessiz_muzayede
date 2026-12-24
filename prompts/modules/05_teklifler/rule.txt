@@ -21,3 +21,8 @@ R9  Okuma: sadece taraflar ve yetkililer. Sorgular her zaman
 R10 Kompozit index yok: eşitlik filtreleri + istemcide sıralama.
 R11 Alt sayfadaki hata SnackBar değil, sayfanın içinde gösterilir
     (SnackBar alt sayfanın arkasında kalır).
+
+R11 (13. tur) Teklif sayısı herkese açık, miktarlar gizli: listings.bidCount
+    kişi başı bir kez artar. Rules: sadece ilan sahibi olmayan, ilan open,
+    onlyChanged(bidCount, updatedAt), +1, öncesinde {listingId}_{uid} teklifi
+    yok ve işlem sonunda var (existsAfter). Geri çekilen teklif sayıdan düşmez.

@@ -91,10 +91,10 @@ Toplam 120 senaryo.
 | T6.2 | Aynı ilana C'nin teklifi varsa otomatik 'Reddedildi' olur. | ⏳ iki teklif gerekir |
 | T6.3 | A'nın kredisi yetmezse 'Kredin yetmiyor...' ve kabul olmaz. | ✅ |
 | T6.4 | Öğretmen 'Görüşmeyi planla': 'Meet'te toplantı oluştur' Meet'i açar; 'meet.google.com' (https yok) → hata; tarih-saat seçmeden → 'Görüşmenin tarihini ve saatini seç.'; doğru bilgi → kart 'Görüşme zamanı: ... (1 saat)'; 'Bağlantıyı aç' Meet'i açar. | ✅ |
-| T6.5 | A 'Hazırım' → B'de A 'Hazır'; B 'Hazırım' → ikisinde de sayaç. | ✅ |
-| T6.6 | 'Görüşmeyi erken bitir' → 'Görüşme bitti'. | ✅ |
-| T6.7 | Yeni anlaşmada iptal (sebep yaz) → kredi iade, ilan tekrar açık. | ✅ |
-| T6.8 | Görüşme başladıktan sonra iptal butonu görünmez. | ⏳ denenecek |
+| T6.5 | A 'Hazırım' → B'de A 'Hazır'; B 'Hazırım' → ikisinde de sayaç. | ✅ 8.–12. tur modeliyle |
+| T6.6 | 'Görüşmeyi bitir' → 'Görüşme bitti'; iki onaydan sonra kredi ilan sahibine geçer, teklif verenin blokesi düşer. | ✅ 8.–12. tur modeliyle |
+| T6.7 | Yeni anlaşmada iptal (sebep yaz) → kredi iade, ilan tekrar açık. | ⏳ yeni modelde denenmedi |
+| T6.8 | Görüşme başladıktan sonra iptal butonu görünmez. | ⏳ yeni modelde denenmedi |
 | T6.9 | (Kaldırıldı: doğrudan talep 7. turda kaldırıldı.) | — |
 
 ## Mesajlaşma ve bildirimler
@@ -172,8 +172,8 @@ Toplam 120 senaryo.
 
 | No | Senaryo | Sonuç |
 |---|---|---|
-| T12.1 | Kabul: A (öğretmen) B'nin teklifini kabul eder → anlaşma başlar, B'nin kredisi bloke, A'nın kredisi değişmez; ilanın diğer teklifleri 'Reddedildi'. | ✅ |
-| T12.2 | Gelen teklifler en yüksek kredi üstte sıralı; ilan kartında ve detayda 'En az X kredi'. | ⏳ |
+| T12.1 | Kabul: A (öğretmen) B'nin teklifini kabul eder → anlaşma başlar, B'nin kredisi bloke, A'nın kredisi değişmez; ilanın diğer teklifleri 'Reddedildi'. | ✅ 8.–12. tur modeliyle |
+| T12.2 | Gelen teklifler en yüksek kredi üstte sıralı; ilan kartında ve detayda 'En az X kredi'. | ✅ 8.–12. tur modeliyle |
 | T12.3 | İlan ver: ders/beceri alanına 'gitar' yaz → 'Gitar · Müzik' çıkar, seçilince kategori kendiliğinden gelir. | ✅ |
 | T12.4 | Keşfet: arama kutusu, altında 'Tüm açık ilanlar' (sayıyla), sonra kategoriler; Keşfet'te ilan listesi yok. | ✅ |
 | T12.5 | Keşfet araması 'şey' → Kişiler'de Şeyma en üstte (puanı ve şehri yazar), İlanlar bölümünde eşleşen ilanlar; kişiye dokununca profili. | ✅ |
@@ -185,7 +185,7 @@ Toplam 120 senaryo.
 | T12.11 | Ayarlar > Hesabımı sil: yanlış şifre → onay penceresi AÇILMADAN şifre hatası; süren anlaşması (bloke kredisi) olan hesapta → 'Süren bir anlaşman var'. | ✅ |
 | T12.12 | Test hesabıyla Hesabımı sil → giriş ekranına döner; o kişinin profili 'bulunamadı', açık ilanları Keşfet'te yok. | ✅ |
 | T12.13 | Öğrenci anlaşma detayında 'Görüşmeyi planla' butonunu görmez; '... dersin bağlantısını ve zamanını ekleyince burada görünür' yazar; plan sonrası 'Düzenle' sadece öğretmende. | ✅ |
-| T12.14 | İkisi 'Hazırım' deyince sayaç 1:00:00'dan başlar (kredi 3 olsa da). | ⏳ |
+| T12.14 | İkisi 'Hazırım' deyince sayaç 1:00:00'dan başlar (kredi 3 olsa da). | ✅ 8.–12. tur modeliyle |
 | T12.15 | '1 kredi = 1 saat' yazısı hiçbir ekranda yok (tanıtım, kayıt, cüzdan, profil, ilan formu, teklif sayfası). | ✅ |
 | T12.16 | İlan detayında '1 saatlik görüşme' çipi; anlaşmada '1 saatlik görüşme', taraflar 'Teklifi veren' / 'İlanın sahibi'; öğrenci/öğretmen kelimesi yok. | ⏳ 10. tur ("ders" → "görüşme") |
 | T12.17 | Teklif kartında 'Karşı teklif' butonu yok; ilan sahibinde sadece Reddet / Kabul et. | ✅ |
@@ -194,6 +194,13 @@ Toplam 120 senaryo.
 | T12.20 | Uygulama açılırken 'Profilin hazırlanıyor' yazısı yok (sadece logo ve gösterge). | ✅ |
 | T12.21 | Buton ve alt sayfa başlığı 'Teklif ver'; arayüzde 'ders' kelimesi yok ('1 saatlik görüşme', 'Görüşmeyi planla', 'Görüşme zamanı'). | ⏳ |
 | T12.22 | Uygulama adı her yerde 'Müzayede' (simge altı, tanıtım, ayarlar > hakkında, koşullar, doğrulama maili gönderen adı). | ✅ |
-| T12.23 | Ayarlar: Görünüm / Hesap / Hakkında; 'Şifre sıfırlama bağlantısı gönder' yok; Hakkında'da 'Sürüm 1.1.0'. | ⏳ |
-| T12.24 | Ayarlar > Şifreyi değiştir: yanlış mevcut şifre → hata; yeni şifreler farklı → 'Şifreler aynı değil'; doğru → 'Şifren değiştirildi.' ve yeni şifreyle giriş olur. | ⏳ |
-| T12.25 | Butonlar kısa: anlaşmada 'Mesaj gönder', 'Görüşmeyi onayla', 'Değerlendir'; profilde 'Şikâyet et'; doğrulama ekranında 'Çıkış yap' ve '45 sn sonra tekrar gönderebilirsin'. | ⏳ |
+| T12.23 | Ayarlar: Görünüm / Hesap / Hakkında; 'Şifre sıfırlama bağlantısı gönder' yok; Hakkında'da 'Sürüm 1.1.0'. | ✅ |
+| T12.24 | Ayarlar > Şifreyi değiştir: yanlış mevcut şifre → 'Şifre hatalı.' (e-posta geçmez); yeni şifreler farklı → 'Şifreler aynı değil'; doğru → 'Şifren değiştirildi.' ve yeni şifreyle giriş olur. | ✅ (hata metni sonraki sürümde) |
+| T12.25 | Butonlar kısa: anlaşmada 'Mesaj gönder', 'Görüşmeyi onayla', 'Değerlendir'; profilde 'Şikâyet et'; doğrulama ekranında 'Çıkış yap' ve '45 sn sonra tekrar gönderebilirsin'. | ✅ |
+| T13.1 | Görüşmeyi planla > Yüz yüze: 'Haritada seç' Google Haritalar'ı açar; yer seçilip Paylaş > Bağlantıyı kopyala → yapıştır; konum bağlantısı olmadan Kaydet → 'Google Haritalar konum bağlantısı yapıştır'. | ✅ |
+| T13.2 | Kaydedilen yüz yüze görüşmede iki tarafta da not + 'Haritada aç' görünür; buton haritada doğru yeri açar. | ✅ |
+| T13.3 | Bağlantı yazarken klavye açılınca alt sayfada sarı-siyah taşma şeridi yok; içerik kaydırılabiliyor. | ✅ |
+| T13.4 | Şifreyi değiştir'de yanlış mevcut şifre → 'Şifre hatalı.' | ✅ |
+| T13.5 | Yeni ilanda 'Henüz teklif yok'; başka hesap teklif verince '1 kişi teklif verdi'; aynı kişi teklifi düzenleyince sayı artmaz; miktar görünmez. | ✅ |
+| T13.6 | İlan detayında favori, kartlardaki gibi kutunun sağında kalp; altta tek, tam genişlikte 'Teklif ver'. | ⏳ |
+| T13.7 | Teklif ver → Geri çek → tekrar Teklif ver: yetki hatası yok, teklif yenilenir, sayı artmaz. | ⏳ |

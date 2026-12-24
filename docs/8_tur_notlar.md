@@ -54,3 +54,9 @@ YAYIN: geri alma yok; v1.1.0 yeni release, aynı latest linki, eskisinin üstün
   → kavram kararı bekleniyor (kredi = saat mi, kredi = serbest puan mı; ilanda ders süresi alanı).
 - Fotoğraf tam ekranda küçük ve bulanık → kayıt boyutu artırılacak (eski fotoğraflar 256 px).
 - Not: compileSdk = 37 (permission_handler_android istedi), android/app/build.gradle(.kts).
+
+## Bekleyen küçük düzeltmeler (bir sonraki zip'e, tek başına zip verme — kullanıcı isteği)
+- Şifre soran ekranlarda (Şifreyi değiştir, Hesabı sil) yanlış şifrede "E-posta veya şifre hatalı" yerine "Şifre hatalı." (auth_service.reauthenticate) — sandbox'ta yapıldı.
+- Alt sayfalarda klavye açılınca "BOTTOM OVERFLOWED" (sarı-siyah şerit): Görüşmeyi planla, Teklif ver, Değerlendir, Uyuşmazlık, Şikâyet sayfaları SingleChildScrollView ile sarıldı — sandbox'ta yapıldı.
+- Öneri (kullanıcı cevabı bekleniyor): ilan detayında "{n} teklif var" (tutarlar gizli).
+- Yüz yüze görüşme: elle yer yazmak yerine Google Haritalar bağlantısı ("Haritada seç" → Maps açılır → Paylaş > Bağlantıyı kopyala → yapıştır; kartta "Haritada aç"). Uygulama içi harita API anahtarı + kart ister → yok.

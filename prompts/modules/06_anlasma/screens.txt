@@ -51,3 +51,8 @@ TEST SENARYOLARI (A ilan sahibi, B teklif veren)
   T6.8 Görüşme başladıktan sonra iptal butonu görünmez.
   T6.9 Doğrudan talepte hizmet veren 'Kabul et' → talep edenin kredisi
        bloke olur.
+
+13. tur ek: MeetingSheet Yüz yüze → 'Haritada seç' (Google Haritalar açılır),
+  'Konum bağlantısı' (zorunlu, panodan yapıştır), 'Not (isteğe bağlı)'.
+  Anlaşma detayı yüz yüze kartı: not + 'Haritada aç' + 'Kopyala'.
+  Alt sayfalar SingleChildScrollView: klavye açılınca taşma yok.
