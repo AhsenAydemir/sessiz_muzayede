@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Kullanım koşulları ve KVKK aydınlatma metni (kayıt ekranından açılır).
-/// Ders projesi için hazırlanmış örnek metindir.
+/// Kullanım koşulları ve KVKK aydınlatma metni (kayıt ekranından ve
+/// Ayarlar'dan açılır).
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
 
@@ -43,7 +43,7 @@ class TermsScreen extends StatelessWidget {
       'Hakların',
       'KVKK md. 11 kapsamında verilerine erişebilir, düzeltilmesini ve '
           'silinmesini isteyebilirsin. Profilini Profili düzenle ekranından '
-          'değiştirebilir, hesabını Ayarlar > Hesabımı sil ile kalıcı olarak '
+          'değiştirebilir, hesabını Ayarlar > Hesabı sil ile kalıcı olarak '
           'silebilirsin. Kredi hareketleri kayıt bütünlüğü için kişisel bilgi '
           'içermeden saklanır.',
     ),
@@ -53,7 +53,7 @@ class TermsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Koşullar ve KVKK')),
+      appBar: AppBar(title: const Text('Kullanım koşulları ve gizlilik')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -66,10 +66,6 @@ class TermsScreen extends StatelessWidget {
                 Text(text, style: theme.textTheme.bodyMedium?.copyWith(height: 1.5)),
                 const SizedBox(height: AppSpacing.lg),
               ],
-              Text(
-                'Bu metin ders projesi için hazırlanmış bir örnektir.',
-                style: theme.textTheme.bodySmall,
-              ),
             ],
           ),
         ),

@@ -84,6 +84,15 @@ class AuthService {
     }
   }
 
+  /// Şifreyi değiştir (önce reauthenticate).
+  Future<void> updatePassword(String newPassword) async {
+    try {
+      await _auth.currentUser?.updatePassword(newPassword);
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
   /// Giriş hesabını kalıcı olarak siler (önce reauthenticate).
   Future<void> deleteCurrentUser() async {
     try {

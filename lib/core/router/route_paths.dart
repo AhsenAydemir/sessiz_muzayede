@@ -7,6 +7,7 @@ class RoutePaths {
   static const String verifyEmail = '/verify-email';
   static const String terms = '/terms';
   static const String deleteAccount = '/settings/delete-account';
+  static const String changePassword = '/settings/change-password';
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';

@@ -145,7 +145,7 @@ class _Content extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => _openChat(context, a, uid),
               icon: const Icon(Icons.chat_bubble_outline),
-              label: Text('${a.otherName(uid)} ile mesajlaş'),
+              label: const Text('Mesaj gönder'),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
@@ -507,7 +507,7 @@ class _SessionBox extends StatelessWidget {
             ),
             onPressed: () => _endEarly(context),
             icon: const Icon(Icons.stop_circle_outlined),
-            label: const Text('Görüşmeyi erken bitir'),
+            label: const Text('Görüşmeyi bitir'),
           ),
           _ProblemButton(
             agreement: agreement,
@@ -594,7 +594,7 @@ class _ApproveSection extends StatelessWidget {
             FilledButton.icon(
               onPressed: busy ? null : () => _approve(context),
               icon: const Icon(Icons.verified_outlined),
-              label: const Text('Görüşme gerçekleşti, onaylıyorum'),
+              label: const Text('Görüşmeyi onayla'),
             )
           else
             const Text('Onayını verdin. Karşı tarafın onayı bekleniyor.',
@@ -669,7 +669,7 @@ class _CompletedSectionState extends State<_CompletedSection> {
                 }
               },
               icon: const Icon(Icons.star_outline_rounded),
-              label: Text('${a.otherName(widget.uid)} adlı kişiyi değerlendir'),
+              label: const Text('Değerlendir'),
             );
           },
         ),

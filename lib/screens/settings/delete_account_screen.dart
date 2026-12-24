@@ -6,8 +6,8 @@ import '../../providers/session_provider.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/confirm_dialog.dart';
 
-/// Hesabı kalıcı olarak sil (Play Store ve KVKK gereği). Şifre ister;
-/// süren anlaşma (bloke kredi) varsa izin vermez.
+/// Hesabı kalıcı olarak sil (Play Store ve KVKK gereği). Önce şifre ve süren
+/// anlaşma (bloke kredi) kontrol edilir, sonra onay penceresi açılır.
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
 
@@ -33,19 +33,34 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       setState(() => _error = 'Şifreni gir.');
       return;
     }
-    final ok = await showConfirmDialog(
-      context,
-      title: 'Hesabın kalıcı olarak silinsin mi?',
-      message: 'Bu işlem geri alınamaz. Kalan kredilerin de silinir.',
-      confirmLabel: 'Hesabımı sil',
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
+    final session = context.read<SessionProvider>();
     setState(() {
       _busy = true;
       _error = null;
     });
-    final error = await context.read<SessionProvider>().deleteAccount(_password.text);
+    // Önce şifre ve süren anlaşma kontrolü; onay penceresi ancak sonra
+    final problem = await session.verifyForDeletion(_password.text);
+    if (!mounted) return;
+    if (problem != null) {
+      setState(() {
+        _busy = false;
+        _error = problem;
+      });
+      return;
+    }
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Hesabın kalıcı olarak silinsin mi?',
+      message: 'Bu işlem geri alınamaz. Kalan kredilerin de silinir.',
+      confirmLabel: 'Sil',
+      destructive: true,
+    );
+    if (!mounted) return;
+    if (!ok) {
+      setState(() => _busy = false);
+      return;
+    }
+    final error = await session.deleteAccount();
     if (!mounted) return;
     if (error != null) {
       setState(() {
@@ -62,7 +77,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Hesabımı sil')),
+      appBar: AppBar(title: const Text('Hesabı sil')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -120,7 +135,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.delete_forever_outlined),
-                label: const Text('Hesabımı kalıcı olarak sil'),
+                label: const Text('Hesabı sil'),
               ),
             ],
           ),

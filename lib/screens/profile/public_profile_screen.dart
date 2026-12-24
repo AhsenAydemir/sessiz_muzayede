@@ -127,7 +127,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                           targetTitle: user.displayName,
                         ),
                         icon: const Icon(Icons.flag_outlined, size: 18),
-                        label: const Text('Kullanıcıyı şikâyet et'),
+                        label: const Text('Şikâyet et'),
                       ),
                     ),
                   ],

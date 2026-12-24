@@ -5,36 +5,14 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
-import '../../providers/auth_form_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/settings_provider.dart';
-import '../../widgets/app_snackbar.dart';
 import '../../widgets/confirm_dialog.dart';
 
-/// Tema seçimi (cihaza kaydedilir), şifre sıfırlama, çıkış, hesap silme,
-/// tanıtım, koşullar, hakkında.
+/// Ayarlar: Görünüm (tema, cihaza kaydedilir), Hesap (e-posta, şifreyi
+/// değiştir, çıkış, hesabı sil), Hakkında (tanıtım, koşullar, sürüm).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
-
-  Future<void> _sendReset(BuildContext context) async {
-    final email = context.read<SessionProvider>().email;
-    if (email == null) return;
-    final ok = await showConfirmDialog(
-      context,
-      title: 'Şifre sıfırlama',
-      message: '$email adresine şifre sıfırlama bağlantısı gönderilsin mi?',
-      confirmLabel: 'Gönder',
-    );
-    if (!ok || !context.mounted) return;
-    final auth = context.read<AuthFormProvider>();
-    final sent = await auth.sendPasswordReset(email);
-    if (!context.mounted) return;
-    showAppSnackBar(
-      context,
-      sent ? 'Bağlantı gönderildi.' : (auth.errorMessage ?? 'Gönderilemedi.'),
-      isError: !sent,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,9 +61,10 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: Text(email),
                     ),
                     ListTile(
-                      leading: const Icon(Icons.lock_reset_outlined),
-                      title: const Text('Şifre sıfırlama bağlantısı gönder'),
-                      onTap: () => _sendReset(context),
+                      leading: const Icon(Icons.lock_outline),
+                      title: const Text('Şifreyi değiştir'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(RoutePaths.changePassword),
                     ),
                     ListTile(
                       leading: const Icon(Icons.logout),
@@ -93,11 +72,10 @@ class SettingsScreen extends StatelessWidget {
                       onTap: () => confirmSignOut(context),
                     ),
                     ListTile(
-                      leading: Icon(Icons.delete_forever_outlined,
+                      leading: Icon(Icons.delete_outline,
                           color: Theme.of(context).colorScheme.error),
-                      title: Text('Hesabımı sil',
+                      title: Text('Hesabı sil',
                           style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                      subtitle: const Text('Hesabını ve verilerini kalıcı olarak sil'),
                       onTap: () => context.push(RoutePaths.deleteAccount),
                     ),
                   ],
@@ -111,20 +89,19 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.help_outline),
                       title: const Text('Nasıl çalışır?'),
-                      subtitle: const Text('Tanıtımı tekrar göster'),
+                      trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push(RoutePaths.onboarding),
                     ),
                     ListTile(
                       leading: const Icon(Icons.description_outlined),
-                      title: const Text('Koşullar ve KVKK'),
+                      title: const Text('Kullanım koşulları ve gizlilik'),
+                      trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push(RoutePaths.terms),
                     ),
                     const ListTile(
                       leading: Icon(Icons.info_outline),
-                      title: Text(AppConstants.appName),
-                      subtitle: Text(
-                        'Sürüm ${AppConstants.appVersion}, yetenek takası uygulaması',
-                      ),
+                      title: Text('Sürüm'),
+                      trailing: Text(AppConstants.appVersion),
                     ),
                   ],
                 ),

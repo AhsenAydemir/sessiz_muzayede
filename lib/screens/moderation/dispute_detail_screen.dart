@@ -227,13 +227,13 @@ class _StaffActions extends StatelessWidget {
           FilledButton.icon(
             onPressed: busy ? null : () => _resolve(context, true),
             icon: const Icon(Icons.undo),
-            label: Text('${dispute.credits} krediyi ödeyene iade et'),
+            label: const Text('Teklif verene iade et'),
           ),
           const SizedBox(height: AppSpacing.sm),
           FilledButton.icon(
             onPressed: busy ? null : () => _resolve(context, false),
             icon: const Icon(Icons.send_rounded),
-            label: Text('${dispute.credits} krediyi hizmet verene aktar'),
+            label: const Text('İlan sahibine aktar'),
           ),
         ] else
           Padding(

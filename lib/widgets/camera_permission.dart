@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../core/constants/app_constants.dart';
 import 'app_snackbar.dart';
 
 /// Kamerayı açmadan önce izin ister (gerçek uygulamalardaki gibi).
@@ -23,7 +24,7 @@ Future<bool> ensureCameraPermission(BuildContext context) async {
         title: const Text('Kamera izni kapalı'),
         content: const Text(
             'Fotoğraf çekebilmek için kamera iznine ihtiyaç var. İzni '
-            'Ayarlar > Uygulamalar > Sessiz Müzayede > İzinler bölümünden açabilirsin.'),
+            'Ayarlar > Uygulamalar > ${AppConstants.appName} > İzinler bölümünden açabilirsin.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),

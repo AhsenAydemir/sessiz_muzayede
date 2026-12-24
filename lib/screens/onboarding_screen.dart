@@ -41,7 +41,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _PageData(
       icon: Icons.gavel_rounded,
       color: AppColors.pink,
-      title: 'Sessiz müzayede',
+      title: 'Kapalı teklif',
       text: 'Öğrenmek istediğin şeyi Keşfet\'te bul, teklif ver. '
           'Teklifleri sadece ilan sahibi görür ve birini seçer. Kredin görüşme '
           'bitene kadar güvende bekler.',

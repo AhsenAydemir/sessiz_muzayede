@@ -31,6 +31,7 @@ import '../../screens/not_found_screen.dart';
 import '../../screens/onboarding_screen.dart';
 import '../../screens/auth/terms_screen.dart';
 import '../../screens/auth/verify_email_screen.dart';
+import '../../screens/settings/change_password_screen.dart';
 import '../../screens/settings/delete_account_screen.dart';
 import '../../screens/notifications/notifications_screen.dart';
 import '../../screens/profile/edit_profile_screen.dart';
@@ -117,6 +118,10 @@ GoRouter createRouter(SessionProvider session, SettingsProvider settings) {
       GoRoute(
         path: RoutePaths.terms,
         builder: (context, state) => const TermsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.changePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
         path: RoutePaths.deleteAccount,

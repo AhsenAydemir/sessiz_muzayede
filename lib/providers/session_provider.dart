@@ -58,9 +58,22 @@ class SessionProvider extends ChangeNotifier {
 
   Future<void> resendVerification() => _authService.sendEmailVerification();
 
-  /// Hesabı kalıcı olarak sil: şifreyle doğrula, bloke kredi yoksa verileri
-  /// sil, en son giriş hesabını sil. Hata mesajı ya da null döner.
-  Future<String?> deleteAccount(String password) async {
+  /// Şifreyi değiştir: mevcut şifreyle doğrula, yenisini kaydet.
+  /// Hata mesajı ya da null döner.
+  Future<String?> changePassword(String current, String newPassword) async {
+    try {
+      await _authService.reauthenticate(current);
+      await _authService.updatePassword(newPassword);
+      return null;
+    } on AppException catch (e) {
+      return e.message;
+    }
+  }
+
+  /// Hesap silme 1. adım: şifreyi doğrula ve süren anlaşma (bloke kredi)
+  /// var mı bak. Onay penceresi ancak bu geçerse gösterilir.
+  /// Hata mesajı ya da null döner.
+  Future<String?> verifyForDeletion(String password) async {
     final id = uid;
     if (id == null) return 'Oturum bulunamadı.';
     try {
@@ -70,6 +83,18 @@ class SessionProvider extends ChangeNotifier {
         return 'Süren bir anlaşman var ($blocked kredi bloke). Önce anlaşmayı '
             'tamamla ya da iptal et.';
       }
+      return null;
+    } on AppException catch (e) {
+      return e.message;
+    }
+  }
+
+  /// Hesap silme 2. adım (onaydan sonra): verileri sil, en son giriş
+  /// hesabını sil. Hata mesajı ya da null döner.
+  Future<String?> deleteAccount() async {
+    final id = uid;
+    if (id == null) return 'Oturum bulunamadı.';
+    try {
       // Profil silinince "profil yok" ekranına düşmesin diye dinlemeyi bırak
       await _userSub?.cancel();
       _userSub = null;

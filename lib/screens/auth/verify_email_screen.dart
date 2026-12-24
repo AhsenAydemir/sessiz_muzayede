@@ -98,8 +98,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           OutlinedButton.icon(
             onPressed: _secondsLeft > 0 ? null : _resend,
             icon: const Icon(Icons.mail_outline),
+            // Sayaç linkin süresi değil, tekrar gönderme beklemesi
             label: Text(_secondsLeft > 0
-                ? 'Tekrar gönder ($_secondsLeft sn)'
+                ? '$_secondsLeft sn sonra tekrar gönderebilirsin'
                 : 'Tekrar gönder'),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -111,7 +112,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           const SizedBox(height: AppSpacing.md),
           TextButton(
             onPressed: () => session.signOut(),
-            child: const Text('Farklı bir e-postayla kayıt ol (çıkış yap)'),
+            child: const Text('Çıkış yap'),
           ),
         ],
       ),
