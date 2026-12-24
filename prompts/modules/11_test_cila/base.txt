@@ -248,3 +248,34 @@ YAYIN HAZIRLIĞI (2026-12-20)
   (abc-defg-hij) uydurma olduğu için Meet "böyle bir toplantı yok" dedi;
   gerçek bağlantı Meet'te oluşturulmalı.
 
+11. TUR (2026-12-24): Kamera reddi, koşullar kutusu, e-posta doğrulama ve
+  hesap silme denendi. Kullanıcı: "yanlış şifre girdim, şifre uyarısı yerine
+  kalıcı olarak silinecek dedi"; "KVKK'da 'ders projesi için' yazısını kaldır,
+  gerçek uygulama"; "mail noreply adıyla geldi, Müzayede adıyla gelsin";
+  "uygulamanın adını her yerde Müzayede yap".
+  - Hesap silme iki adım: verifyForDeletion(şifre) → reauthenticate + bloke
+    kredi kontrolü; ancak geçerse onay penceresi; sonra deleteAccount().
+  - TermsScreen'deki örnek metin notu kaldırıldı.
+  - Görünen ad AppConstants.appName = 'Müzayede' (repo/paket adı
+    sessiz_muzayede kalır); AndroidManifest android:label="Müzayede";
+    tanıtım 3. sayfa başlığı 'Kapalı teklif'; kamera izni metni appName'den.
+  - E-posta: Firebase Console > Proje ayarları > Herkese açık ad 'Müzayede';
+    Authentication > Şablonlar > Gönderen adı 'Müzayede'. Gönderen adresi
+    (noreply@<proje>.firebaseapp.com) özel alan adı olmadan değişmez.
+  - Doğrulama kodu: Firebase Authentication e-postayı sadece link ile
+    doğrular; 6 haneli kod için sunucu (Cloud Functions + e-posta servisi)
+    gerekir → Spark planında yok; link kalır (README sınırlama).
+
+12. TUR (2026-12-24 22:40): Kullanıcı: "Ayarlar'da 'Şifre sıfırlama bağlantısı
+  gönder' neden var, adı neden cümle gibi? Standart uygulamalarda butonlar
+  böyle mi? Gerçek bir uygulama olacak." Ayrıca Hakkında'daki 'yetenek takası
+  uygulaması' alt yazısı.
+  - Ayarlar standart: Hesap > 'Şifreyi değiştir' (yeni ChangePasswordScreen:
+    reauthenticate + updatePassword; 'Şifreni mi unuttun?' sıfırlama
+    e-postası), 'Hesabı sil'; Hakkında > 'Sürüm' satırı (sağda 1.1.0).
+  - Uygulama genelinde cümle gibi buton adları kısaltıldı (bkz. ui_ux).
+  - Doğrulama ekranındaki sayaç yazısı: '{n} sn sonra tekrar gönderebilirsin'
+    (sayaç linkin süresi değil, tekrar gönderme beklemesi; Firebase doğrulama
+    maili içeriği değiştirilemez, kodla doğrulama yok).
+  - Ekran 36.
+

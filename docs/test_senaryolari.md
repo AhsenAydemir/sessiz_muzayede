@@ -5,7 +5,7 @@ Sessiz Müzayede'nin elle test senaryoları. Kaynak: her modülün `prompts/modu
 Sonuç sütunu: ✅ geçti, ❌ hata (not düşülür), ⏳ henüz denenmedi.
 
 Test turları: 12 Aralık 2026 (teklif, anlaşma, görüşme, aktarım, değerlendirme, uyuşmazlık, askı, istatistik, katalog, profil fotoğrafı) ve 20 Aralık 2026 (ayarlar, hesap, katalog, hizmetler, ilanlar, favori, gizleme, bildirimler, teklif geri çekme/ret, rol değiştirme, istatistik tutarlılığı). Cihaz: Android telefon (G510).
-Toplam 116 senaryo.
+Toplam 120 senaryo.
 
 ## Kurulum
 
@@ -179,11 +179,11 @@ Toplam 116 senaryo.
 | T12.5 | Keşfet araması 'şey' → Kişiler'de Şeyma en üstte (puanı ve şehri yazar), İlanlar bölümünde eşleşen ilanlar; kişiye dokununca profili. | ✅ |
 | T12.6 | Profil fotoğrafına dokun → tam ekran açılır, iki parmakla yakınlaşır, X ile kapanır; yeni yüklenen fotoğraf net (800 px). | ✅ |
 | T12.7 | Profil > kamera rozeti > Kamerayla çek → Android izin penceresi (Uygulamayı kullanırken / Yalnızca bu sefer / İzin verme); izin verince kamera açılır. | ✅ |
-| T12.8 | Kamera iznini reddet (iki kez) → 'Kamera izni kapalı' penceresi, 'Ayarları aç' uygulama ayarlarını açar. | ⏳ |
-| T12.9 | Kayıt: koşullar kutusu işaretlenmeden 'Kayıt ol' → 'Kayıt olmak için onaylamalısın.'; 'Metni oku' koşullar ekranını açar. | ⏳ |
-| T12.10 | Yeni hesap: kayıttan sonra 'E-postanı doğrula' ekranı; maildeki linke tıkla → birkaç saniyede uygulama açılır. | ⏳ |
-| T12.11 | Ayarlar > Hesabımı sil: yanlış şifre → hata; süren anlaşması olan hesapta → 'Süren bir anlaşman var'. | ⏳ |
-| T12.12 | Test hesabıyla Hesabımı sil → giriş ekranına döner; o kişinin profili 'bulunamadı', açık ilanları Keşfet'te yok. | ⏳ |
+| T12.8 | Kamera iznini reddet (iki kez) → 'Kamera izni kapalı' penceresi, 'Ayarları aç' uygulama ayarlarını açar. | ✅ |
+| T12.9 | Kayıt: koşullar kutusu işaretlenmeden 'Kayıt ol' → 'Kayıt olmak için onaylamalısın.'; 'Metni oku' koşullar ekranını açar. | ✅ |
+| T12.10 | Yeni hesap: kayıttan sonra 'E-postanı doğrula' ekranı; maildeki linke tıkla → birkaç saniyede uygulama açılır. | ✅ |
+| T12.11 | Ayarlar > Hesabımı sil: yanlış şifre → onay penceresi AÇILMADAN şifre hatası; süren anlaşması (bloke kredisi) olan hesapta → 'Süren bir anlaşman var'. | ✅ |
+| T12.12 | Test hesabıyla Hesabımı sil → giriş ekranına döner; o kişinin profili 'bulunamadı', açık ilanları Keşfet'te yok. | ✅ |
 | T12.13 | Öğrenci anlaşma detayında 'Görüşmeyi planla' butonunu görmez; '... dersin bağlantısını ve zamanını ekleyince burada görünür' yazar; plan sonrası 'Düzenle' sadece öğretmende. | ✅ |
 | T12.14 | İkisi 'Hazırım' deyince sayaç 1:00:00'dan başlar (kredi 3 olsa da). | ⏳ |
 | T12.15 | '1 kredi = 1 saat' yazısı hiçbir ekranda yok (tanıtım, kayıt, cüzdan, profil, ilan formu, teklif sayfası). | ✅ |
@@ -193,3 +193,7 @@ Toplam 116 senaryo.
 | T12.19 | Anlaşmada kredi metni bakana göre: teklif verende 'kredin bloke ... X adlı kişiye aktarılır', ilan sahibinde '... senin hesabına aktarılır'. | ✅ |
 | T12.20 | Uygulama açılırken 'Profilin hazırlanıyor' yazısı yok (sadece logo ve gösterge). | ✅ |
 | T12.21 | Buton ve alt sayfa başlığı 'Teklif ver'; arayüzde 'ders' kelimesi yok ('1 saatlik görüşme', 'Görüşmeyi planla', 'Görüşme zamanı'). | ⏳ |
+| T12.22 | Uygulama adı her yerde 'Müzayede' (simge altı, tanıtım, ayarlar > hakkında, koşullar, doğrulama maili gönderen adı). | ✅ |
+| T12.23 | Ayarlar: Görünüm / Hesap / Hakkında; 'Şifre sıfırlama bağlantısı gönder' yok; Hakkında'da 'Sürüm 1.1.0'. | ⏳ |
+| T12.24 | Ayarlar > Şifreyi değiştir: yanlış mevcut şifre → hata; yeni şifreler farklı → 'Şifreler aynı değil'; doğru → 'Şifren değiştirildi.' ve yeni şifreyle giriş olur. | ⏳ |
+| T12.25 | Butonlar kısa: anlaşmada 'Mesaj gönder', 'Görüşmeyi onayla', 'Değerlendir'; profilde 'Şikâyet et'; doğrulama ekranında 'Çıkış yap' ve '45 sn sonra tekrar gönderebilirsin'. | ⏳ |

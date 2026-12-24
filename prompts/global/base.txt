@@ -7,7 +7,7 @@
 
 ## 1. PROJENİN AMACI
 
-"Sessiz Müzayede", kullanıcıların zamanlarını ve becerilerini KREDİ üzerinden
+"Müzayede" (repo: sessiz_muzayede), kullanıcıların zamanlarını ve becerilerini KREDİ üzerinden
 takas ettiği bir Flutter mobil uygulamasıdır (yetenek takası pazarı).
 
 - Para YOKTUR, sadece KREDİ vardır (adı her yerde "kredi"). Her ders sabit
@@ -116,7 +116,7 @@ Sürümler yazılmamışsa güncel stable sürümleri flutter pub add ile alır.
 - android/app/build.gradle.kts içinde minSdk = 23 (cloud_firestore şartı).
   Flutter varsayılanı 23'ten büyükse varsayılan bırakılır.
 - applicationId: com.sessizmuzayede.app
-- Uygulama adı (android:label): Sessiz Müzayede
+- Uygulama adı (android:label): Müzayede (2026-12-24; önce "Sessiz Müzayede"; repo ve paket adı sessiz_muzayede)
 - İnternet izni Flutter şablonunda debug için vardır; release için
   android/app/src/main/AndroidManifest.xml içine
   <uses-permission android:name="android.permission.INTERNET"/> eklenir.

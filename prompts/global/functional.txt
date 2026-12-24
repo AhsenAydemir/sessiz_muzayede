@@ -135,4 +135,5 @@ FR-6.11 Ders bağlantısı yapıştırılırken metinden bağlantı ayıklanır 
 FR-6.12 Anlaşma metinleri bakan kişiye göre yazılır ("senin hesabına
         aktarılır", "kredin bloke"); arayüzde öğrenci/öğretmen gibi rol
         etiketleri kullanılmaz ("Teklifi veren", "İlanın sahibi").
-
+FR-2.9 U şifresini değiştirir (mevcut şifre + yeni şifre iki kez); unuttuysa
+       sıfırlama e-postası ister. (12. tur)

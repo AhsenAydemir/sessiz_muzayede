@@ -89,13 +89,13 @@ lib/
     agreements/
       agreement_detail_screen.dart          Anlaşma detayı: taraflar, bloke kredi, görüşme planı, "Hazırım",
       agreements_screen.dart                Anlaşmalar sekmesi: Süren / Biten.
-      meeting_sheet.dart                    Görüşmeyi planla / düzenle (sadece öğretmen): Online (Meet bağlantısı) ...
+      meeting_sheet.dart                    Dersi planla / düzenle (sadece öğretmen): Online (Meet bağlantısı) ...
     auth/
       banned_screen.dart                    Admin tarafından askıya alınan kullanıcı buraya yönlenir.
       forgot_password_screen.dart           Şifre sıfırlama bağlantısı gönderir.
       login_screen.dart                     E-posta + şifre ile giriş.
       register_screen.dart                  Yeni hesap: ad, e-posta, şifre, koşullar onayı. Kayıtta 3 hoş geldin
-      terms_screen.dart                     Kullanım koşulları ve KVKK aydınlatma metni (kayıt ekranından açılır).
+      terms_screen.dart                     Kullanım koşulları ve KVKK aydınlatma metni (kayıt ekranından ve
       verify_email_screen.dart              Kayıttan sonra: e-postadaki doğrulama linkine tıklanana kadar uygulama
     bids/
       listing_bids_screen.dart              İlan sahibine (öğretmene) gelen kredi teklifleri. Teklifleri sadece...
@@ -123,8 +123,9 @@ lib/
       my_profile_screen.dart                Profil sekmesi (tek profil ekranı): başkalarının gördüğü profil
       public_profile_screen.dart            Başka bir kullanıcının profili (ilan, sohbet veya yorumdan açılır).
     settings/
-      delete_account_screen.dart            Hesabı kalıcı olarak sil (Play Store ve KVKK gereği). Şifre ister;
-      settings_screen.dart                  Tema seçimi (cihaza kaydedilir), şifre sıfırlama, çıkış, hesap silme,
+      change_password_screen.dart           Şifreyi değiştir: mevcut şifre + yeni şifre (iki kez). Mevcut şifre
+      delete_account_screen.dart            Hesabı kalıcı olarak sil (Play Store ve KVKK gereği). Önce şifre ve...
+      settings_screen.dart                  Ayarlar: Görünüm (tema, cihaza kaydedilir), Hesap (e-posta, şifreyi
     wallet/
       wallet_screen.dart                    Cüzdan: harcanabilir ve bloke kredi + tüm kredi hareketleri.
   services/
@@ -151,7 +152,7 @@ lib/
     camera_permission.dart                  Kamerayı açmadan önce izin ister (gerçek uygulamalardaki gibi).
     confirm_dialog.dart                     Evet/Hayır onay penceresi. Onaylanırsa true döner.
     credit_badge.dart                       AppBar'daki harcanabilir kredi rozeti (sarı, çerçeveli).
-    credit_offer_sheet.dart                 Teklif ver / teklifi düzenle için ortak alt sayfa.
+    credit_offer_sheet.dart                 Kredi teklif et / teklifi düzenle için ortak alt sayfa.
     credit_pill.dart                        Sarı kredi rozeti: "3 kredi" ya da ilanlarda "En az 3 kredi".
     credit_stepper.dart                     - / sayı / + ile kredi seçimi (varsayılan sınırlar 1–40).
     dispute_sheet.dart                      "Sorun var": sebep + açıklama → uyuşmazlık açılır. Açıldıysa true.
@@ -222,9 +223,9 @@ Yol sabitleri (RoutePaths) — son hal:
   /users/:uid                   PublicProfileScreen (başkasının profili: beceri
                                 etiketleri, Mesaj gönder, İlanları, Değerlendirmeler;
                                 kendi profilim /profile)
-  /settings                     SettingsScreen (tema, şifre sıfırlama, çıkış, hesap silme,
-                                tanıtım, koşullar, hakkında)
+  /settings                     SettingsScreen (Görünüm / Hesap / Hakkında)
   /settings/delete-account      DeleteAccountScreen (şifreyle, 8. tur)
+  /settings/change-password     ChangePasswordScreen (12. tur)
   /onboarding                   OnboardingScreen (ilk açılış tanıtımı, 3 sayfa)
   /verify-email                 VerifyEmailScreen (doğrulanmamış yeni hesap sadece burayı görür)
   /terms                        TermsScreen (koşullar ve KVKK; oturumsuz da açılır)
@@ -258,7 +259,7 @@ Redirect kuralları (sırayla):
   8. Diğer → null.
 Bilinmeyen yol → NotFoundScreen (errorBuilder).
 
-## 5. EKRAN LİSTESİ (son hal: 35 ekran + 5 alt sayfa) — aşama numarasıyla
+## 5. EKRAN LİSTESİ (son hal: 36 ekran + 5 alt sayfa) — aşama numarasıyla
 
   [1]  SplashScreen, NotFoundScreen
   [2]  LoginScreen, RegisterScreen, ForgotPasswordScreen, BannedScreen,
@@ -277,7 +278,7 @@ Bilinmeyen yol → NotFoundScreen (errorBuilder).
        (+ DisputeSheet, ReportSheet)
   [11] cila: kayan üst çubuk, kart düzeni, profil fotoğrafı, geniş katalog;
        OnboardingScreen (7. tur); AllListingsScreen, VerifyEmailScreen,
-       TermsScreen, DeleteAccountScreen (8. tur)
+       TermsScreen, DeleteAccountScreen (8. tur); ChangePasswordScreen (12. tur)
 
 ## 6. AŞAMA VE PROMPT KLASÖRLERİ
 

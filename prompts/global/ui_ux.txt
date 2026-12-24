@@ -178,7 +178,7 @@ KAVRAMLAR (7. tur, kullanıcıyla netleştirildi): uygulamada üç kavram var.
   içinde 96 px ikon, headlineMedium başlık, ortalı metin:
   1) sarı, volunteer_activism: 'Bildiğini öğret'
   2) lime, toll: 'Para yok, kredi var' (her görüşme 1 saat; hoş geldin kredisi yazılı)
-  3) pembe, gavel: 'Sessiz müzayede'
+  3) pembe, gavel: 'Kapalı teklif'
   Sağ üstte 'Geç', altta nokta göstergesi (seçili uzun pembe) ve 'İleri' /
   son sayfada 'Başla'. Ayarlar > Hakkında > 'Nasıl çalışır?' ile tekrar
   açılır.
@@ -201,4 +201,18 @@ GÖRÜŞME PLANI (9.–10. tur): Anlaşma detayında görüşme kartını sadece
   Teklifi veren kartı görür; plan yoksa '{ilan sahibi} görüşmenin bağlantısını
   ve zamanını ekleyince burada görünür. Zaman uymazsa yukarıdan mesajlaşın.'
   Arayüzde 'ders', 'öğrenci', 'öğretmen' kelimeleri kullanılmaz.
+
+AD VE HESAP (11. tur): Görünen ad 'Müzayede' (AppConstants.appName, simge
+  altı, e-posta gönderen adı). Hesabımı sil: önce şifre ve süren anlaşma
+  kontrolü (hata alanın altında), ancak geçerse kırmızı onay penceresi.
+
+AYARLAR VE BUTON ADLARI (12. tur, kullanıcı: "standart uygulamalarda butonlar
+  cümle gibi mi?"): Ayarlar üç bölüm: Görünüm (tema), Hesap (E-posta bilgisi,
+  'Şifreyi değiştir' ›, 'Çıkış yap', kırmızı 'Hesabı sil'), Hakkında ('Nasıl
+  çalışır?' ›, 'Kullanım koşulları ve gizlilik' ›, 'Sürüm' — sağda 1.1.0).
+  Şifreyi değiştir ekranı: Mevcut şifre, Yeni şifre, Yeni şifre (tekrar),
+  'Kaydet', 'Şifreni mi unuttun?' (sıfırlama e-postası). Buton adları kısa
+  fiil: 'Mesaj gönder', 'Değerlendir', 'Görüşmeyi onayla', 'Görüşmeyi bitir',
+  'Şikâyet et', 'Hesabı sil', 'Çıkış yap', 'Teklif verene iade et', 'İlan
+  sahibine aktar'. Alt yazı (subtitle) ile açıklama eklenmez.
 

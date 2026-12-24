@@ -334,3 +334,19 @@
   kelimesi yanlış ("bunun adı ders değil"). Arayüzde 'ders' → 'görüşme',
   'Kredi teklif et' → 'Teklif ver'. Test T12.21.
 
+[2026-12-24 22:15] AŞAMA 11 (11. tur) | global/ui_ux.txt, modules/11_test_cila/base.txt, docs/test_senaryolari.md
+  Testler: kamera reddi ✅, koşullar kutusu ✅, e-posta doğrulama ✅, hesap
+  silme ✅. Kullanıcı: yanlış şifrede önce şifre uyarısı olmalı; KVKK'daki
+  "ders projesi" notu kalksın; doğrulama maili "noreply" değil Müzayede
+  adıyla gelsin; uygulamanın adı her yerde Müzayede olsun; doğrulama kodu
+  isteği (Firebase sadece link destekler → açıklandı). Uygulandı: silmede
+  önce doğrulama, appName 'Müzayede', tanıtım 3. sayfa 'Kapalı teklif'.
+
+[2026-12-24 22:45] AŞAMA 11 (12. tur) | global/{ui_ux,functional,architecture}.txt, modules/11_test_cila/base.txt, docs/test_senaryolari.md
+  Hesap silme sırası ✅, uygulama adı Müzayede ✅ (manifest label, Firebase
+  şablon gönderen adı). Kullanıcı Ayarlar'daki cümle gibi "Şifre sıfırlama
+  bağlantısı gönder" satırını ve genel olarak uzun buton adlarını eleştirdi
+  ("gerçek bir uygulama olacak bu her şeyiyle"). Uygulandı: standart Ayarlar
+  (Şifreyi değiştir ekranı, Hesabı sil, Sürüm satırı), tüm uygulamada kısa
+  fiil buton adları. Testler T12.23–T12.25.
+
