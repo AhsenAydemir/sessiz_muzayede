@@ -1,19 +1,11 @@
 rules_version = '2';
 
-// SESSİZ MÜZAYEDE — Firestore Security Rules
-// Aşama 3: + categories, skills, user_skills, services, admin_logs.
-// Aşama 4: + listings, favorites.
-// Aşama 5: + bids, counter_offers.
-// Aşama 6: + agreements, cüzdan bloke/iade, bloke/iade hareketleri.
-// Aşama 7: + conversations (+messages), notifications.
-// Aşama 8-9: + çift onay, kredi aktarımı, reviews.
-// Aşama 10: + disputes, reports, admin kararları (T5), kullanıcı yönetimi.
-// Aşama 11: + avatars, geniş katalog ikonları; user_skills → services.level.
-// Aşama 11 (7. tur): services ve doğrudan talep kaldırıldı.
-// Aşama 11 (9. tur): karşı teklif ve counter_offers kaldırıldı; ders planını
-//   sadece ilan sahibi yazar, tarih-saat zorunlu.
-// Aşama 11 (8. tur): ilanı öğreten açar, teklif veren öder (minCredits, canAfford);
-//   users.skillIds kaldırıldı; termsAcceptedAt; e-posta doğrulama; hesap silme.
+// MÜZAYEDE — Firestore Security Rules (bütün yetkilendirme burada)
+// 17 koleksiyon: users, wallets, credit_transactions, categories, skills,
+// listings, favorites, bids, agreements, conversations (+messages),
+// notifications, reviews, disputes, reports, avatars, admin_logs.
+// Roller: user, moderator, admin (users/{uid}.role; sadece admin değiştirir).
+// Değişiklik geçmişi: prompts/log.txt (Aşama 1–11, 8.–14. tur).
 // Varsayılan: her şey kapalı. Açılan her yetki burada açıkça yazılır.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -529,13 +521,19 @@ service cloud.firestore {
       return a.requesterId == uid() ? a.providerApproved : a.requesterApproved;
     }
 
+    // Online: Meet bağlantısı. Yüz yüze: haritada seçilen nokta (latlng,
+    // 14. tur) + isteğe bağlı not. v1.1.0'ın Haritalar bağlantısı da kabul
+    // edilir (eski sürümü kullananlar planlayabilsin).
     function validMeeting(d) {
       return (d.meetingType == 'online'
                 && d.meetingLink is string && d.meetingLink.matches('https://.+')
-                && d.meetingLink.size() <= 300 && d.meetingPlace == null)
+                && d.meetingLink.size() <= 300 && d.meetingPlace == null
+                && d.get('meetingGeo', null) == null)
         || (d.meetingType == 'in_person'
-                && d.meetingLink is string && d.meetingLink.matches('https://.+')
-                && d.meetingLink.size() <= 300
+                && ((d.get('meetingGeo', null) is latlng && d.meetingLink == null)
+                    || (d.get('meetingGeo', null) == null
+                        && d.meetingLink is string && d.meetingLink.matches('https://.+')
+                        && d.meetingLink.size() <= 300))
                 && (d.meetingPlace == null
                     || (d.meetingPlace is string && d.meetingPlace.size() <= 120)));
     }
@@ -575,8 +573,8 @@ service cloud.firestore {
           //    tarih-saat zorunlu; iki tarafın "hazır"ı sıfırlanır
           (resource.data.status == 'active'
             && resource.data.providerId == uid()
-            && onlyChanged(['meetingType', 'meetingLink', 'meetingPlace', 'meetingAt',
-                            'requesterReady', 'providerReady', 'updatedAt'])
+            && onlyChanged(['meetingType', 'meetingLink', 'meetingPlace', 'meetingGeo',
+                            'meetingAt', 'requesterReady', 'providerReady', 'updatedAt'])
             && validMeeting(request.resource.data)
             && request.resource.data.meetingAt is timestamp
             && request.resource.data.requesterReady == false
