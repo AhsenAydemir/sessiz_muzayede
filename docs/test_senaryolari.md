@@ -204,9 +204,9 @@ Toplam 120 senaryo.
 | T13.5 | Yeni ilanda 'Henüz teklif yok'; başka hesap teklif verince '1 kişi teklif verdi'; aynı kişi teklifi düzenleyince sayı artmaz; miktar görünmez. | ✅ |
 | T13.6 | İlan detayında favori, kartlardaki gibi kutunun sağında kalp; altta tek, tam genişlikte 'Teklif ver'. | ✅ |
 | T13.7 | Teklif ver → Geri çek → tekrar Teklif ver: yetki hatası yok, teklif yenilenir, sayı artmaz. | ✅ |
-| T14.1 | Görüşmeyi planla > Yüz yüze > 'Konum seç': konum izni penceresi; izin verilince harita GPS konumunda (mavi nokta) açılır. | ⏳ |
-| T14.2 | Haritada bir yere dokun → iğne düşer; 'Bu konumu kullan' → formda küçük harita; konum seçmeden Kaydet → 'Buluşma yerini haritada seç.' | ⏳ |
-| T14.3 | Kaydedilen yüz yüze görüşmede iki taraf da haritayı ve iğneyi görür; izin varsa mavi nokta + 'x km uzakta'. | ⏳ |
-| T14.4 | 'Yol tarifi' Google Haritalar'ı yol tarifiyle açar. | ⏳ |
+| T14.1 | Görüşmeyi planla > Yüz yüze > 'Konum seç': konum izni penceresi; izin verilince harita GPS konumunda (mavi nokta) açılır. | ✅ |
+| T14.2 | Haritada bir yere dokun → iğne düşer; 'Bu konumu kullan' → formda küçük harita; konum seçmeden Kaydet → 'Buluşma yerini haritada seç.' | ✅ |
+| T14.3 | Kaydedilen yüz yüze görüşmede iki taraf da haritayı ve iğneyi görür; izin varsa mavi nokta + 'x km uzakta'. | ✅ |
+| T14.4 | 'Yol tarifi' Google Haritalar'ı yol tarifiyle açar. | ✅ (Haritalar açıldı; test telefonunda Google hesabı yok) |
 | T14.5 | Konum izni reddedilince harita yine açılır (Türkiye), yer elle seçilebilir; kalıcı retten sonra 'Ayarları aç' penceresi. | ⏳ |
-| T14.6 | Online > 'Meet'te toplantı oluştur' → bağlantıyı kopyala → geri dön: 'Kopyaladığın bağlantı' + 'Kullan' → kutuya gelir. | ⏳ |
+| T14.6 | Online > 'Meet'te toplantı oluştur' → bağlantıyı kopyala → geri dön: 'Kopyaladığın bağlantı' + 'Kullan' → kutuya gelir. | ⏳ test telefonunda Google hesabı yok |
