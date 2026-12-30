@@ -38,6 +38,7 @@ lib/
     utils/
       app_exception.dart                    Kullanıcıya gösterilecek Türkçe mesajlı hata.
       date_format.dart                      Türkçe tarih biçimleri.
+      geo_utils.dart                        GeoPoint ↔ LatLng, OpenStreetMap ayarları, mesafe yazısı, yol tarifi bağlantısı (14. tur).
       link_opener.dart                      Görüşme bağlantısını telefonda ilgili uygulamada (Meet, Zoom, taray...
       listing_filter.dart                   Tüm açık ilanlar sayfasındaki hızlı filtreler (en fazla biri seçili).
       people_search.dart                    Kişi araması: ada göre süzer ve sıralar.
@@ -89,6 +90,7 @@ lib/
     agreements/
       agreement_detail_screen.dart          Anlaşma detayı: taraflar, bloke kredi, görüşme planı, "Hazırım",
       agreements_screen.dart                Anlaşmalar sekmesi: Süren / Biten.
+      location_picker_screen.dart           Konum seç (14. tur): GPS konumunda açılan OpenStreetMap haritası; dokunulan yere iğne, 'Bu konumu kullan'.
       meeting_sheet.dart                    Dersi planla / düzenle (sadece öğretmen): Online (Meet bağlantısı) ...
     auth/
       banned_screen.dart                    Admin tarafından askıya alınan kullanıcı buraya yönlenir.
@@ -160,6 +162,9 @@ lib/
     error_view.dart                         Hata mesajı + isteğe bağlı "Tekrar dene" butonu.
     listing_card.dart                       İlan kartı: kategori etiketi, kalan süre, başlık, sahibi, kredi tav...
     loading_view.dart                       Ortalanmış yükleniyor göstergesi.
+    location_permission.dart                GPS konumu: konum servisi kapalı / izin yok / kalıcı ret pencereleri (geolocator; 14. tur).
+    meeting_location_view.dart              Anlaşmada yüz yüze yer: harita + benim konumum + 'x km uzakta' + Yol tarifi (14. tur).
+    meeting_map.dart                        Buluşma noktası haritası (flutter_map + OSM), iğne ve mavi nokta işaretleri, telif yazısı.
     neo_box.dart                            Tasarımın imzası: kalın mürekkep çerçeve + bulanıksız ofset gölge.
     notification_bell.dart                  AppBar'daki bildirim zili; okunmamış sayısı rozette.
     photo_viewer.dart                       Profil fotoğrafını tam ekran gösterir (iki parmakla yakınlaştırılır).
@@ -259,7 +264,7 @@ Redirect kuralları (sırayla):
   8. Diğer → null.
 Bilinmeyen yol → NotFoundScreen (errorBuilder).
 
-## 5. EKRAN LİSTESİ (son hal: 36 ekran + 5 alt sayfa) — aşama numarasıyla
+## 5. EKRAN LİSTESİ (son hal: 37 ekran + 5 alt sayfa) — aşama numarasıyla
 
   [1]  SplashScreen, NotFoundScreen
   [2]  LoginScreen, RegisterScreen, ForgotPasswordScreen, BannedScreen,
@@ -278,7 +283,8 @@ Bilinmeyen yol → NotFoundScreen (errorBuilder).
        (+ DisputeSheet, ReportSheet)
   [11] cila: kayan üst çubuk, kart düzeni, profil fotoğrafı, geniş katalog;
        OnboardingScreen (7. tur); AllListingsScreen, VerifyEmailScreen,
-       TermsScreen, DeleteAccountScreen (8. tur); ChangePasswordScreen (12. tur)
+       TermsScreen, DeleteAccountScreen (8. tur); ChangePasswordScreen (12. tur);
+       LocationPickerScreen (14. tur, GPS + harita)
 
 ## 6. AŞAMA VE PROMPT KLASÖRLERİ
 

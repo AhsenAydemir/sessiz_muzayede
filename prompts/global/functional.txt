@@ -137,3 +137,18 @@ FR-6.12 Anlaşma metinleri bakan kişiye göre yazılır ("senin hesabına
         etiketleri kullanılmaz ("Teklifi veren", "İlanın sahibi").
 FR-2.9 U şifresini değiştirir (mevcut şifre + yeni şifre iki kez); unuttuysa
        sıfırlama e-postası ister. (12. tur)
+
+## 14. TUR EKLERİ (2026-12-30) — cihaz özellikleri
+FR-6.13 Yüz yüze görüşmede ilan sahibi buluşma yerini uygulama içindeki
+        haritadan seçer (Konum seç): harita telefonun GPS konumunda açılır,
+        dokunulan yere iğne düşer. Konum servisi kapalı / izin yok / kalıcı
+        ret durumlarında açıklayıcı pencere (Ayarlar'a yönlendirir). ⏳
+FR-6.14 Anlaşma ekranında iki taraf da buluşma noktasını uygulama içi
+        haritada görür; konum izni varsa kendi konumu mavi nokta ve
+        "x km uzakta" yazısıyla gösterilir; "Yol tarifi" Google Haritalar'ı
+        açar. Harita OpenStreetMap (ücretsiz, anahtarsız; telif yazısı). ⏳
+FR-6.15 "Meet'te toplantı oluştur"dan dönünce panoda Meet bağlantısı varsa
+        formda "Kopyaladığın bağlantı" önerisi ve "Kullan" butonu çıkar. ⏳
+Cihaz özellikleri özeti: kamera (profil fotoğrafı, image_picker +
+permission_handler), GPS (geolocator), harita (flutter_map + OpenStreetMap),
+pano (Clipboard), dış uygulama açma (url_launcher: Meet, Haritalar).

@@ -87,6 +87,8 @@ Paketler ELLE pubspec.yaml'a yazılmaz; proje kökünde şu komutlarla eklenir:
   flutter pub add image_picker          (Aşama 11, profil fotoğrafı seçmek)
   flutter pub add shared_preferences    (Aşama 11, tema ve tanıtım cihazda kalsın)
   flutter pub add permission_handler    (Aşama 11 8. tur, kamera izni penceresi)
+  flutter pub add flutter_map:^8.0.0 latlong2 geolocator
+                                        (Aşama 11 14. tur, GPS + uygulama içi harita)
   flutter pub add dev:flutter_launcher_icons  (Aşama 11, uygulama simgesi;
       flutter_launcher_icons.yaml + assets/icon/*.png → dart run flutter_launcher_icons)
 
@@ -105,7 +107,24 @@ Gerçekte kullanılan sürümler (pubspec.lock'tan, tools/surumleri_yaz.ps1 ile
 otomatik yazılır; bu bloğu elle düzenleme):
 
 # >>> SURUMLER_BASLANGIC
-(henüz yazılmadı — Aşama 1 kurulumundan sonra tools/surumleri_yaz.ps1 çalıştır)
+Flutter: Flutter 3.47.5 ÔÇó channel stable ÔÇó https://github.com/flutter/flutter.git
+Dart:    Tools ÔÇó Dart 3.13.4 ÔÇó DevTools 2.60.0
+
+dependencies (pubspec.lock):
+  firebase_core: 5.2.0
+  firebase_auth: 7.1.0
+  cloud_firestore: 7.2.0
+  provider: 6.1.5+1
+  go_router: 18.1.5
+  intl: 0.20.3
+  google_fonts: 9.0.0
+  url_launcher: 6.3.3
+  image_picker: 1.2.4
+  shared_preferences: 2.5.6
+  permission_handler: 13.1.1
+  flutter_localizations: sdk: flutter
+
+Yazılma tarihi: 2026-12-30 16:01
 # <<< SURUMLER_BITIS
 
 Yapay zekâ bu projeyi yeniden üretirken yukarıdaki sürümleri kullanmalıdır.
@@ -123,6 +142,10 @@ Sürümler yazılmamışsa güncel stable sürümleri flutter pub add ile alır.
   Aşama 11 (8. tur): kamera için
   <uses-permission android:name="android.permission.CAMERA"/> eklenir ve
   çalışma zamanında permission_handler ile istenir.
+  Aşama 11 (14. tur): GPS için
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+  eklenir; izin çalışma zamanında geolocator ile istenir (arka plan konumu YOK).
 
 ## 6. PROJE OLUŞTURMA ADIMLARI (Windows, PowerShell)
 

@@ -369,3 +369,13 @@
   verme transaction ile veritabanındaki teklife bakar (varsa yeniler, yoksa
   açar + sayaç). Testler T13.6–T13.7.
 
+[2026-12-30 15:00] AŞAMA 11 (14. tur) | global/{architecture,database,functional,base}.txt, modules/06_anlasma/*, firestore.rules, docs/test_senaryolari.md
+  Kullanıcı geçen yılın ödev şartlarını (kamera, GPS haritası) paylaştı;
+  bu yılın şartı değil ama "etkileyici cihaz özellikleri" istendi. Seçilen:
+  GPS + uygulama içi harita, Meet pano önerisi (push bildirim Blaze/Cloud
+  Functions istediği için eklenmedi; Mermaid diyagramı istenmedi).
+  Kararlar: Haritalar bağlantısı yapıştırma kalktı → harita seçici; harita
+  OpenStreetMap (flutter_map, ücretsiz, anahtarsız). Uygulandı: Konum seç
+  ekranı (37. ekran), anlaşmada harita + mesafe + Yol tarifi, meetingGeo
+  (GeoPoint) + rules, Meet pano önerisi, sürüm 1.2.0. Testler T14.1–T14.6.
+

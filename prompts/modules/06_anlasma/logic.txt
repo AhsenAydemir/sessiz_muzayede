@@ -43,3 +43,10 @@ LINK OPENER
     Meet'i yeni toplantıyla açar; kullanıcı bağlantıyı kopyalar, kutudaki
     yapıştır ikonu (Clipboard.getData) ile yapıştırır. Karşı taraf
     "Bağlantıyı aç" ile aynı toplantıya girer.
+
+14. tur: saveMeeting(geo: GeoPoint?) → online: meetingLink, meetingGeo null;
+  yüz yüze: meetingGeo, meetingLink null. Konum: geolocator
+  (isLocationServiceEnabled → checkPermission/requestPermission →
+  getCurrentPosition, 15 sn sınır); mesafe Geolocator.distanceBetween.
+  Pano önerisi: WidgetsBindingObserver, sadece Meet açıldıktan sonra
+  AppLifecycleState.resumed'da Clipboard okunur.

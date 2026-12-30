@@ -56,3 +56,12 @@ TEST SENARYOLARI (A ilan sahibi, B teklif veren)
   'Konum bağlantısı' (zorunlu, panodan yapıştır), 'Not (isteğe bağlı)'.
   Anlaşma detayı yüz yüze kartı: not + 'Haritada aç' + 'Kopyala'.
   Alt sayfalar SingleChildScrollView: klavye açılınca taşma yok.
+
+14. tur ek: MeetingSheet Yüz yüze → 'Konum seç' / 'Konumu değiştir'
+  (LocationPickerScreen: GPS'te açılır, dokun → iğne, 'Konumum' butonu,
+  'Bu konumu kullan'); seçilince formda küçük harita önizlemesi; konum yoksa
+  'Buluşma yerini haritada seç.'. Online → 'Meet'te toplantı oluştur'dan
+  dönünce panoda Meet bağlantısı varsa 'Kopyaladığın bağlantı: ...' + 'Kullan'.
+  Anlaşma detayı yüz yüze: not + MeetingLocationView (harita, mavi nokta,
+  'x km uzakta', 'Yol tarifi', izin yoksa 'Konumumu göster'). Eski görüşmede
+  Haritalar bağlantısı varsa 'Haritada aç'.

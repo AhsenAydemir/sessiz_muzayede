@@ -62,7 +62,7 @@ Toplam 120 senaryo.
 | T4.6 | Favori: kalbe bas → Favorilerim'de görünür; tekrar bas → kalkar. | ✅ |
 | T4.7 | Düzenle: başlığı değiştir → detayda yeni başlık. | ✅ |
 | T4.8 | İptal → Keşfet'ten kalkar, İlanlarım > Geçmiş'te 'İptal edildi'; 'İlanı sil' görünür, silince listeden gider. | ✅ |
-| T4.9 | Başka kullanıcı: kendi olmayan ilanda düzenle/sil yok; 'Teklif ver' var. | ⏳ 8. tur |
+| T4.9 | Başka kullanıcı: kendi olmayan ilanda düzenle/sil yok; 'Teklif ver' var. | ✅ |
 | T4.10 | Moderatör gizler → normal kullanıcının Keşfet'inden kalkar, detay linki 'Bu ilan artık yayında değil'; sahibi hâlâ görür; admin_logs'ta hide_listing kaydı. | ✅ |
 | T4.11 | Rules: Console Rules Playground'da başka uid ile listings update → reddedilir. | ⏳ Rules Playground ile denenecek |
 
@@ -79,8 +79,8 @@ Toplam 120 senaryo.
 | T5.6 | B geri çeker → detayda tekrar 'Teklif ver'; yeniden verebilir. | ✅ |
 | T5.7 | A reddeder → B'de 'Reddedildi', yeniden teklif butonu yok. | ✅ |
 | T5.8 | (Kaldırıldı: doğrudan talep 7. turda kaldırıldı.) | — |
-| T5.9 | Kredisi ilanın en az kredisine yetmeyen kullanıcıda buton 'Kredin yetmiyor' (kapalı) ve açıklama görünür. | ⏳ 8. tur |
-| T5.10 | A kendi ilanında 'Teklif ver' görmez. | ⏳ 8. tur |
+| T5.9 | Kredisi ilanın en az kredisine yetmeyen kullanıcıda buton 'Kredin yetmiyor' (kapalı) ve açıklama görünür. | ✅ (0 kredide "Kredin yetmiyor" görüldü) |
+| T5.10 | A kendi ilanında 'Teklif ver' görmez. | ✅ |
 
 ## Anlaşma ve görüşme
 *A ilan sahibi, B teklif veren*
@@ -187,12 +187,12 @@ Toplam 120 senaryo.
 | T12.13 | Öğrenci anlaşma detayında 'Görüşmeyi planla' butonunu görmez; '... dersin bağlantısını ve zamanını ekleyince burada görünür' yazar; plan sonrası 'Düzenle' sadece öğretmende. | ✅ |
 | T12.14 | İkisi 'Hazırım' deyince sayaç 1:00:00'dan başlar (kredi 3 olsa da). | ✅ 8.–12. tur modeliyle |
 | T12.15 | '1 kredi = 1 saat' yazısı hiçbir ekranda yok (tanıtım, kayıt, cüzdan, profil, ilan formu, teklif sayfası). | ✅ |
-| T12.16 | İlan detayında '1 saatlik görüşme' çipi; anlaşmada '1 saatlik görüşme', taraflar 'Teklifi veren' / 'İlanın sahibi'; öğrenci/öğretmen kelimesi yok. | ⏳ 10. tur ("ders" → "görüşme") |
+| T12.16 | İlan detayında '1 saatlik görüşme' çipi; anlaşmada '1 saatlik görüşme', taraflar 'Teklifi veren' / 'İlanın sahibi'; öğrenci/öğretmen kelimesi yok. | ✅ |
 | T12.17 | Teklif kartında 'Karşı teklif' butonu yok; ilan sahibinde sadece Reddet / Kabul et. | ✅ |
 | T12.18 | Meet'te 'Toplantı bağlantısını paylaş' ile kopyalanan metni yapıştır → kutuda sadece https://meet.google.com/... kalır, kayıt olur; 'meet.google.com/abc-defg-hij' (https'siz) da kabul edilir. | ✅ |
 | T12.19 | Anlaşmada kredi metni bakana göre: teklif verende 'kredin bloke ... X adlı kişiye aktarılır', ilan sahibinde '... senin hesabına aktarılır'. | ✅ |
 | T12.20 | Uygulama açılırken 'Profilin hazırlanıyor' yazısı yok (sadece logo ve gösterge). | ✅ |
-| T12.21 | Buton ve alt sayfa başlığı 'Teklif ver'; arayüzde 'ders' kelimesi yok ('1 saatlik görüşme', 'Görüşmeyi planla', 'Görüşme zamanı'). | ⏳ |
+| T12.21 | Buton ve alt sayfa başlığı 'Teklif ver'; arayüzde 'ders' kelimesi yok ('1 saatlik görüşme', 'Görüşmeyi planla', 'Görüşme zamanı'). | ✅ |
 | T12.22 | Uygulama adı her yerde 'Müzayede' (simge altı, tanıtım, ayarlar > hakkında, koşullar, doğrulama maili gönderen adı). | ✅ |
 | T12.23 | Ayarlar: Görünüm / Hesap / Hakkında; 'Şifre sıfırlama bağlantısı gönder' yok; Hakkında'da 'Sürüm 1.1.0'. | ✅ |
 | T12.24 | Ayarlar > Şifreyi değiştir: yanlış mevcut şifre → 'Şifre hatalı.' (e-posta geçmez); yeni şifreler farklı → 'Şifreler aynı değil'; doğru → 'Şifren değiştirildi.' ve yeni şifreyle giriş olur. | ✅ (hata metni sonraki sürümde) |
@@ -202,5 +202,11 @@ Toplam 120 senaryo.
 | T13.3 | Bağlantı yazarken klavye açılınca alt sayfada sarı-siyah taşma şeridi yok; içerik kaydırılabiliyor. | ✅ |
 | T13.4 | Şifreyi değiştir'de yanlış mevcut şifre → 'Şifre hatalı.' | ✅ |
 | T13.5 | Yeni ilanda 'Henüz teklif yok'; başka hesap teklif verince '1 kişi teklif verdi'; aynı kişi teklifi düzenleyince sayı artmaz; miktar görünmez. | ✅ |
-| T13.6 | İlan detayında favori, kartlardaki gibi kutunun sağında kalp; altta tek, tam genişlikte 'Teklif ver'. | ⏳ |
-| T13.7 | Teklif ver → Geri çek → tekrar Teklif ver: yetki hatası yok, teklif yenilenir, sayı artmaz. | ⏳ |
+| T13.6 | İlan detayında favori, kartlardaki gibi kutunun sağında kalp; altta tek, tam genişlikte 'Teklif ver'. | ✅ |
+| T13.7 | Teklif ver → Geri çek → tekrar Teklif ver: yetki hatası yok, teklif yenilenir, sayı artmaz. | ✅ |
+| T14.1 | Görüşmeyi planla > Yüz yüze > 'Konum seç': konum izni penceresi; izin verilince harita GPS konumunda (mavi nokta) açılır. | ⏳ |
+| T14.2 | Haritada bir yere dokun → iğne düşer; 'Bu konumu kullan' → formda küçük harita; konum seçmeden Kaydet → 'Buluşma yerini haritada seç.' | ⏳ |
+| T14.3 | Kaydedilen yüz yüze görüşmede iki taraf da haritayı ve iğneyi görür; izin varsa mavi nokta + 'x km uzakta'. | ⏳ |
+| T14.4 | 'Yol tarifi' Google Haritalar'ı yol tarifiyle açar. | ⏳ |
+| T14.5 | Konum izni reddedilince harita yine açılır (Türkiye), yer elle seçilebilir; kalıcı retten sonra 'Ayarları aç' penceresi. | ⏳ |
+| T14.6 | Online > 'Meet'te toplantı oluştur' → bağlantıyı kopyala → geri dön: 'Kopyaladığın bağlantı' + 'Kullan' → kutuya gelir. | ⏳ |

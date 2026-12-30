@@ -31,3 +31,7 @@ R11 Online görüşme Google Meet ile: taraflardan biri "Meet'te toplantı
     oluştur" ile toplantı açar, bağlantıyı anlaşmaya yapıştırır; ikisi de
     aynı bağlantıyla girer. Uygulama içi görüntülü arama yapılmaz.
     Otomatik Meet oluşturma (Calendar/Meet API + Google OAuth) kapsam dışı.
+
+14. tur (2026-12-30): Yüz yüze → haritada seçilen nokta meetingGeo (GeoPoint)
+    zorunlu, meetingLink null; not isteğe bağlı (≤120). Online'da meetingGeo
+    null. Eski (v1.1.0) Haritalar bağlantısı rules'ta hâlâ kabul edilir.

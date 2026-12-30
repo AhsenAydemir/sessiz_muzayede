@@ -168,6 +168,9 @@ Tip kısaltmaları: str=String, int=tam sayı, bool, ts=Timestamp
   meetingLink  str?  online: Meet bağlantısı; yüz yüze: Haritalar konum
                      bağlantısı (ikisi de https ile başlar, ≤300) (13. tur)
   meetingPlace str?  yüz yüze: isteğe bağlı not (≤120), online'da null
+  meetingGeo   geo?  yüz yüze: haritada seçilen buluşma noktası (GeoPoint, rules'ta
+                     latlng; 14. tur). Varsa meetingLink null. v1.1.0 ile
+                     planlanmış eski görüşmelerde yerine Haritalar bağlantısı.
   meetingAt    ts?   planlanan tarih/saat
   requesterReady bool  "Hazırım"
   providerReady  bool

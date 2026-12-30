@@ -39,3 +39,8 @@ listings update (yeni geçişler)
 bids update (yeni)
   alan taraf: pending → accepted (aynı işlemde anlaşma active)
   alan taraf: countered → rejected (başka teklif kabul edilince)
+
+14. tur: validMeeting → in_person: (meetingGeo is latlng && meetingLink == null)
+  ya da eski Haritalar bağlantısı; online: meetingGeo yok/null. Plan güncelleme
+  onlyChanged listesine meetingGeo eklendi. Anlaşma oluşturma (hasExactly)
+  değişmedi: meetingGeo oluşturmada yazılmaz.
