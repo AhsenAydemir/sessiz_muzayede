@@ -190,13 +190,16 @@ class AgreementService {
     required MeetingType type,
     String? link,
     String? place,
+    GeoPoint? geo,
     DateTime? at,
   }) async {
+    final online = type == MeetingType.online;
     try {
       await _agreements.doc(id).update({
         'meetingType': type.value,
-        // Online: Meet bağlantısı. Yüz yüze: Haritalar konum bağlantısı.
-        'meetingLink': link?.trim(),
+        // Online: Meet bağlantısı. Yüz yüze: haritada seçilen nokta (14. tur).
+        'meetingLink': online ? link?.trim() : null,
+        'meetingGeo': online ? null : geo,
         // Yüz yüze için isteğe bağlı kısa not (ör. "Giriş katı")
         'meetingPlace': type == MeetingType.inPerson &&
                 (place?.trim().isNotEmpty ?? false)

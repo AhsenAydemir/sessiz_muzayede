@@ -6,6 +6,7 @@ import '../../core/constants/app_enums.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_format.dart';
+import '../../core/utils/geo_utils.dart';
 import '../../core/utils/link_opener.dart';
 import '../../models/agreement.dart';
 import '../../models/review.dart';
@@ -18,6 +19,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/dispute_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/meeting_location_view.dart';
 import '../../widgets/neo_box.dart';
 import '../../widgets/review_list.dart';
 import '../../widgets/review_sheet.dart';
@@ -326,7 +328,7 @@ class _MeetingCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               _isListingOwner
-                  ? 'Online ise Meet bağlantısını, yüz yüze ise buluşma yerini ve '
+                  ? 'Online ise Meet bağlantısını, yüz yüze ise haritadan buluşma yerini ve '
                       'görüşmenin tarih-saatini ekle. Uymazsa ${a.requesterName} ile mesajlaşıp '
                       'sonra düzenleyebilirsin.'
                   : '${a.providerName} görüşmenin bağlantısını ve zamanını ekleyince '
@@ -390,7 +392,11 @@ class _MeetingCard extends StatelessWidget {
               Text(a.meetingPlace!, style: theme.textTheme.bodyLarge),
               const SizedBox(height: AppSpacing.sm),
             ],
-            if (a.meetingLink != null)
+            // 14. tur: haritada seçilen nokta, uygulama içi harita + yol tarifi
+            if (a.meetingGeo != null)
+              MeetingLocationView(point: latLngFromGeo(a.meetingGeo!))
+            // v1.1.0'da Haritalar bağlantısıyla planlanmış eski görüşmeler
+            else if (a.meetingLink != null)
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,

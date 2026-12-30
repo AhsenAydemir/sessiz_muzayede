@@ -4,7 +4,7 @@ class AppConstants {
 
   // Görünen ad (kullanıcı kararı 2026-12-24); repo ve paket adı sessiz_muzayede kalır
   static const String appName = 'Müzayede';
-  static const String appVersion = '1.1.0';
+  static const String appVersion = '1.2.0';
   // Kayıtta verilen hoş geldin kredisi
   static const int welcomeCredits = 3;
   static const int minCredits = 1;

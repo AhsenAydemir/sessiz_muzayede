@@ -25,6 +25,7 @@ class Agreement {
     this.meetingType,
     this.meetingLink,
     this.meetingPlace,
+    this.meetingGeo,
     this.meetingAt,
     this.requesterReady = false,
     this.providerReady = false,
@@ -56,6 +57,9 @@ class Agreement {
   final MeetingType? meetingType;
   final String? meetingLink;
   final String? meetingPlace;
+  // Yüz yüze: haritada seçilen buluşma noktası (14. tur). Eski görüşmelerde
+  // bunun yerine meetingLink'te Haritalar bağlantısı olabilir.
+  final GeoPoint? meetingGeo;
   final DateTime? meetingAt;
   final bool requesterReady;
   final bool providerReady;
@@ -116,6 +120,7 @@ class Agreement {
       meetingType: MeetingType.fromValue(map['meetingType'] as String?),
       meetingLink: map['meetingLink'] as String?,
       meetingPlace: map['meetingPlace'] as String?,
+      meetingGeo: map['meetingGeo'] as GeoPoint?,
       meetingAt: ts('meetingAt'),
       requesterReady: map['requesterReady'] as bool? ?? false,
       providerReady: map['providerReady'] as bool? ?? false,

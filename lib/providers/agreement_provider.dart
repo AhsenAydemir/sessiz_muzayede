@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show GeoPoint;
 import 'package:flutter/foundation.dart';
 
 import '../core/constants/app_enums.dart';
@@ -52,10 +53,11 @@ class AgreementProvider extends ChangeNotifier {
     required MeetingType type,
     String? link,
     String? place,
+    GeoPoint? geo,
     DateTime? at,
   }) async {
     final ok = await _run(() => _service.saveMeeting(
-        id: agreement.id, type: type, link: link, place: place, at: at));
+        id: agreement.id, type: type, link: link, place: place, geo: geo, at: at));
     if (ok) {
       await _notifications.send(
         toUid: agreement.otherId(actorId),
