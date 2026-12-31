@@ -29,8 +29,8 @@ import '../../widgets/status_chip.dart';
 import '../../widgets/tag_chip.dart';
 import '../../widgets/user_avatar.dart';
 
-/// İlan detayı. Sahibine (öğretmen) düzenle/iptal/sil/gelen teklifler,
-/// diğerlerine kredi teklif et/favori,
+/// İlan detayı. Sahibine düzenle/iptal/sil/gelen teklifler,
+/// diğerlerine teklif ver/favori,
 /// moderatör ve admine gizle/göster.
 class ListingDetailScreen extends StatefulWidget {
   const ListingDetailScreen({super.key, required this.listingId});

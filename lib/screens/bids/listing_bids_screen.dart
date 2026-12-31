@@ -12,7 +12,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 
-/// İlan sahibine (öğretmene) gelen kredi teklifleri. Teklifleri sadece ilan
+/// İlan sahibine gelen kredi teklifleri. Teklifleri sadece ilan
 /// sahibi görür; teklif verenler birbirinin tutarını göremez (kapalı teklif).
 /// En yüksek teklif üstte; sahibi istediğini seçer.
 class ListingBidsScreen extends StatefulWidget {

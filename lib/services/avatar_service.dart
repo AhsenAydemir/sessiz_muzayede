@@ -7,7 +7,7 @@ import '../core/constants/firestore_collections.dart';
 import 'firebase_error_mapper.dart';
 
 /// avatars/{uid}: profil fotoğrafı. Firebase Storage ücretsiz planda
-/// açılmadığı için fotoğraf 256 px'e küçültülüp base64 olarak saklanır.
+/// açılmadığı için fotoğraf 800 px'e küçültülüp (kalite 65) base64 olarak saklanır.
 class AvatarService {
   AvatarService({FirebaseFirestore? firestore})
       : _db = firestore ?? FirebaseFirestore.instance;

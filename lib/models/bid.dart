@@ -3,8 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../core/constants/app_enums.dart';
 
 /// bids/{id}: öğretenin ilanına verilen kapalı kredi teklifi (8. tur).
-/// requester = ödeyen (teklifi gönderen öğrenci), provider = hizmeti veren
-/// (ilan sahibi öğretmen). serviceId her zaman null (eski kayıtlarla uyum).
+/// requester = ödeyen (teklifi veren), provider = görüşmeyi yapan
+/// (ilan sahibi). serviceId her zaman null (eski kayıtlarla uyum).
 class Bid {
   Bid({
     required this.id,
