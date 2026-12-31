@@ -1,62 +1,79 @@
-# Prompt Driven Development — Kullanım Kılavuzu
+# Prompt dokümanları (PDD)
 
-Bu klasör, Müzayede uygulamasını (repo adı: sessiz_muzayede) bir yapay zeka asistanına baştan
-ürettirmek için gereken tüm promptları içerir. Proje kodu bu promptlardan
-adım adım üretilmiştir.
+Bu klasör, Müzayede uygulamasının **Prompt Driven Development** dokümanlarıdır. Uygulamanın bütün kodu
+bu dokümanlar yapay zekâya verilerek üretildi ve her değişiklikte önce bu dokümanlar güncellendi.
+Kodu paketlere ayırdığımız gibi promptlar da konu konu ayrılmıştır.
 
-## Okuma sırası
+## Yapı
 
-1. `global/base.txt` — amaç, teknoloji, paketler ve sürümleri, kurulum komutları
-2. `global/rule.txt` — kodlama kuralları (A), silme (B), kredi (C), durum makineleri (D), arayüz (E)
-3. `global/architecture.txt` — katmanlar, klasör ağacı, rotalar, ekran listesi
-4. `global/database.txt` — 17 Firestore koleksiyonu, alanlar, transaction'lar, sorgular
-5. `global/functional.txt` — fonksiyonel ve fonksiyonel olmayan gereksinimler
-6. `global/ui_ux.txt` — tasarım dili ("Canlı ve Cesur"): renkler, yazı tipi, bileşenler
-7. `modules/` — aşamalar SIRAYLA uygulanır:
-   01_kurulum → 02_kimlik_profil → 03_katalog_hizmet → 03b_tasarim →
-   04_ilanlar → 05_teklifler → 06_anlasma → 07_mesaj_bildirim →
-   08_cuzdan → 09_onay_degerlendirme → 10_uyusmazlik_yonetim → 11_test_cila
-   Uygulamanın son hali (8.–13. tur kararları) `modules/11_test_cila/base.txt`
-   dosyasında özetlenir; önceki modüllerin başındaki [NOT ...] satırları
-   sonradan değişen kararları gösterir.
+```
+prompts/
+├─ 00-proje/                 Projenin tamamı için bağlam
+│  ├─ 01-genel-bakis.md      problem, akış, roller, modüller, kapsam dışı, sözlük (İLK OKUNACAK)
+│  ├─ 02-fonksiyonel.md      bütün gereksinimler (FR / NFR), modüllere bağlantılı
+│  ├─ 03-mimari.md           katmanlar, başlatma, yönlendirme, dosya listesi
+│  ├─ 04-veritabani.md       17 koleksiyon, alanlar, ilişkiler, transaction'lar, indeksler
+│  ├─ 05-arayuz.md           tasarım dili, renk, yazı, bileşenler, ekran desenleri
+│  └─ 06-kurulum-ve-yayin.md kurulum, Firebase Console, APK yayını
+├─ 01-security/
+│  ├─ authentication.md      giriş yöntemi, şifre saklama, token (JWT), doğrulama, şifremi unuttum, MFA
+│  └─ authorization.md       roller, ekran erişimi, CRUD yetki tablosu, Security Rules ilkeleri
+├─ 02-modules/               Her özellik bir modül
+│  └─ <modül>/
+│     ├─ base.md             amaç, kapsam, gereksinimler, ekran listesi, kod dosyaları, ilişkiler
+│     ├─ rules.md            iş kuralları, durum makineleri, alanlar, doğrulamalar
+│     └─ screens/<ekran>.md  her ekran ayrı dosya: amaç, gösterilenler, işlemler, hatalar, durumlar, yetki, kabul ölçütleri
+├─ 03-quality/
+│  ├─ kod-kurallari.md       isimlendirme, uzunluk sınırları, katmanlar, hata yönetimi, yorumlar, git
+│  └─ paketler-ve-surumler.md izin verilen paketler, Android izinleri, kurulu sürümler
+├─ log.md                    tarihli prompt ve karar kaydı (5 Aralık → bugün)
+└─ arsiv/                    geliştirme sırasındaki aşama promptları (izlenebilirlik için)
+```
 
-## Her modülde 5 dosya
+## Hangi konunun promptu nerede?
 
-| Dosya | İçerik |
+| Soru | Dosya |
 |---|---|
-| `base.txt` | Modülün amacı, kapsamı, yeni ve değişen dosyalar, paketler |
-| `rule.txt` | Modüle özel iş kuralları |
-| `logic.txt` | Model, servis ve provider mantığı; transaction adımları |
-| `screens.txt` | Ekranlar, widget'lar, tüm metinler, boş/yükleniyor/hata durumları, test senaryoları |
-| `authorization.txt` | Firestore Security Rules ve rol tablosu |
+| Login / kayıt / şifremi unuttum ekranı | [02-modules/kimlik/screens/](02-modules/kimlik/screens/giris.md) |
+| Şifre nasıl saklanıyor, token ne, MFA var mı? | [01-security/authentication.md](01-security/authentication.md) |
+| Hangi rol neyi görür / yapar? | [01-security/authorization.md](01-security/authorization.md) |
+| Kod yazım kuralları, isimlendirme | [03-quality/kod-kurallari.md](03-quality/kod-kurallari.md) |
+| Hangi kütüphane, hangi sürüm? | [03-quality/paketler-ve-surumler.md](03-quality/paketler-ve-surumler.md) |
+| Veritabanı / koleksiyonlar | [00-proje/04-veritabani.md](00-proje/04-veritabani.md) |
+| İlan verme | [02-modules/ilanlar/screens/ilan-ver.md](02-modules/ilanlar/screens/ilan-ver.md) |
+| Kapalı teklif | [02-modules/teklifler/](02-modules/teklifler/base.md) |
+| Google Meet, GPS, harita | [02-modules/anlasma/](02-modules/anlasma/base.md) |
+| Kamera (profil fotoğrafı) | [02-modules/profil/rules.md](02-modules/profil/rules.md) |
+| Kredi, bloke, aktarım | [02-modules/cuzdan/rules.md](02-modules/cuzdan/rules.md) |
+| Bildirimler | [02-modules/bildirimler/](02-modules/bildirimler/base.md) |
+| Yönetici / moderatör paneli | [02-modules/yonetim/](02-modules/yonetim/base.md), [02-modules/moderasyon/](02-modules/moderasyon/base.md) |
+| Hangi gün hangi prompt verildi? | [log.md](log.md) |
 
-## Uygulama yöntemi
+## Modüller
 
-Her modül için asistana şu sırayla verilir: global dosyalar (bir kez) →
-modülün `base`, `rule`, `logic`, `screens`, `authorization` dosyaları.
-Her modülden sonra:
+| Modül | Ekranlar |
+|---|---|
+| [kimlik](02-modules/kimlik/base.md) | Açılış, Tanıtım, Giriş, Kayıt, Şifremi unuttum, E-posta doğrulama, Koşullar, Askıya alındı, Sayfa bulunamadı |
+| [profil](02-modules/profil/base.md) | Profilim, Kullanıcı profili, Profili düzenle |
+| [ilanlar](02-modules/ilanlar/base.md) | Ana iskelet, Keşfet, Tüm açık ilanlar, İlan detayı, İlan ver, İlanlarım, Favorilerim |
+| [teklifler](02-modules/teklifler/base.md) | Teklif ver, Gelen teklifler, Tekliflerim |
+| [anlasma](02-modules/anlasma/base.md) | Anlaşmalar, Anlaşma detayı, Görüşmeyi planla, Konum seç |
+| [cuzdan](02-modules/cuzdan/base.md) | Cüzdan |
+| [mesajlar](02-modules/mesajlar/base.md) | Mesajlar, Sohbet |
+| [bildirimler](02-modules/bildirimler/base.md) | Bildirimler |
+| [degerlendirme](02-modules/degerlendirme/base.md) | Değerlendir |
+| [moderasyon](02-modules/moderasyon/base.md) | Moderatör paneli, Uyuşmazlık detayı, Şikâyet et, Sorun bildir |
+| [yonetim](02-modules/yonetim/base.md) | Admin paneli, Kullanıcılar, Katalog, İstatistikler, İşlem kayıtları |
+| [ayarlar](02-modules/ayarlar/base.md) | Ayarlar, Şifreyi değiştir, Hesabı sil |
 
-```
-flutter analyze        (No issues found olmalı)
-flutter run            (screens.txt'deki test senaryoları denenir)
-```
+## Yapay zekâya nasıl verilir?
 
-Firestore kuralları her modülde `authorization.txt`'ye göre
-`firestore.rules` dosyasına eklenir ve Firebase Console'da yayınlanır.
+1. Her istekte önce `00-proje/01-genel-bakis.md` ve `03-quality/kod-kurallari.md`.
+2. Veri veya yetkiyle ilgiliyse `00-proje/04-veritabani.md` ve `01-security/`.
+3. Üzerinde çalışılan modülün `base.md` + `rules.md` + ilgili `screens/*.md`.
+4. İstek: "Şu ekran dosyasındaki kabul ölçütlerini karşılayacak şekilde ... yap; kurallar dışına çıkma."
+5. Çıktı kontrol edilir (`flutter analyze`, telefonda test, kullanılan paket ve sürüm), sonra `log.md`'ye yazılır.
 
-## Hangisi esas alınır?
+## Kod ile tutarlılık
 
-- **Modül ve global dosyalar son halidir.** Sonradan alınan kararlar
-  (ör. Google Meet ile görüşme, "Bana gelen" sekmesinin birleşmesi, demo
-  modunun kaldırılması) bu dosyalara işlenmiştir.
-- **`log.txt` geçmiştir.** Hangi promptun ne zaman, neden yazıldığını ve
-  değiştirildiğini tarih sırasıyla gösterir. Eski bir kayıt ile modül
-  dosyası çelişirse modül dosyası geçerlidir.
-- Paket sürümleri `global/base.txt` içindedir; `tools/surumleri_yaz.ps1`
-  bunları `pubspec.lock`'tan yazar.
-
-## Gizli dosyalar
-
-`lib/firebase_options.dart` ve `android/app/google-services.json` repoda
-yoktur. Kendi Firebase projenizle `flutterfire configure` çalıştırılarak
-üretilir (bkz. `global/base.txt`).
+Dokümanlar uygulamanın **v1.2.0** haline göre yazılmıştır (31 Aralık 2026). Eski kararlar `arsiv/` klasöründe ve `log.md`'de durur.

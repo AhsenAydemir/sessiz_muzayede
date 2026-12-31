@@ -1,15 +1,15 @@
 ﻿# pubspec.lock'taki doğrudan bağımlılık sürümlerini ve Flutter/Dart sürümünü
-# prompts/global/base.txt içindeki SURUMLER bloğuna yazar.
+# prompts/03-quality/paketler-ve-surumler.md içindeki SURUMLER bloğuna yazar.
 # Kullanım (proje kökünde): powershell -ExecutionPolicy Bypass -File tools\surumleri_yaz.ps1
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $lockPath = Join-Path $root 'pubspec.lock'
-$basePath = Join-Path $root 'prompts\global\base.txt'
+$basePath = Join-Path $root 'prompts\03-quality\paketler-ve-surumler.md'
 
 if (-not (Test-Path $lockPath)) { throw "pubspec.lock yok. Önce 'flutter pub get' çalıştır." }
 
-$packages = @('firebase_core','firebase_auth','cloud_firestore','provider','go_router','intl','google_fonts','url_launcher','image_picker','shared_preferences','permission_handler')
+$packages = @('firebase_core','firebase_auth','cloud_firestore','provider','go_router','intl','google_fonts','url_launcher','image_picker','shared_preferences','permission_handler','geolocator','flutter_map','latlong2')
 $lock = Get-Content $lockPath -Raw -Encoding UTF8
 $lines = @()
 

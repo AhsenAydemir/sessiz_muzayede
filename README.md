@@ -63,7 +63,7 @@ Mobil Yazılım Geliştirme dersi dönem projesi. Flutter + Firebase ile ve **PD
 - **image_picker** + **permission_handler** (kamera), **geolocator** (GPS), **flutter_map** + **latlong2** (harita)
 - **url_launcher**, **shared_preferences**, **intl** (Türkçe tarih)
 
-Paketlerin kurulu sürümleri: `prompts/global/base.txt`.
+Paketlerin listesi ve kurulu sürümleri: `prompts/03-quality/paketler-ve-surumler.md`.
 
 ## Mimari
 
@@ -87,7 +87,7 @@ lib/
 
 `users`, `wallets`, `credit_transactions`, `categories`, `skills`, `listings`, `favorites`, `bids`, `agreements`, `conversations`, `messages` (alt koleksiyon), `notifications`, `reviews`, `disputes`, `reports`, `avatars`, `admin_logs`
 
-Alanlar, ilişkiler, transaction'lar ve sorgular: `prompts/global/database.txt`.
+Alanlar, ilişkiler, transaction'lar ve sorgular: `prompts/00-proje/04-veritabani.md`.
 
 Kredi aktarımı, teklif kabulü ve iade gibi birden çok belgeyi değiştiren işlemler **transaction** ile yapılır; ya hepsi olur ya hiçbiri.
 
@@ -102,13 +102,17 @@ Yetkilendirme sadece butonları gizleyerek yapılmıyor. Her okuma ve yazma **`f
 
 ## PDD dokümantasyonu
 
+Promptlar kod gibi konu konu ayrılmıştır; dizin ve "hangi konunun promptu nerede?" tablosu: **[prompts/README.md](prompts/README.md)**.
+
 ```
 prompts/
-  global/    base, rule, architecture, database, functional, ui_ux
-  modules/   01_kurulum … 11_test_cila  (her modül: base, rule, logic, screens, authorization)
-  log.txt    tarihli prompt ve karar kaydı
-docs/
-  test_senaryolari.md   test senaryoları ve sonuçları
+  00-proje/      genel bakış, fonksiyonel gereksinimler, mimari, veritabanı, arayüz, kurulum
+  01-security/   authentication.md, authorization.md
+  02-modules/    12 özellik modülü: base.md, rules.md, screens/<ekran>.md (her ekran ayrı dosya)
+  03-quality/    kod-kurallari.md, paketler-ve-surumler.md
+  log.md         tarihli prompt ve karar kaydı
+  arsiv/         geliştirme aşamalarının özgün promptları
+docs/test_senaryolari.md   test senaryoları ve sonuçları
 ```
 
 ## Kurulum (geliştirici)

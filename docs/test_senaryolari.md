@@ -1,6 +1,6 @@
 # Test senaryoları
 
-Sessiz Müzayede'nin elle test senaryoları. Kaynak: her modülün `prompts/modules/<modül>/screens.txt` dosyası. Testler gerçek Android cihazda (G510) ve iki hesapla (A ve B) yapılır; admin işlemleri için admin rolündeki hesap kullanılır.
+Müzayede'nin elle test senaryoları. Kaynak: her ekranın `prompts/02-modules/<modül>/screens/<ekran>.md` dosyasındaki kabul ölçütleri (31 Aralık öncesi satırlar `prompts/arsiv/asama-modulleri/` dosyalarından). Testler gerçek Android cihazda (G510) ve iki hesapla (A ve B) yapılır; admin işlemleri için admin rolündeki hesap kullanılır.
 
 Sonuç sütunu: ✅ geçti, ❌ hata (not düşülür), ⏳ henüz denenmedi.
 

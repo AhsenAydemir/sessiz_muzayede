@@ -1,3 +1,18 @@
+# Prompt ve karar kaydı (log)
+
+> Her kayıt: tarih-saat, aşama/tur, değişen dosyalar, kullanıcının isteği, verilen karar ve sonuç.
+> 31 Aralık'tan önceki kayıtlardaki `global/...` ve `modules/...` yolları artık `arsiv/global/` ve `arsiv/asama-modulleri/` altındadır.
+
+## 2026-12-31 23:45 · Prompt yapısının yeniden düzenlenmesi
+
+- **İstek:** Hoca derste (31 Aralık) proje puanının ağırlığının promptlardan geleceğini, promptların kod gibi paket paket ayrılmasını istedi: ayrı `security` (authentication, authorization), modül klasörleri ve her ekran için ayrı dosya, ayrı kod kuralları (quality), "login'in promptu nerede?" sorusuna anında cevap.
+- **Karar:** Kod değiştirilmeden promptlar bu yapıya göre uygulamanın v1.2.0 haline göre baştan yazıldı; biçim md (daha az token). Aşama promptları `arsiv/`'e taşındı.
+- **Yeni dosyalar:** `README.md` (dizin), `00-proje/` (genel bakış, fonksiyonel, mimari, veritabanı, arayüz, kurulum), `01-security/authentication.md` (e-posta/şifre, scrypt, JWT, doğrulama, şifremi unuttum, MFA neden yok), `01-security/authorization.md` (rol–ekran ve CRUD tabloları), `02-modules/` (12 özellik modülü, 43 ekran/alt sayfa dosyası), `03-quality/kod-kurallari.md` (metot ≤ 40 satır, build ≤ 80, fiille başlayan metot adları, paket doğrulama), `03-quality/paketler-ve-surumler.md`.
+- **Kod:** sadece yorum satırları düzeltildi (`models/bid.dart`, `listing_detail_screen.dart`, `listing_bids_screen.dart`, `avatar_service.dart`); `tools/surumleri_yaz.ps1` yeni sürüm dosyasına yazacak şekilde güncellendi (geolocator, flutter_map, latlong2 eklendi).
+
+## 2026-12-05 → 2026-12-30 · Aşama kayıtları (özgün metin)
+
+```text
 ################################################################################
 # SESSİZ MÜZAYEDE — PROMPT LOG
 # Biçim: [YYYY-MM-DD HH:MM] AŞAMA | DOSYA(LAR) | NE İSTENDİ / NE DEĞİŞTİ
@@ -378,4 +393,4 @@
   OpenStreetMap (flutter_map, ücretsiz, anahtarsız). Uygulandı: Konum seç
   ekranı (37. ekran), anlaşmada harita + mesafe + Yol tarifi, meetingGeo
   (GeoPoint) + rules, Meet pano önerisi, sürüm 1.2.0. Testler T14.1–T14.6.
-
+```
