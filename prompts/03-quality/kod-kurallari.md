@@ -90,7 +90,7 @@ Ekran klasörleri **özelliğe ve yetkiye göre** ayrılır: `auth`, `home`, `li
 ## 7. Yorumlar
 
 - Yorumlar **Türkçe ve kısa**. Her public sınıfın üstünde `///` ile tek satırlık açıklama.
-- Yorum **neden**i anlatır, **ne**yi değil (kod zaten ne yaptığını söyler). Örnek: `// Pano sadece Meet açıldıktan sonra okunur (Android uyarı gösterir)`.
+- Yorum **neden**i anlatır, **ne**yi değil (kod zaten ne yaptığını söyler). Örnek: `// Silinen mesajın metni saklanır: şikâyet incelemesi için`.
 - Bir karar sonradan değiştiyse yorumda tur bilgisi verilir: `(14. tur)`.
 
 ## 8. Paketler ve güvenlik

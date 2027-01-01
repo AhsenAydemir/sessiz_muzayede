@@ -20,7 +20,7 @@ Teklif `accepted`, anlaşma `active`, ilan `in_agreement` (+ `agreementId`), ayn
 ## Görüşme planı
 1. **Sadece ilan sahibi** planlar ve düzenler (rules: `providerId == uid`). Tarih-saat (`meetingAt`) **zorunlu**.
 2. **Online:** `meetingLink` https ile başlamalı (≤300). Yapıştırılan metinden ilk bağlantı ayıklanır (`extractMeetingLink`; https'siz `meet.google.com/...` kabul, sondaki noktalama atılır).
-   "Meet'te toplantı oluştur" `meet.google.com/new`'i açar; kullanıcı uygulamaya dönünce **pano** okunur ve Meet bağlantısı varsa "Kopyaladığın bağlantı" + **Kullan** önerilir. Pano yalnızca bu durumda okunur.
+   "Meet'te toplantı oluştur" `meet.google.com/new`'i açar; kullanıcı bağlantıyı Meet'ten kopyalar ve kutuya yapıştırır (yapıştır simgesi panoyu sadece basılınca okur). 14. turdaki otomatik pano önerisi 15. turda kullanıcı isteğiyle kaldırıldı.
 3. **Yüz yüze:** "Konum seç" ekranında haritadan seçilen nokta `meetingGeo` (GeoPoint) olarak yazılır, `meetingLink` null. Not (`meetingPlace`, ≤120) isteğe bağlı.
    Eski (v1.1.0) görüşmelerde `meetingLink`'te Haritalar bağlantısı olabilir; bunlar "Haritada aç" ile gösterilir.
 4. Plan değişirse iki tarafın "Hazırım"ı sıfırlanır; karşı tarafa "Görüşme planlandı" bildirimi gider.

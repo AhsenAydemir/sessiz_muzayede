@@ -206,8 +206,12 @@ Deterministik id'ler (ör. `{listingId}_{bidderUid}`) aynı kaydın iki kez olu�
   senderId     str
   text         str   1–1000
   createdAt    ts
+  editedAt     ts?   düzenlendiyse (15. tur)
+  deleted      bool? true ise "Bu mesaj silindi" gösterilir; metin saklanır (15. tur)
+  deletedAt    ts?
   Okuma: üst konuşmanın participants'ı. Oluşturma: senderId==auth.uid ve katılımcı.
-  Değişmez.
+  Güncelleme: sadece gönderen; düzenleme createdAt + 15 dk içinde (text, editedAt)
+  ya da silme işareti (deleted, deletedAt). Belge silinmez.
 ```
 
 ### 12) notifications/{id}                 (otomatik id)

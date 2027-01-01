@@ -37,7 +37,7 @@ Repository katmanı **bilinçli olarak yok**: tek veri kaynağı Firestore oldu�
 
 ## 4. Klasörler ve dosyalar
 
-Aşağıdaki liste koddaki `///` açıklamalarından üretildi (2026-12-31).
+Aşağıdaki liste koddaki `///` açıklamalarından üretildi (2027-01-01).
 
 **`lib/`**
 
@@ -91,7 +91,7 @@ Aşağıdaki liste koddaki `///` açıklamalarından üretildi (2026-12-31).
 | `app_notification.dart` | notifications/{id}: uygulama içi bildirim (FCM yok). |
 | `app_user.dart` | users/{uid} belgesi. |
 | `bid.dart` | bids/{id}: öğretenin ilanına verilen kapalı kredi teklifi (8. tur). |
-| `chat_message.dart` | conversations/{id}/messages/{id}: tek mesaj. Değiştirilemez. |
+| `chat_message.dart` | conversations/{id}/messages/{id}: tek mesaj. Gönderen 15 dakika içinde |
 | `conversation.dart` | conversations/{a_b}: iki kullanıcı arasındaki birebir sohbet. |
 | `credit_transaction.dart` | credit_transactions/{txId} belgesi. Değiştirilemez. |
 | `dispute.dart` | disputes/{agreementId}: "Sorun var" ile açılan uyuşmazlık. |
@@ -173,7 +173,7 @@ Aşağıdaki liste koddaki `///` açıklamalarından üretildi (2026-12-31).
 | Dosya | Görevi |
 |---|---|
 | `chat_list_screen.dart` | Mesajlar sekmesi: sohbetler, okunmamışlar kalın ve noktalı. |
-| `chat_screen.dart` | Birebir sohbet: canlı mesajlar, altta yazma kutusu. |
+| `chat_screen.dart` | Birebir sohbet: canlı mesajlar, gün ayraçları, okundu tikleri; mesaja |
 
 **`lib/screens/home/`**
 

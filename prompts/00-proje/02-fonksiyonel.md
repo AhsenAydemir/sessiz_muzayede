@@ -36,7 +36,7 @@
 
 ## Anlaşma ve görüşme — [modül](../02-modules/anlasma/base.md)
 - **FR-5.1** Kabulde anlaşma oluşur, teklif verenin kredisi bloke edilir, diğer teklifler reddedilir.
-- **FR-5.2** Görüşmeyi sadece ilan sahibi planlar: Online (Meet bağlantısı; Meet'ten dönünce panodaki bağlantı önerilir) ya da Yüz yüze (uygulama içi haritadan GPS ile seçilen nokta + isteğe bağlı not) ve zorunlu tarih-saat.
+- **FR-5.2** Görüşmeyi sadece ilan sahibi planlar: Online (Meet bağlantısı, elle yapıştırılır) ya da Yüz yüze (uygulama içi haritadan GPS ile seçilen nokta + isteğe bağlı not) ve zorunlu tarih-saat.
 - **FR-5.3** Yüz yüze görüşmede iki taraf da buluşma noktasını uygulama içi haritada, kendi konumlarını ve uzaklığı görür; "Yol tarifi" Google Haritalar'ı açar.
 - **FR-5.4** İki taraf "Hazırım" deyince 1 saatlik sayaç başlar; süre dolunca ya da "Görüşmeyi bitir" ile görüşme biter.
 - **FR-5.5** İki taraf da onaylayınca bloke kredi ilan sahibine aktarılır.
@@ -48,6 +48,8 @@
 
 ## Mesajlar — [modül](../02-modules/mesajlar/base.md)
 - **FR-7.1** İki kullanıcı birebir ve canlı mesajlaşır; okunmamış sohbet sayısı alt menüde görünür.
+- **FR-7.2** Mesaja basılı tutunca Kopyala; kendi mesajında Düzenle (gönderimden sonraki 15 dakika, "düzenlendi" etiketi) ve Sil (iki taraftan da "Bu mesaj silindi").
+- **FR-7.3** Kendi mesajlarında ✓ gönderildi / ✓✓ okundu; mesajlar arasında gün ayraçları (Bugün, Dün, 28 Aralık).
 
 ## Bildirimler — [modül](../02-modules/bildirimler/base.md)
 - **FR-8.1** U uygulama içi bildirimleri canlı alır (zil rozeti), okundu yapar, siler; bildirime dokununca ilgili ekrana gider.

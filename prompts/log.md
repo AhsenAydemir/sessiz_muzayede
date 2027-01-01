@@ -3,6 +3,12 @@
 > Her kayıt: tarih-saat, aşama/tur, değişen dosyalar, kullanıcının isteği, verilen karar ve sonuç.
 > 31 Aralık'tan önceki kayıtlardaki `global/...` ve `modules/...` yolları artık `arsiv/global/` ve `arsiv/asama-modulleri/` altındadır.
 
+## 2027-01-01 19:00 · 15. tur: mesajlaşma ve Meet önerisinin kaldırılması
+
+- **İstek:** (1) Meet'ten dönünce çıkan sarı "Kopyaladığın bağlantı" kutusu bağlantıyı harf harf alt alta gösteriyor ve rahatsız ediyor; kaldırılsın, bağlantı elle yapıştırılsın. (2) Mesajlarda silme, düzenleme gibi normal sohbet özellikleri yok.
+- **Karar (kullanıcıyla netleşti):** Pano önerisi tamamen kaldırıldı (yapıştır simgesi kalıyor). Mesajlara WhatsApp standardında: basılı tut menüsü (Kopyala / Düzenle / Sil), düzenleme 15 dk ve "düzenlendi", silme iki taraftan "Bu mesaj silindi" (metin inceleme için saklanır), ✓ / ✓✓ okundu tikleri, gün ayraçları. Kapsam dışı: fotoğraf/dosya, sesli mesaj, yanıtla, yazıyor, tepkiler.
+- **Dosyalar:** `02-modules/mesajlar/{base,rules}.md`, `screens/sohbet.md`, `02-modules/anlasma/{base,rules}.md`, `screens/gorusmeyi-planla.md`, `00-proje/02-fonksiyonel.md` (FR-5.2, FR-7.2, FR-7.3), `00-proje/04-veritabani.md` (messages: editedAt, deleted, deletedAt), `01-security/authorization.md`, `firestore.rules` (messages update: sadece gönderen, 15 dk / silindi işareti; conversations: son mesaj önizlemesi), kod: `chat_message.dart`, `chat_service.dart`, `chat_provider.dart`, `chat_screen.dart`, `date_format.dart`, `meeting_sheet.dart`. Sürüm 1.2.1. Testler T15.1–T15.5.
+
 ## 2026-12-31 23:45 · Prompt yapısının yeniden düzenlenmesi
 
 - **İstek:** Hoca derste (31 Aralık) proje puanının ağırlığının promptlardan geleceğini, promptların kod gibi paket paket ayrılmasını istedi: ayrı `security` (authentication, authorization), modül klasörleri ve her ekran için ayrı dosya, ayrı kod kuralları (quality), "login'in promptu nerede?" sorusuna anında cevap.

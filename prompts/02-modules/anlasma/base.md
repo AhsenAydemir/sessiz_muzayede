@@ -3,7 +3,7 @@
 ## Amaç ve kapsam
 Kabul edilen teklifin görüşmeye dönüşmesi: görüşme planı (Online: Google Meet / Yüz yüze: uygulama içi harita + GPS),
 "Hazırım" ve 1 saatlik sayaç, görüşmenin bitmesi, çift onay ve kredi aktarımı, iptal ve iade.
-Cihaz özellikleri: **GPS** (`geolocator`), **uygulama içi harita** (`flutter_map` + OpenStreetMap), **pano** (Meet bağlantısı önerisi), dış uygulama açma (`url_launcher`).
+Cihaz özellikleri: **GPS** (`geolocator`), **uygulama içi harita** (`flutter_map` + OpenStreetMap), dış uygulama açma (`url_launcher`).
 
 ## Gereksinimler
 FR-5.1 – FR-5.6.

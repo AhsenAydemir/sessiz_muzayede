@@ -209,4 +209,9 @@ Toplam 120 senaryo.
 | T14.3 | Kaydedilen yüz yüze görüşmede iki taraf da haritayı ve iğneyi görür; izin varsa mavi nokta + 'x km uzakta'. | ✅ |
 | T14.4 | 'Yol tarifi' Google Haritalar'ı yol tarifiyle açar. | ✅ (Haritalar açıldı; test telefonunda Google hesabı yok) |
 | T14.5 | Konum izni reddedilince harita yine açılır (Türkiye), yer elle seçilebilir; kalıcı retten sonra 'Ayarları aç' penceresi. | ⏳ |
-| T14.6 | Online > 'Meet'te toplantı oluştur' → bağlantıyı kopyala → geri dön: 'Kopyaladığın bağlantı' + 'Kullan' → kutuya gelir. | ⏳ test telefonunda Google hesabı yok |
+| T14.6 | (15. turda kaldırıldı) Meet pano önerisi. | — |
+| T15.1 | Görüşmeyi planla > Online > Meet'te toplantı oluştur → geri dön: sarı öneri kutusu çıkmaz; bağlantı yapıştır simgesiyle eklenir. | ⏳ |
+| T15.2 | Sohbette kendi mesajına basılı tut → Kopyala / Düzenle / Sil; karşı tarafın mesajında sadece Kopyala. | ⏳ |
+| T15.3 | Düzenle → metin kutuya gelir, ✓ ile kaydedilir; iki tarafta "düzenlendi". 15 dakikadan eski mesajda Düzenle görünmez. | ⏳ |
+| T15.4 | Sil → onay → iki tarafta "Bu mesaj silindi"; son mesajsa sohbet listesindeki önizleme de değişir. | ⏳ |
+| T15.5 | Gönderince ✓; karşı taraf sohbeti açınca ✓✓ mavi. Mesajlar arasında "Bugün" / "Dün" ayracı. | ⏳ |

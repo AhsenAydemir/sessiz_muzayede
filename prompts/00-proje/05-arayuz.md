@@ -233,7 +233,7 @@ AD VE HESAP (11. tur): Görünen ad 'Müzayede' (AppConstants.appName, simge
 AYARLAR VE BUTON ADLARI (12. tur, kullanıcı: "standart uygulamalarda butonlar
   cümle gibi mi?"): Ayarlar üç bölüm: Görünüm (tema), Hesap (E-posta bilgisi,
   'Şifreyi değiştir' ›, 'Çıkış yap', kırmızı 'Hesabı sil'), Hakkında ('Nasıl
-  çalışır?' ›, 'Kullanım koşulları ve gizlilik' ›, 'Sürüm' — sağda 1.1.0).
+  çalışır?' ›, 'Kullanım koşulları ve gizlilik' ›, 'Sürüm' — sağda uygulama sürümü).
   Şifreyi değiştir ekranı: Mevcut şifre, Yeni şifre, Yeni şifre (tekrar),
   'Kaydet', 'Şifreni mi unuttun?' (sıfırlama e-postası). Buton adları kısa
   fiil: 'Mesaj gönder', 'Değerlendir', 'Görüşmeyi onayla', 'Görüşmeyi bitir',

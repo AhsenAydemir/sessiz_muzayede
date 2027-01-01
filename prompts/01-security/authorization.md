@@ -57,7 +57,7 @@ Router her geçişte sırayla kontrol eder:
 | `favorites` | Kendisi | Kendisi | ❌ | Kendisi |
 | `bids` | Aktif kullanıcı, kendi ilanı değil, kredi ≥ en az ve ≤ bakiye | Teklif veren, ilan sahibi, personel | Teklif veren: düzenle / geri çek / yenile. İlan sahibi: reddet / kabul | ❌ |
 | `agreements` | İlan sahibi, teklifi kabul ederken | Tarafları, personel | Tarafları (durum geçişine göre); planı sadece ilan sahibi; yönetici kararı | ❌ |
-| `conversations` / `messages` | Aktif taraf | Tarafları | Taraf: son mesaj ve okundu bilgisi / mesaj ❌ | ❌ |
+| `conversations` / `messages` | Aktif taraf | Tarafları | Taraf: son mesaj ve okundu bilgisi / mesaj: sadece gönderen, 15 dk içinde düzenler ya da "silindi" işaretler | ❌ (silme işaretlemedir, belge kalır) |
 | `notifications` | Aktif kullanıcı (başkasına) | Alıcısı | Alıcısı (okundu) | Alıcısı |
 | `reviews` | Tamamlanan anlaşmanın tarafı, bir kez | Giriş yapmış herkes | ❌ | ❌ |
 | `disputes` | Anlaşmanın tarafı | Tarafları, personel | Moderatör: incelemeye al + not. Yönetici: iade / aktarım kararı | ❌ |
@@ -70,7 +70,7 @@ Router her geçişte sırayla kontrol eder:
 - **Kendi ilanına teklif verilemez:** `bids` create'te `listing.ownerId != uid()`.
 - **Teklif sınırı:** `credits >= listing.minCredits` ve `canAfford(uid(), credits)` (bakiye yetmeli).
 - **Kredi sahtekârlığı engeli:** Cüzdan sadece aynı işlemde oluşturulan bir `credit_transactions` belgesiyle değişebilir (`existsAfter` / `getAfter`). Hareket id'leri deterministiktir (`{agreementId}_transfer`), bu yüzden aynı aktarım iki kez yapılamaz.
-- **Değiştirilemez kayıtlar:** `credit_transactions`, `admin_logs`, `messages`, `reviews` için `allow update, delete: if false`.
+- **Değiştirilemez kayıtlar:** `credit_transactions`, `admin_logs`, `reviews` için `allow update, delete: if false`. Mesajlar yalnızca gönderen tarafından, 15 dakika içinde düzenlenir ya da silindi olarak işaretlenir (`duration.value(15, 'm')`); belge hiçbir zaman silinmez.
 - **Alan beyaz listesi:** Create'te `hasExactly(...)`, update'te `onlyChanged([...])`; fazladan alan (örneğin kendine `role: "admin"` yazmak) reddedilir.
 - **Zaman sahteciliği engeli:** `updatedAt == request.time` (istemci saati kullanılamaz).
 

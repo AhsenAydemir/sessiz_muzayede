@@ -12,14 +12,13 @@ Görüşmenin şeklini, yerini/bağlantısını ve zamanını belirler ya da dü
 ## Gösterilenler
 - "Görüşme 1 saat. Karşı tarafa uymazsa mesajlaşın, sonra buradan düzenle."
 - Online | Yüz yüze seçimi
-- Online: Meet'te toplantı oluştur, açıklama, "Kopyaladığın bağlantı: … [Kullan]" önerisi, Görüşme bağlantısı (yapıştır simgesi)
+- Online: Meet'te toplantı oluştur, açıklama ("Meet açılınca toplantı bağlantısını kopyala, buraya yapıştır."), Görüşme bağlantısı (yapıştır simgesi)
 - Yüz yüze: seçilen yerin küçük haritası, Konum seç / Konumu değiştir, Not (isteğe bağlı)
 - Tarih ve saat seç
 - Kaydet
 
 ## Kullanıcı işlemleri
-- Meet'te toplantı oluştur → meet.google.com/new; dönünce pano kontrolü
-- Kullan → bağlantı kutuya gelir
+- Meet'te toplantı oluştur → meet.google.com/new
 - Yapıştır simgesi → panodaki bağlantı
 - Konum seç → Konum seç ekranı
 - Kaydet → "Görüşme bilgisi kaydedildi."
@@ -38,5 +37,5 @@ Görüşmenin şeklini, yerini/bağlantısını ve zamanını belirler ya da dü
 - agreements update: meetingType, meetingLink, meetingPlace, meetingGeo, meetingAt (rules: providerId == uid, validMeeting, meetingAt timestamp)
 
 ## Kabul ölçütleri
-- Pano önerisi Meet açılıp dönüldükten sonra çıkar (T14.6)
+- Meet'ten dönünce otomatik öneri ya da sarı kutu çıkmaz; bağlantı elle yapıştırılır (T15.1)
 - Konum seçmeden yüz yüze kaydedilemez (T14.2)

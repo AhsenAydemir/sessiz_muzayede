@@ -50,9 +50,9 @@ Mobil Yazılım Geliştirme dersi dönem projesi. Flutter + Firebase ile ve **PD
 | Kimlik doğrulama | Kayıt (kullanım koşulları onayı), e-posta doğrulama, giriş, çıkış, şifre sıfırlama, şifre değiştirme, hesap silme |
 | Roller | **Kullanıcı**, **Moderatör** (uyuşmazlık ve şikâyetler), **Yönetici** (kullanıcılar, roller, askıya alma, katalog, istatistik, işlem kaydı) |
 | Arama ve filtre | Beceri veya kişi araması, kategoriler, "Tüm açık ilanlar" filtreleri |
-| İletişim | Birebir mesajlaşma, uygulama içi bildirimler |
+| İletişim | Birebir mesajlaşma (kopyala, 15 dk içinde düzenle, sil, okundu tikleri, gün ayraçları), uygulama içi bildirimler |
 | Kredi | Cüzdan, bloke, aktarım ve iade hareketleri (silinemez kayıtlar) |
-| Cihaz özellikleri | **Kamera** (profil fotoğrafı, izin penceresiyle), **GPS** ve **uygulama içi harita** (OpenStreetMap), pano, Meet ve Google Haritalar'ı açma |
+| Cihaz özellikleri | **Kamera** (profil fotoğrafı, izin penceresiyle), **GPS** ve **uygulama içi harita** (OpenStreetMap), Meet ve Google Haritalar'ı açma |
 | Arayüz | Açık ve koyu tema, responsive düzen, her listede yükleniyor / hata / boş ekranları |
 
 ## Teknoloji
