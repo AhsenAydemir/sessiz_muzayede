@@ -707,10 +707,18 @@ service cloud.firestore {
           || (onlyChanged(['unreadBy'])
             && request.resource.data.unreadBy
                  == resource.data.unreadBy.removeAll([uid()]))
+          // 15. tur: son mesajı düzenleyen/silen gönderen önizlemeyi günceller
+          || (onlyChanged(['lastMessage'])
+            && resource.data.lastSenderId == uid()
+            && request.resource.data.lastMessage is string
+            && request.resource.data.lastMessage.size() >= 1
+            && request.resource.data.lastMessage.size() <= 1000)
         );
       allow delete: if false;
 
-      // Mesajlar: sadece katılımcılar; değiştirilemez, silinmez
+      // Mesajlar: sadece katılımcılar. 15. tur: gönderen kendi mesajını
+      // 15 dakika içinde düzenler ya da "silindi" işaretler; belge silinmez
+      // (metin şikâyet ve inceleme için kalır).
       match /messages/{messageId} {
         allow read: if signedIn()
           && uid() in get(docPath('conversations', convId)).data.participants;
@@ -722,7 +730,24 @@ service cloud.firestore {
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 1000
           && request.resource.data.createdAt == request.time;
-        allow update, delete: if false;
+        allow update: if isActiveUser()
+          && uid() in get(docPath('conversations', convId)).data.participants
+          && resource.data.senderId == uid()
+          && resource.data.get('deleted', false) == false
+          && (
+            // Düzenle: metin değişir, gönderimden sonraki 15 dakika içinde
+            (onlyChanged(['text', 'editedAt'])
+              && request.resource.data.text is string
+              && request.resource.data.text.size() >= 1
+              && request.resource.data.text.size() <= 1000
+              && request.resource.data.editedAt == request.time
+              && request.time < resource.data.createdAt + duration.value(15, 'm'))
+            // Sil: iki taraftan da "Bu mesaj silindi" görünür
+            || (onlyChanged(['deleted', 'deletedAt'])
+              && request.resource.data.deleted == true
+              && request.resource.data.deletedAt == request.time)
+          );
+        allow delete: if false;
       }
     }
 
