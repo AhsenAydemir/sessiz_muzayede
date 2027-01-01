@@ -38,7 +38,7 @@ class _MeetingSheet extends StatefulWidget {
   State<_MeetingSheet> createState() => _MeetingSheetState();
 }
 
-class _MeetingSheetState extends State<_MeetingSheet> with WidgetsBindingObserver {
+class _MeetingSheetState extends State<_MeetingSheet> {
   final _formKey = GlobalKey<FormState>();
   late MeetingType _type = widget.agreement.meetingType ?? MeetingType.online;
   late final _link = TextEditingController(
@@ -52,54 +52,14 @@ class _MeetingSheetState extends State<_MeetingSheet> with WidgetsBindingObserve
   late DateTime? _at = widget.agreement.meetingAt;
   String? _error;
 
-  // Meet pano önerisi (14. tur): "Meet'te toplantı oluştur"a basıp geri
-  // dönünce panodaki Meet bağlantısı tek dokunuşla kullanılır. Pano sadece
-  // bu durumda okunur (Android panoyu okuyan uygulamayı kısa bir uyarıyla
-  // bildirir).
-  bool _waitingForMeet = false;
-  String? _suggestedLink;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
+  // 15. tur: Meet'ten dönünce panoyu kendiliğinden okuyan öneri kaldırıldı;
+  // bağlantı kullanıcı isteyince (yapıştır simgesi) panodan alınır.
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _link.dispose();
     _place.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _waitingForMeet) {
-      _waitingForMeet = false;
-      _checkClipboardForMeet();
-    }
-  }
-
-  Future<void> _openMeet() async {
-    _waitingForMeet = true;
-    await openExternalLink(context, newMeetUrl);
-  }
-
-  Future<void> _checkClipboardForMeet() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final link = extractMeetingLink(data?.text ?? '');
-    if (!mounted) return;
-    final isMeet = Uri.tryParse(link)?.host == 'meet.google.com' && isValidMeetingLink(link);
-    setState(() => _suggestedLink = isMeet && link != _link.text ? link : null);
-  }
-
-  void _useSuggestedLink() {
-    setState(() {
-      _link.text = _suggestedLink!;
-      _suggestedLink = null;
-      _error = null;
-    });
   }
 
   /// Panodaki bağlantıyı kutuya yapıştırır.
@@ -114,7 +74,6 @@ class _MeetingSheetState extends State<_MeetingSheet> with WidgetsBindingObserve
     }
     setState(() {
       _link.text = text;
-      _suggestedLink = null;
       _error = null;
     });
   }
@@ -226,7 +185,7 @@ class _MeetingSheetState extends State<_MeetingSheet> with WidgetsBindingObserve
             if (_type == MeetingType.online) ...[
               // 1) Meet'te toplantı aç, 2) bağlantıyı kopyala, 3) buraya yapıştır
               OutlinedButton.icon(
-                onPressed: _openMeet,
+                onPressed: () => openExternalLink(context, newMeetUrl),
                 icon: const Icon(Icons.video_call_outlined),
                 label: const Text('Meet\'te toplantı oluştur'),
               ),
@@ -237,33 +196,6 @@ class _MeetingSheetState extends State<_MeetingSheet> with WidgetsBindingObserve
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
-              if (_suggestedLink != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Material(
-                  color: theme.colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.md, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.content_paste_go),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            'Kopyaladığın bağlantı:\n${_suggestedLink!.replaceFirst('https://', '')}',
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ),
-                        FilledButton(
-                          onPressed: _useSuggestedLink,
-                          child: const Text('Kullan'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _link,

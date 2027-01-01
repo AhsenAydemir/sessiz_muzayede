@@ -30,3 +30,25 @@ String formatShortTime(DateTime? date) {
   if (today.difference(day).inDays == 1) return 'Dün';
   return DateFormat('d MMM', 'tr_TR').format(date);
 }
+
+/// Mesaj balonundaki saat: "14:05".
+String formatClock(DateTime? date) {
+  if (date == null) return '';
+  return DateFormat('HH:mm', 'tr_TR').format(date);
+}
+
+/// Sohbetteki gün ayracı: "Bugün", "Dün", "28 Aralık", başka yılsa "28 Aralık 2025".
+String formatDayHeader(DateTime date) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(date.year, date.month, date.day);
+  final diff = today.difference(day).inDays;
+  if (diff == 0) return 'Bugün';
+  if (diff == 1) return 'Dün';
+  final pattern = date.year == now.year ? 'd MMMM' : 'd MMMM y';
+  return DateFormat(pattern, 'tr_TR').format(date);
+}
+
+/// İki tarih aynı günde mi?
+bool isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;

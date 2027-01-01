@@ -100,6 +100,32 @@ class ChatProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> editMessage(String convId, ChatMessage message, String text,
+      {required bool isLatest}) {
+    if (text.trim().isEmpty || text.trim() == message.text) {
+      return Future.value(false);
+    }
+    return _runAction(() => _service.editMessage(
+        convId: convId, messageId: message.id, text: text, isLatest: isLatest));
+  }
+
+  Future<bool> deleteMessage(String convId, ChatMessage message,
+      {required bool isLatest}) {
+    return _runAction(() => _service.deleteMessage(
+        convId: convId, messageId: message.id, isLatest: isLatest));
+  }
+
+  Future<bool> _runAction(Future<void> Function() action) async {
+    _errorMessage = null;
+    try {
+      await action();
+      return true;
+    } on AppException catch (e) {
+      _errorMessage = e.message;
+      return false;
+    }
+  }
+
   Future<void> markRead(String convId, String uid) => _service.markRead(convId, uid);
 
   void _safeNotify() {

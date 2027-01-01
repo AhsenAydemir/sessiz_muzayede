@@ -102,6 +102,51 @@ class ChatService {
     }
   }
 
+  /// Kendi mesajını düzenler (15 dakika içinde; rules da kontrol eder).
+  /// Sohbetin son mesajıysa listedeki önizleme de güncellenir.
+  Future<void> editMessage({
+    required String convId,
+    required String messageId,
+    required String text,
+    required bool isLatest,
+  }) async {
+    try {
+      final batch = _db.batch();
+      batch.update(_messages(convId).doc(messageId), {
+        'text': text.trim(),
+        'editedAt': FieldValue.serverTimestamp(),
+      });
+      if (isLatest) {
+        batch.update(_conversations.doc(convId), {'lastMessage': text.trim()});
+      }
+      await batch.commit();
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
+  /// Kendi mesajını iki taraftan da siler: mesaj "silindi" işaretlenir,
+  /// metin kayıt olarak kalır ama gösterilmez.
+  Future<void> deleteMessage({
+    required String convId,
+    required String messageId,
+    required bool isLatest,
+  }) async {
+    try {
+      final batch = _db.batch();
+      batch.update(_messages(convId).doc(messageId), {
+        'deleted': true,
+        'deletedAt': FieldValue.serverTimestamp(),
+      });
+      if (isLatest) {
+        batch.update(_conversations.doc(convId), {'lastMessage': ChatMessage.deletedText});
+      }
+      await batch.commit();
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
   /// Sohbeti açınca "okunmadı" listesinden çıkar.
   Future<void> markRead(String convId, String uid) async {
     try {
